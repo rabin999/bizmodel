@@ -269,7 +269,7 @@ it.each([
   ['{ "name": "X", "tokens": { "density": "enorme" } }', 'La densidad'],
   // `__proto__` es una clave propia al salir de `JSON.parse`: se cae por no ser un token, y de
   // paso queda fijado que no llega a escribirse en ningún objeto.
-  ['{ "name": "X", "tokens": { "__proto__": "#FFFFFF" } }', 'no existe en Lila Modeler'],
+  ['{ "name": "X", "tokens": { "__proto__": "#FFFFFF" } }', 'no existe en Bizmodel'],
 ])('%s se rechaza con mensaje en español y sin tocar :root', async (json, esperado) => {
   const antes = variable('--accent-primary');
   await importar(json);
@@ -440,9 +440,9 @@ it('the themes are cards in one radio group, each with a strip of its own palett
   const real = (id: string): Theme => { const ruta = `../theme/themes/${id}.json`; return JSON.parse(readFileSync(new URL(ruta, import.meta.url), 'utf8')) as Theme; };
   // Every built-in, in the catalog's order, tagged as such; the active one checked, one Tab stop.
   expect(tarjetas().map((t) => [t.querySelector('.nombre')?.textContent, t.querySelector('.tipo')?.textContent, t.getAttribute('aria-checked'), t.tabIndex]))
-    .toEqual(['Lila claro', 'Lila oscuro', 'Eva-01', 'Papel', 'Tieso', 'Akira', 'Montana'].map((n) => [n, 'Integrado', String(n === 'Eva-01'), n === 'Eva-01' ? 0 : -1]));
+    .toEqual(['Lavanda claro', 'Lavanda oscuro', 'Eva-01', 'Papel', 'Tieso', 'Akira', 'Montana'].map((n) => [n, 'Integrado', String(n === 'Eva-01'), n === 'Eva-01' ? 0 : -1]));
   // The strip is the real theme file's surface and two accents, not the active theme's.
-  for (const [nombre, id] of [['Papel', 'papel'], ['Lila oscuro', 'lila-dark'], ['Montana', 'montana']] as const) {
+  for (const [nombre, id] of [['Papel', 'papel'], ['Lavanda oscuro', 'lila-dark'], ['Montana', 'montana']] as const) {
     const muestras = [...tarjeta(nombre).querySelectorAll<HTMLElement>('.muestra > span')].map((s) => s.style.background);
     const tokens = real(id).tokens;
     expect(muestras, nombre).toEqual([tokens['bg.base']!, tokens['accent.primary']!, tokens['accent.secondary']!].map(color));

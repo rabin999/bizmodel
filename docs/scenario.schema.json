@@ -1,6 +1,6 @@
 {
   "$id": "https://lila-modeler.org/schema/scenario/1.json",
-  "title": "Lila Modeler — escenario v1",
+  "title": "Bizmodel — escenario v1",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {

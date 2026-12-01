@@ -168,10 +168,10 @@ test('un export de Bizagi guardado por Lila queda marcado, y el original conserv
   const bizagi = leer('examples/bizagi-exports/bizagi-miwg-A.1.0-roundtrip.bpmn');
   const marcado = marcarExportador(bizagi);
 
-  expect(marcado).toContain('exporter="Lila Modeler"');
+  expect(marcado).toContain('exporter="Bizmodel"');
   expect(marcado).toContain(`exporterVersion="${VERSION_MOTOR}"`);
   expect((await parseBpmn(marcado)).ir.source).toMatchObject({
-    exporter: 'Lila Modeler',
+    exporter: 'Bizmodel',
     exporterVersion: VERSION_MOTOR,
   });
 
@@ -187,7 +187,7 @@ test('la marca reemplaza el exporter que ya traía el archivo', async () => {
   const marcado = marcarExportador(propio);
   expect(marcado).not.toContain('hand-written');
   expect((await parseBpmn(marcado)).ir.source).toMatchObject({
-    exporter: 'Lila Modeler',
+    exporter: 'Bizmodel',
     exporterVersion: VERSION_MOTOR,
   });
 });
@@ -204,7 +204,7 @@ test.each([
 ])('marca la etiqueta definitions %s una sola vez', (_caso, xml) => {
   const marcado = marcarExportador(xml);
 
-  expect(marcado).toContain(`exporter="Lila Modeler"`);
+  expect(marcado).toContain(`exporter="Bizmodel"`);
   expect(marcado).toContain(`exporterVersion="${VERSION_MOTOR}"`);
   expect(marcado.match(/\sexporter=/g)).toHaveLength(1);
   expect(marcado.match(/\sexporterVersion=/g)).toHaveLength(1);

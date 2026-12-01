@@ -48,5 +48,5 @@ export function stableAppPath(base: string = import.meta.env.BASE_URL): string {
  */
 export function betaManifest(stable: string): string {
   const manifest = JSON.parse(stable) as Record<string, unknown>;
-  return `${JSON.stringify({ ...manifest, name: 'Lila Modeler Beta', short_name: 'Lila Beta' }, null, 2)}\n`;
+  return `${JSON.stringify({ ...manifest, name: 'Bizmodel Beta', short_name: 'Bizmodel β' }, null, 2)}\n`;
 }

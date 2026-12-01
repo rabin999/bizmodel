@@ -64,14 +64,21 @@ describe('icono propio de la app de escritorio (LILA-207)', () => {
     expect(icns.readUInt32BE(4)).toBe(icns.length);
   });
 
-  it('el maestro detallado y sus variantes compartidas están versionados', () => {
-    for (const name of ['lila-original.png', 'lila-app-master.png', 'lila-horizontal.png', 'lila-monochrome.png']) {
-      const png = readFileSync(raiz(`docs/design/branding/sources/${name}`));
-      expect(png.subarray(0, 4).toString('latin1')).toBe('\x89PNG');
-    }
+  it('the icons come from the Bizmodel mark, not from the upstream Lila artwork (ADR-0003, NOTICE)', () => {
+    const svg = readFileSync(raiz('docs/design/branding/bizmodel-mark.svg'), 'utf8');
+    expect(svg).toMatch(/^<svg /);
+    expect(svg).toContain('aria-label="Bizmodel"');
+    expect(readFileSync(raiz('docs/design/branding/web/mark.svg'), 'utf8')).toBe(svg);
     const exported = readFileSync(raiz('docs/design/branding/web/app-icon.png'));
     expect(exported.readUInt32BE(16)).toBe(256);
     expect(exported.readUInt32BE(20)).toBe(256);
-    expect(readFileSync(escritorio('package.json'), 'utf8')).toContain('generate-branding.mjs');
+    expect(readFileSync(escritorio('package.json'), 'utf8')).toContain('tools/generate-icons.mjs');
+    // No shipped icon is a copy of an upstream Lila export.
+    for (const name of ['lila-app-master.png', 'lila-transparent.png']) {
+      const lila = readFileSync(raiz(`docs/design/branding/sources/${name}`));
+      for (const shipped of ['web/app-icon.png', 'web/icon-512.png', 'web/icon-192.png']) {
+        expect(readFileSync(raiz(`docs/design/branding/${shipped}`)).equals(lila)).toBe(false);
+      }
+    }
   });
 });

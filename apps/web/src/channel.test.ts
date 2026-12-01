@@ -114,12 +114,12 @@ describe('beta manifest', () => {
 
   it('renames the app and keeps every URL relative, so id and scope are the beta path', () => {
     const m = JSON.parse(betaManifest(stable)) as { id: string; scope: string; start_url: string; name: string; short_name: string };
-    expect(m.name).toBe('Lila Modeler Beta');
+    expect(m.name).toBe('Bizmodel Beta');
     expect(m.short_name.length).toBeLessThanOrEqual(12);
     const resolve = (base: string, url: string) => new URL(url, new URL(`${base}manifest.webmanifest`, 'https://alambritodito.github.io')).href;
     expect(resolve(BETA, m.id)).toBe(`https://alambritodito.github.io${BETA}`);
     expect(resolve(BETA, m.scope)).not.toBe(resolve(APP, (JSON.parse(stable) as { scope: string }).scope));
-    expect({ ...JSON.parse(betaManifest(stable)), name: 'Lila Modeler', short_name: 'Lila' }).toEqual(JSON.parse(stable));
+    expect({ ...JSON.parse(betaManifest(stable)), name: 'Bizmodel', short_name: 'Bizmodel' }).toEqual(JSON.parse(stable));
   });
 });
 

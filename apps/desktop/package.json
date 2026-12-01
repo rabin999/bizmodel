@@ -1,6 +1,6 @@
 {
   "name": "@lila-modeler/desktop",
-  "productName": "Lila Modeler",
+  "productName": "Bizmodel",
   "private": true,
   "version": "1.0.2",
   "type": "module",
@@ -13,7 +13,7 @@
     "smoke": "LILA_SMOKE=1 electron .",
     "pack:mac": "npm run build && electron-builder --mac --arm64 --dir",
     "dist:mac": "npm run build && electron-builder --mac --arm64 && node scripts/origen.mjs",
-    "icons": "node ../../tools/generate-branding.mjs"
+    "icons": "node ../../tools/generate-icons.mjs"
   },
   "dependencies": {
     "@lila-modeler/engine": "1.0.2"

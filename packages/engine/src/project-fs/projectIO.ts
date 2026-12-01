@@ -425,7 +425,7 @@ async function readRepositoryManifestOf(dir: string): Promise<Record<string, unk
   if (parsed.version !== 2) {
     throw new ProjectIOError(
       'E-MANIFEST',
-      `"${MANIFEST_FILE}" declara la versión ${parsed.version}; esta versión de Lila Modeler entiende la 1 y la 2.`,
+      `"${MANIFEST_FILE}" declara la versión ${parsed.version}; esta versión de Bizmodel entiende la 1 y la 2.`,
     );
   }
   return parsed;

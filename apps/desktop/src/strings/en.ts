@@ -26,7 +26,7 @@ export const en = {
     preferencias: 'Preferences…',
     /** Every product this owner ships has an About dialog (LILA-381). On macOS it replaces the
      * app menu's `{ role: 'about' }`; on Windows/Linux it sits at the end of File, before Quit. */
-    acercaDe: 'About Lila Modeler',
+    acercaDe: 'About Bizmodel',
     /** The «Open Recent» submenu when there is no recent project yet; shown disabled. */
     ninguno: 'None',
     archivo: 'File',
@@ -81,7 +81,7 @@ export const en = {
   },
   /** The names of the file-type filters in the native Open and Save dialogs (`main.ts`, #566). */
   dialogos: {
-    proyectoLila: 'Lila Modeler project',
+    proyectoLila: 'Bizmodel project',
     diagramaBpmn: 'BPMN diagram',
     /** The export save dialog (`exportacion.ts`, #564): its title and one filter per file type. */
     exportar: 'Export',
@@ -112,14 +112,14 @@ export const en = {
   actualizacion: {
     descargar: 'Download',
     despues: 'Later',
-    mensaje: (version: string) => `Lila Modeler ${version} is available.`,
+    mensaje: (version: string) => `Bizmodel ${version} is available.`,
     detalle: (actual: string) => `You have version ${actual}. “Download” opens the release page in your browser.`,
   },
   /** Launch offer of the autosave copy (`recovery.ts`, #459). Buttons: `defaultId` 0, `cancelId` 1. */
   recuperacion: {
     restaurar: 'Restore',
     descartar: 'Discard',
-    mensaje: 'Lila Modeler did not close properly.',
+    mensaje: 'Bizmodel did not close properly.',
     detalle: (cuando: string) => `There are unsaved changes from ${cuando}. Restore them? The restored project is not saved until you choose where with “Save as…”.`,
   },
 } as const;

@@ -133,8 +133,11 @@ export function sanitizeXmlIds(xml: string): {
   return { xml: out, sanitizedToOriginal };
 }
 
-/** Nombre con el que Lila se identifica en `bpmn:definitions` (BPMN_EXTENSION.md sección 3). */
-const EXPORTER = 'Lila Modeler';
+/**
+ * Name this product writes in `bpmn:definitions` (BPMN_EXTENSION.md section 3). The fork uses its
+ * own name, not the upstream brand (ADR-0003, NOTICE); files written by Lila keep theirs on input.
+ */
+const EXPORTER = 'Bizmodel';
 
 /** Etiqueta de apertura de `definitions`, con o sin prefijo de namespace. */
 const DEFINITIONS = /<(?:[A-Za-z_][A-Za-z0-9_.-]*:)?definitions\b[^>]*>/;
@@ -150,7 +153,7 @@ function escribirAtributo(tag: string, name: string, value: string): string {
 }
 
 /**
- * Marca el XML como escrito por Lila: `exporter="Lila Modeler"` y `exporterVersion` con la
+ * Marca el XML como escrito por este producto: `exporter="Bizmodel"` y `exporterVersion` con la
  * versión de `@lila-modeler/engine`, tal y como exige `docs/BPMN_EXTENSION.md` sección 3. Es el único
  * sitio del repo que escribe esos atributos: toda escritura de `.bpmn` (la app web al exportar,
  * y cualquier camino futuro de la CLI) pasa por aquí. `exporter` sustituye al del archivo de

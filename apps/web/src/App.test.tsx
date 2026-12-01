@@ -680,12 +680,12 @@ it('un tema que lanza no borra las variables del anterior (QA ronda 2 de #277)',
   // `applyTheme` es que un tema malo deja el anterior intacto, y barrer primero la perdía.
   const raiz = document.documentElement;
   raiz.style.setProperty('--bg-base', '#F3F2F2');
-  vi.mocked(applyTheme).mockImplementationOnce(() => { throw new Error('Tema "Malo": el token "x" no existe en Lila Modeler.'); });
+  vi.mocked(applyTheme).mockImplementationOnce(() => { throw new Error('Tema "Malo": el token "x" no existe en Bizmodel.'); });
   vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => ({ name: 'Malo', tokens: {} }) } as Response);
   const select = selectTema();
   await act(async () => { select.value = 'papel'; select.dispatchEvent(new Event('change', { bubbles: true })); });
   expect(raiz.style.getPropertyValue('--bg-base')).toBe('#F3F2F2');
-  expect(container.textContent).toContain('no existe en Lila Modeler');
+  expect(container.textContent).toContain('no existe en Bizmodel');
   raiz.style.removeProperty('--bg-base');
 });
 it('el lienzo se repinta DESPUÉS del barrido, no antes (QA ronda 2 de #277)', async () => {
@@ -1221,7 +1221,7 @@ async function remontarConMenu(): Promise<(a: unknown) => void> {
   return menu!;
 }
 
-it('in Settings, «About Lila Modeler» closes Settings and opens the About window (#408)', async () => {
+it('in Settings, «About Bizmodel» closes Settings and opens the About window (#408)', async () => {
   const v = ventanaAcercaFalsa();
   try {
     const ajustes = container.querySelector<HTMLDialogElement>('dialog.ajustes')!;

@@ -38,7 +38,7 @@ export const es: Strings = {
   app: {
     /** Nombre del producto en la marca de la barra superior (`.identidad`, diseño 2d); no se
      * pinta en Electron, donde ya lo lleva la barra de título del sistema. */
-    marca: 'Lila Modeler',
+    marca: 'Bizmodel',
     /** Rótulo de cada modo de la barra superior; el id lo fija `ids.ts` (`MODO_IDS`). */
     modos: {
       modelar: 'Modelar',
@@ -53,7 +53,7 @@ export const es: Strings = {
     },
 
     /** Nombre visible de cada tema integrado (`src/theme/themes/*.json`). */
-    temas: { 'lila-light': 'Lila claro', 'lila-dark': 'Lila oscuro', 'eva-01': 'Eva-01', papel: 'Papel', tieso: 'Tieso', akira: 'Akira', montana: 'Montana' },
+    temas: { 'lila-light': 'Lavanda claro', 'lila-dark': 'Lavanda oscuro', 'eva-01': 'Eva-01', papel: 'Papel', tieso: 'Tieso', akira: 'Akira', montana: 'Montana' },
     /** Nombre visible de cada densidad; el id (`ids.ts`) es lo que se guarda en `localStorage`. */
     densidades: { compacta: 'Compacta', normal: 'Normal', comoda: 'Cómoda' },
     /** El mismo nombre en minúscula, para la barra de estado («Densidad cómoda»). */
@@ -133,13 +133,13 @@ export const es: Strings = {
     mostrarVentana: 'Mostrar',
     ventanaBloqueada: 'El navegador bloqueó la ventana del escenario. Permite ventanas emergentes para este sitio para desacoplarlo.',
     acercaBloqueada: 'Se bloqueó la ventana Acerca de; permite ventanas emergentes para este sitio.',
-    tituloVentanaEscenario: (nombre: string): string => `Escenario ${nombre} — Lila Modeler`,
+    tituloVentanaEscenario: (nombre: string): string => `Escenario ${nombre} — Bizmodel`,
     /** Ventana de Resultados desacoplable (#395): mismo interruptor y sustituto que el escenario. */
     resultadosAcoplados: 'Resultados acoplados ↗',
     resultadosDesacoplados: 'Resultados en ventana aparte',
     resultadosEnVentana: 'Resultados en otra ventana ↗',
     resultadosBloqueada: 'El navegador bloqueó la ventana de Resultados. Permite ventanas emergentes para este sitio para desacoplarla.',
-    tituloVentanaResultados: 'Resultados — Lila Modeler',
+    tituloVentanaResultados: 'Resultados — Bizmodel',
 
     /** Controles de zoom del lienzo. */
     acercar: 'Acercar',
@@ -176,7 +176,7 @@ export const es: Strings = {
     densidad: 'Densidad',
     cerrar: 'Cerrar',
     /** Ajustes → Acerca de Lila Modeler (LILA-381): cierra Ajustes y abre el diálogo Acerca de. */
-    acercaDe: 'Acerca de Lila Modeler',
+    acercaDe: 'Acerca de Bizmodel',
     /** Cabecera de Ajustes, menú Archivo, ⌘K y Ayuda de escritorio (#651): el formulario de GitHub, rellenado. */
     reportarProblema: 'Informar de un problema…',
 
@@ -239,7 +239,7 @@ export const es: Strings = {
     sinValor: '—',
     densidadEstado: (nombre: string): string => `Densidad ${nombre}`,
     zoom: (porCiento: number): string => `Zoom ${porCiento} % · ajustar`,
-    cambioExterno: 'El archivo cambió fuera de Lila',
+    cambioExterno: 'El archivo cambió fuera de Bizmodel',
     recargarCambioExterno: 'Recargar',
     mantenerMios: 'Conservar los míos',
     diagramaSuelto: 'Diagrama suelto: los escenarios y las corridas no se guardan hasta «Guardar como»',
@@ -279,7 +279,7 @@ export const es: Strings = {
    * ------------------------------------------------------------------ */
   bienvenida: {
     titulo: 'Bienvenida',
-    nombre: 'Lila Modeler',
+    nombre: 'Bizmodel',
     subtitulo: (version: string): string => `v${version} · código abierto · BPMN 2.0`,
     empezar: 'Empezar',
     abrirLila: 'Abrir proyecto (.lila)…',
@@ -377,9 +377,9 @@ export const es: Strings = {
     /** Errores de importar un JSON ajeno; se leen dentro del diálogo, sin aplicar nada. */
     errorImportar: (mensaje: string): string => `No se importó el tema. ${mensaje}`,
     errorJson: 'El archivo no es JSON válido.',
-    errorForma: 'El archivo no es un tema de Lila Modeler: se esperaba { "name": …, "tokens": { … } }.',
+    errorForma: 'El archivo no es un tema de Bizmodel: se esperaba { "name": …, "tokens": { … } }.',
     errorNombre: 'El tema no tiene nombre ("name").',
-    errorToken: (token: string): string => `El token "${token}" no existe en Lila Modeler.`,
+    errorToken: (token: string): string => `El token "${token}" no existe en Bizmodel.`,
     errorValor: (token: string): string => `El token "${token}" no tiene un valor de texto.`,
     errorHex: (token: string, valor: string): string =>
       `El token "${token}" es un color y "${valor}" no es un hex (#rgb, #rrggbb o #rrggbbaa).`,
@@ -1705,8 +1705,8 @@ export const es: Strings = {
   },
 
   almacen: {
-    tipoLila: 'Proyecto de Lila Modeler',
-    tipoLilaJson: 'Proyecto de Lila Modeler (JSON)',
+    tipoLila: 'Proyecto de Bizmodel',
+    tipoLilaJson: 'Proyecto de Bizmodel (JSON)',
     errorCambioExternoWeb: (nombre: string): string =>
       `${nombre} cambió fuera de esta ventana desde que se leyó o guardó aquí por última vez, así que no se guardó nada. ` +
       'Ábrelo de nuevo para tener la otra versión, o usa Guardar como para conservar la tuya en otro archivo.',
@@ -1719,14 +1719,14 @@ export const es: Strings = {
       'Esta carpeta ya tiene su model.bpmn; para convertir el diagrama suelto en proyecto elige otra carpeta.',
     /** #539: falló releer el proyecto abierto tras un cambio externo; `codigo` es el código del disco. */
     errorRecarga: (ruta: string, codigo: string): string =>
-      `${codigo}: ${ruta} cambió fuera de Lila pero no se pudo volver a leer; lo que hay en pantalla no cambió.`,
+      `${codigo}: ${ruta} cambió fuera de Bizmodel pero no se pudo volver a leer; lo que hay en pantalla no cambió.`,
     /** `E-ARCHIVO-OCUPADO` del disco (#466): otro programa tiene el bloqueo del `.lila`. */
     errorArchivoOcupado: (ruta: string): string =>
       `E-ARCHIVO-OCUPADO: otro programa está guardando ${ruta} ahora mismo, así que no se guardó nada. ` +
       'Vuelve a intentarlo en un momento.',
     /** `E-CAMBIO-EXTERNO` del disco (#539): `nombre` cambió fuera de Lila desde la última lectura. */
     errorCambioExterno: (nombre: string): string =>
-      `E-CAMBIO-EXTERNO: ${nombre} cambió fuera de Lila desde que Lila lo leyó o guardó por última vez, así que no se guardó nada. ` +
+      `E-CAMBIO-EXTERNO: ${nombre} cambió fuera de Bizmodel desde que Bizmodel lo leyó o guardó por última vez, así que no se guardó nada. ` +
       'Recarga para traer la otra versión, o usa «Guardar como» para conservar la tuya en otro archivo.',
     /** `E-CARPETA-OCUPADA` del disco (#517): `ruta` tiene archivos de otro proyecto. */
     errorCarpetaOcupada: (ruta: string): string =>
@@ -1983,8 +1983,8 @@ export const es: Strings = {
    * ------------------------------------------------------------------ */
   demos: {
     cargando: 'Cargando examples/pedido…',
-    tituloResultados: 'Lila Modeler · Resultados (demo LILA-062)',
-    tituloComparar: 'Lila Modeler · Comparar (demo LILA-063)',
+    tituloResultados: 'Bizmodel · Resultados (demo LILA-062)',
+    tituloComparar: 'Bizmodel · Comparar (demo LILA-063)',
   },
   /* ------------------------------------------------------------------ *
    * Lote M, workstream C5: resultados sobre el mapa, comparar dentro de Resultados, el desplegable
@@ -2178,7 +2178,7 @@ export const es: Strings = {
     modo: 'Modo visor',
     editor: 'Editor completo',
     avisoTitulo: 'Estás viendo la versión móvil',
-    avisoTexto: 'Está limitada: solo muestra los procesos. Usa Lila Modeler desde una computadora para el sistema completo.',
+    avisoTexto: 'Está limitada: solo muestra los procesos. Usa Bizmodel desde una computadora para el sistema completo.',
     avisoOk: 'Entendido',
   },
   ws: {

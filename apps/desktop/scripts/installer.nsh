@@ -7,7 +7,7 @@
 ; trying each space-cut prefix of the line as a program first; quoting the path ends that guess.
 ; Runs right after electron-builder's own registerFileAssociations.
 !macro customInstall
-  WriteRegStr SHELL_CONTEXT "Software\Classes\Lila Modeler Project\shell\open\command" "" '"$appExe" "%1"'
+  WriteRegStr SHELL_CONTEXT "Software\Classes\Bizmodel Project\shell\open\command" "" '"$appExe" "%1"'
   WriteRegStr SHELL_CONTEXT "Software\Classes\BPMN Diagram\shell\open\command" "" '"$appExe" "%1"'
 !macroend
 
@@ -26,7 +26,7 @@
 ; Not on an update: the new version's installer registers both again right after.
 !macro customUnInstall
   ${ifNot} ${isUpdated}
-    !insertmacro lilaForgetExtension "lila" "Lila Modeler Project"
+    !insertmacro lilaForgetExtension "lila" "Bizmodel Project"
     !insertmacro lilaForgetExtension "bpmn" "BPMN Diagram"
     ; `.lila` is this app's own extension: once nothing names a program for it, its keys go too.
     ; `.bpmn` is shared with other modelers, so its key stays.

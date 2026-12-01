@@ -181,7 +181,7 @@ Every `.bpmn` that Lila writes declares, in `bpmn:definitions`:
 <bpmn:definitions
     xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
     xmlns:lila="https://lila-modeler.org/schema/bpmn/1"
-    exporter="Lila Modeler"
+    exporter="Bizmodel"
     exporterVersion="1.0.0-beta.1"
     ...>
 ```
@@ -298,7 +298,7 @@ Implementation notes (not normative, resolved in the ticket that creates the rea
     xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
     xmlns:lila="https://lila-modeler.org/schema/bpmn/1"
     id="Definitions_1"
-    exporter="Lila Modeler"
+    exporter="Bizmodel"
     exporterVersion="1.0.0-beta.1"
     targetNamespace="http://lila-modeler.org/schema/bpmn">
 

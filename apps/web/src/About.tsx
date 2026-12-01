@@ -16,13 +16,12 @@ import { version } from '../package.json';
 import { useStrings } from './i18n';
 
 /**
- * Línea de marca del dueño (pedido del 2026-09-22): a propósito NO sale del catálogo — se lee
- * siempre en español, sea cual sea el idioma de la interfaz, igual que en el resto de sus
- * productos. `strings.test.ts` no la ve porque entra como identificador (`{MARCA_1}`), no como
- * literal JSX.
+ * Upstream credit (ADR-0003, NOTICE): Bizmodel is a fork of Lila Modeler and does not use its name
+ * or brand for the product; the About window is one of the places that credits it. Kept out of the
+ * string catalog on purpose (a legal credit, the same in every language).
  */
-const MARCA_1 = 'Lila Modeler® — Hecho en México 🇲🇽';
-const MARCA_2 = 'De Tabachines para el mundo.';
+const MARCA_1 = 'Based on Lila Modeler by Perfer Process (Apache License 2.0).';
+const MARCA_2 = 'Not affiliated with or endorsed by Perfer Process.';
 
 /** Cuántos clics en el icono destapan la clave secreta. Nadie fuera de este archivo lo sabe. */
 const CLICS_PARA_REVELAR = 6;

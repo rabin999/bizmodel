@@ -63,30 +63,30 @@ beforeEach(() => { setLocale('en'); vi.stubGlobal('open', vi.fn()); });
 const BRITO = 'https://www.youtube.com/watch?v=r7GBGZ004vQ&list=RDr7GBGZ004vQ&start_radio=1&t=203s';
 afterEach(async () => { await act(async () => root.unmount()); container.remove(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 
-it('shows the rounded Lila app icon, the name in bold and the version from package.json', async () => {
+it('shows the Bizmodel app icon, the name in bold and the version from package.json', async () => {
   await montar();
   const img = container.querySelector('img')!;
   expect(img.getAttribute('src')).toContain('branding/app-icon.png');
   expect(img.classList.contains('acerca-icono')).toBe(true);
   expect(container.querySelector('dialog')).toBeNull();
-  expect(container.querySelector('strong')?.textContent).toBe('Lila Modeler');
+  expect(container.querySelector('strong')?.textContent).toBe('Bizmodel');
   expect(container.querySelector('.acerca-version')?.textContent).toBe(`v${version}`);
 });
 
-it('the two brand lines are exact with the UI in English', async () => {
+it('the two upstream credit lines are exact with the UI in English', async () => {
   setLocale('en');
   await montar();
   const lineas = [...container.querySelectorAll('.acerca-marca')].map((p) => p.textContent);
-  expect(lineas).toEqual(['Lila Modeler® — Hecho en México 🇲🇽', 'De Tabachines para el mundo.']);
+  expect(lineas).toEqual(['Based on Lila Modeler by Perfer Process (Apache License 2.0).', 'Not affiliated with or endorsed by Perfer Process.']);
 });
 
-it('the two brand lines are exact with the UI in Spanish (they do not depend on the language)', async () => {
+it('the two upstream credit lines are exact with the UI in Spanish (they do not depend on the language)', async () => {
   setLocale('es');
   await montar();
   const lineas = [...container.querySelectorAll('.acerca-marca')].map((p) => p.textContent);
-  expect(lineas).toEqual(['Lila Modeler® — Hecho en México 🇲🇽', 'De Tabachines para el mundo.']);
+  expect(lineas).toEqual(['Based on Lila Modeler by Perfer Process (Apache License 2.0).', 'Not affiliated with or endorsed by Perfer Process.']);
   // The name does come from the catalog, and it is the same proper noun in both.
-  expect(container.querySelector('strong')?.textContent).toBe('Lila Modeler');
+  expect(container.querySelector('strong')?.textContent).toBe('Bizmodel');
 });
 
 it('the close button asks to close the window', async () => {

@@ -23,15 +23,15 @@ describe('Windows installer (#566)', () => {
   it('installs into a folder named after the product, not the scoped npm name', () => {
     // electron-builder's one-click per-user installer takes the folder from the package `name`
     // (sanitised: "@lila-modelerdesktop"); `extraMetadata` replaces it in the packed package.json.
-    expect(/^extraMetadata:\n\s+name:\s*(.+)$/m.exec(yml)?.[1]).toBe('Lila Modeler');
-    expect(yml).toMatch(/^productName: Lila Modeler$/m);
+    expect(/^extraMetadata:\n\s+name:\s*(.+)$/m.exec(yml)?.[1]).toBe('Bizmodel');
+    expect(yml).toMatch(/^productName: Bizmodel$/m);
   });
 
-  it('every file association has the type name Explorer shows, and it says Lila Modeler for .lila', () => {
+  it('every file association has the type name Explorer shows, and it says Bizmodel for .lila', () => {
     const lista = asociaciones();
     expect(lista.map((a) => a.ext)).toEqual(['bpmn', 'lila']);
     expect(lista.filter((a) => a.description === undefined).map((a) => a.ext)).toEqual([]);
-    expect(lista.find((a) => a.ext === 'lila')?.description).toMatch(/^Lila Modeler /);
+    expect(lista.find((a) => a.ext === 'lila')?.description).toMatch(/^Bizmodel /);
   });
 
   it('the NSIS include is wired and repeats exactly the ProgIds of the configuration', () => {

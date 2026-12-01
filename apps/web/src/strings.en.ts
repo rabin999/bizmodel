@@ -52,7 +52,7 @@ export const en = {
   app: {
     /** Product name in the top-bar lockup (`.identidad`, design 2d); hidden in Electron, where
      * the OS title bar already carries it. */
-    marca: 'Lila Modeler',
+    marca: 'Bizmodel',
     /** Label of each mode of the top bar; the id comes from `ids.ts` (`MODO_IDS`). */
     modos: {
       modelar: 'Model',
@@ -67,7 +67,7 @@ export const en = {
     },
 
     /** Visible name of each built-in theme (`src/theme/themes/*.json`). */
-    temas: { 'lila-light': 'Lila Light', 'lila-dark': 'Lila Dark', 'eva-01': 'Eva-01', papel: 'Paper', tieso: 'Tieso', akira: 'Akira', montana: 'Montana' },
+    temas: { 'lila-light': 'Lilac Light', 'lila-dark': 'Lilac Dark', 'eva-01': 'Eva-01', papel: 'Paper', tieso: 'Tieso', akira: 'Akira', montana: 'Montana' },
     /** Visible name of each density; the id (`ids.ts`) is what goes to `localStorage`. */
     densidades: { compacta: 'Compact', normal: 'Normal', comoda: 'Comfortable' },
     /** The name as the status bar reads it («Comfortable density»). */
@@ -152,13 +152,13 @@ export const en = {
     mostrarVentana: 'Show',
     ventanaBloqueada: 'The browser blocked the scenario window. Allow pop-ups for this site to detach it.',
     acercaBloqueada: 'The About window was blocked; allow pop-ups for this site.',
-    tituloVentanaEscenario: (nombre: string): string => `Scenario ${nombre} — Lila Modeler`,
+    tituloVentanaEscenario: (nombre: string): string => `Scenario ${nombre} — Bizmodel`,
     /** Detachable Results window (#395): same toggle and stand-in as the scenario's. */
     resultadosAcoplados: 'Results docked ↗',
     resultadosDesacoplados: 'Results in their own window',
     resultadosEnVentana: 'Results in another window ↗',
     resultadosBloqueada: 'The browser blocked the Results window. Allow pop-ups for this site to detach it.',
-    tituloVentanaResultados: 'Results — Lila Modeler',
+    tituloVentanaResultados: 'Results — Bizmodel',
 
     /** Canvas zoom controls. */
     acercar: 'Zoom in',
@@ -194,8 +194,8 @@ export const en = {
     tema: 'Theme',
     densidad: 'Density',
     cerrar: 'Close',
-    /** Settings → About Lila Modeler (LILA-381): closes Settings and opens the About dialog. */
-    acercaDe: 'About Lila Modeler',
+    /** Settings → About Bizmodel (LILA-381): closes Settings and opens the About dialog. */
+    acercaDe: 'About Bizmodel',
     /** Settings header, File menu, ⌘K and desktop Help (#651): GitHub's bug form, prefilled. */
     reportarProblema: 'Report a problem…',
 
@@ -261,7 +261,7 @@ export const en = {
     sinValor: '—',
     densidadEstado: (nombre: string): string => `${nombre} density`,
     zoom: (porCiento: number): string => `Zoom ${porCiento} % · fit`,
-    cambioExterno: 'The file changed outside Lila',
+    cambioExterno: 'The file changed outside Bizmodel',
     recargarCambioExterno: 'Reload',
     mantenerMios: 'Keep mine',
     diagramaSuelto: 'Loose diagram: scenarios and runs are not saved until «Save as»',
@@ -297,7 +297,7 @@ export const en = {
    * ------------------------------------------------------------------ */
   bienvenida: {
     titulo: 'Welcome',
-    nombre: 'Lila Modeler',
+    nombre: 'Bizmodel',
     subtitulo: (version: string): string => `v${version} · open source · BPMN 2.0`,
     empezar: 'Get started',
     abrirLila: 'Open project (.lila)…',
@@ -399,9 +399,9 @@ export const en = {
     /** Errors of importing someone else's JSON; they are read inside the dialog, nothing applied. */
     errorImportar: (mensaje: string): string => `The theme was not imported. ${mensaje}`,
     errorJson: 'The file is not valid JSON.',
-    errorForma: 'The file is not a Lila Modeler theme: expected { "name": …, "tokens": { … } }.',
+    errorForma: 'The file is not a Bizmodel theme: expected { "name": …, "tokens": { … } }.',
     errorNombre: 'The theme has no name ("name").',
-    errorToken: (token: string): string => `The token "${token}" does not exist in Lila Modeler.`,
+    errorToken: (token: string): string => `The token "${token}" does not exist in Bizmodel.`,
     errorValor: (token: string): string => `The token "${token}" has no text value.`,
     errorHex: (token: string, valor: string): string =>
       `The token "${token}" is a color and "${valor}" is not a hex (#rgb, #rrggbb or #rrggbbaa).`,
@@ -1736,9 +1736,9 @@ export const en = {
 
   almacen: {
     /** #573: the file type in Chrome and Edge's Open and Save dialogs. */
-    tipoLila: 'Lila Modeler project',
+    tipoLila: 'Bizmodel project',
     /** #573: earlier saves of the web app, `.lila.json`, in the Open dialog. */
-    tipoLilaJson: 'Lila Modeler project (JSON)',
+    tipoLilaJson: 'Bizmodel project (JSON)',
     /** #573: the web app's Save found its `.lila` changed since this window read or wrote it. */
     errorCambioExternoWeb: (nombre: string): string =>
       `${nombre} changed outside this window since it was last read or saved here, so nothing was saved. ` +
@@ -1752,14 +1752,14 @@ export const en = {
       'This folder already has its model.bpmn; to turn the loose diagram into a project pick another folder.',
     /** #539: re-reading the open project after an outside change failed; `codigo` is the disk's code. */
     errorRecarga: (ruta: string, codigo: string): string =>
-      `${codigo}: ${ruta} changed outside Lila but could not be read back; what is on screen is unchanged.`,
+      `${codigo}: ${ruta} changed outside Bizmodel but could not be read back; what is on screen is unchanged.`,
     /** `E-ARCHIVO-OCUPADO` from the disk (#466): another program holds the `.lila`'s lock. */
     errorArchivoOcupado: (ruta: string): string =>
       `E-ARCHIVO-OCUPADO: another program is saving ${ruta} right now, so nothing was saved. ` +
       'Try again in a moment.',
     /** `E-CAMBIO-EXTERNO` from the disk (#539): `nombre` changed outside Lila since it was last read. */
     errorCambioExterno: (nombre: string): string =>
-      `E-CAMBIO-EXTERNO: ${nombre} changed outside Lila since Lila last read or saved it, so nothing was saved. ` +
+      `E-CAMBIO-EXTERNO: ${nombre} changed outside Bizmodel since Bizmodel last read or saved it, so nothing was saved. ` +
       'Reload to get the other version, or use Save As to keep yours in another file.',
     /** `E-CARPETA-OCUPADA` from the disk (#517): `ruta` holds another project's files. */
     errorCarpetaOcupada: (ruta: string): string =>
@@ -2031,8 +2031,8 @@ export const en = {
    * ------------------------------------------------------------------ */
   demos: {
     cargando: 'Loading examples/pedido…',
-    tituloResultados: 'Lila Modeler · Results (LILA-062 demo)',
-    tituloComparar: 'Lila Modeler · Compare (LILA-063 demo)',
+    tituloResultados: 'Bizmodel · Results (LILA-062 demo)',
+    tituloComparar: 'Bizmodel · Compare (LILA-063 demo)',
   },
   /* ------------------------------------------------------------------ *
    * Lote M, workstream C5: results on the map, compare inside Results, the scenario dropdown that
@@ -2232,7 +2232,7 @@ export const en = {
     modo: 'Viewer mode',
     editor: 'Full editor',
     avisoTitulo: "You're viewing the mobile version",
-    avisoTexto: 'It is limited: it only shows the processes. Use Lila Modeler from a computer for the full system.',
+    avisoTexto: 'It is limited: it only shows the processes. Use Bizmodel from a computer for the full system.',
     avisoOk: 'Got it',
   },
   /** The workspace shell (ADR-0005, `workspace/`): the default experience. */

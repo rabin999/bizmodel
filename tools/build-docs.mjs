@@ -213,7 +213,7 @@ ${g.items.map((it) => `<li><a href="${rel(it.doc)}"${it.doc === doc ? ' aria-cur
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>${escapeHtml(title)} — Lila Modeler</title>
+    <title>${escapeHtml(title)} — Bizmodel</title>
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="${up}site.css" />
     <link rel="icon" href="${up}branding/favicon.ico" sizes="any" />
@@ -222,7 +222,7 @@ ${g.items.map((it) => `<li><a href="${rel(it.doc)}"${it.doc === doc ? ' aria-cur
   <body>
     <header class="top docs-top">
       <div class="wrap top-row">
-        <a class="brand" href="${up}"><img src="${up}branding/lila-transparent.png" alt="" width="28" height="28" /> Lila Modeler</a>
+        <a class="brand" href="${up}"><img src="${up}branding/mark.svg" alt="" width="28" height="28" /> Bizmodel</a>
         <nav class="nav" aria-label="Docs">
           <a class="on" href="${rel(lang === 'es' ? 'es/index' : 'index')}">Docs</a>
           <a href="${rel(lang === 'es' && published.has('es/SCENARIO_FORMAT.md') ? 'es/SCENARIO_FORMAT.md' : 'SCENARIO_FORMAT.md')}">${t.reference}</a>

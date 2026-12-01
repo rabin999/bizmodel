@@ -5,6 +5,6 @@ startStartup();
 window.addEventListener('load', () => void registrarServiceWorker(), { once: true });
 // Keep the controller small and visible even when the editor bundle fails to download.
 void import('./main').catch((error: unknown) => {
-  console.error('Lila Modeler startup failed', error);
+  console.error('Bizmodel startup failed', error);
   failStartup();
 });

@@ -310,7 +310,7 @@ Before opening a PR: `npm run typecheck && npm test && npm run check:links`.
 ## Brand assets
 
 Download the [transparent Lila PNG (1254 × 1254)](../../docs/design/branding/sources/lila-transparent.png)
-or the [web PNG (256 × 256)](../../docs/design/branding/web/lila-transparent.png).
+(the 256 × 256 web export is not shipped by the Bizmodel fork).
 See the [branding guide](../../docs/design/branding/README.md) for approved usage and
 reproducible exports. The site and editor builds include the web asset at
 `branding/lila-transparent.png`.

@@ -692,7 +692,7 @@ export function toHtml(doc: ProcessDocument): string {
   return (
     `<!doctype html>\n<html lang="${doc.locale}"><head><meta charset="utf-8">` +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
-    `<meta name="generator" content="Lila Modeler ${ENGINE_VERSION}">` +
+    `<meta name="generator" content="Bizmodel ${ENGINE_VERSION}">` +
     `<title>${escapeHtml(doc.title)}</title><style>${HTML_STYLE}</style></head>\n<body>\n${body}\n</body></html>\n`
   );
 }

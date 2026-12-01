@@ -161,7 +161,7 @@ describe('el XML que exporta la app web', () => {
     expect(exportado).toContain('bpmnElement="9Task bad.x"');
     expect(exportado).toContain('<bpmn:documentation>Documento intacto</bpmn:documentation>');
     expect(exportado).toContain('<lila:responsibility type="R" roleRef="rol-1" />');
-    expect(exportado).toContain('exporter="Lila Modeler"');
+    expect(exportado).toContain('exporter="Bizmodel"');
     expect(exportado).toContain(`exporterVersion="${version}"`);
 
     const reabierto = await parseBpmn(exportado);

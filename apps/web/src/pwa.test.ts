@@ -36,7 +36,8 @@ describe('manifest.webmanifest', () => {
       expect(url).toBe('./');
     }
     expect(manifest.display).toBe('standalone');
-    expect(manifest.name).toBe('Lila Modeler');
+    expect(manifest.name).toBe('Bizmodel');
+    expect(JSON.stringify(manifest)).not.toMatch(/Lila/);
     expect(manifest.short_name.length).toBeLessThanOrEqual(12);
     expect(manifest.theme_color).toMatch(/^#[0-9a-f]{6}$/);
     expect(manifest.background_color).toBe('#ffffff');

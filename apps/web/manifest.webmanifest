@@ -1,13 +1,13 @@
 {
   "id": "./",
-  "name": "Lila Modeler",
-  "short_name": "Lila",
-  "description": "BPMN process modeler and discrete-event simulator.",
+  "name": "Bizmodel",
+  "short_name": "Bizmodel",
+  "description": "Executable business modeling: processes, entities, rules and scenarios you can simulate and validate.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "theme_color": "#7028f0",
+  "theme_color": "#1e3a8a",
   "background_color": "#ffffff",
   "categories": ["business", "productivity", "education"],
   "icons": [

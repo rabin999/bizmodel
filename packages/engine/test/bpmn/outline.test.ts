@@ -90,7 +90,7 @@ describe('outlineToBpmn', () => {
     const { lanes } = await geometry(xml);
     expect(lanes.get('Lane_1')).toEqual(['reject', 'EndEvent_reject']);
     expect(lanes.get('Lane_2')).toContain('ok');
-    expect(xml).toContain('exporter="Lila Modeler"');
+    expect(xml).toContain('exporter="Bizmodel"');
   });
 
   test('every step type, AND split/join, a loop and three lanes', async () => {

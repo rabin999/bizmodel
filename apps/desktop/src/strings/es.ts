@@ -14,7 +14,7 @@ import type { Strings } from './types.js';
 export const es: Strings = {
   menu: {
     preferencias: 'Preferencias…',
-    acercaDe: 'Acerca de Lila Modeler',
+    acercaDe: 'Acerca de Bizmodel',
     ninguno: 'Ninguno',
     archivo: 'Archivo',
     nuevoProyecto: 'Nuevo proyecto',
@@ -57,7 +57,7 @@ export const es: Strings = {
     salir: 'Salir',
   },
   dialogos: {
-    proyectoLila: 'Proyecto de Lila Modeler',
+    proyectoLila: 'Proyecto de Bizmodel',
     diagramaBpmn: 'Diagrama BPMN',
     exportar: 'Exportar',
     tipoSvg: 'Imagen SVG',
@@ -83,13 +83,13 @@ export const es: Strings = {
   actualizacion: {
     descargar: 'Descargar',
     despues: 'Más tarde',
-    mensaje: (version) => `Lila Modeler ${version} está disponible.`,
+    mensaje: (version) => `Bizmodel ${version} está disponible.`,
     detalle: (actual) => `Tienes la versión ${actual}. «Descargar» abre la página del release en tu navegador.`,
   },
   recuperacion: {
     restaurar: 'Restaurar',
     descartar: 'Descartar',
-    mensaje: 'Lila Modeler no se cerró correctamente.',
+    mensaje: 'Bizmodel no se cerró correctamente.',
     detalle: (cuando) => `Hay cambios sin guardar del ${cuando}. ¿Quieres restaurarlos? El proyecto restaurado no se guarda hasta que elijas dónde con «Guardar como…».`,
   },
 };

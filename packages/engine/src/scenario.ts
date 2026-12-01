@@ -1244,7 +1244,7 @@ export function scenarioErrors(problems: ScenarioProblem[]): ScenarioProblem[] {
 export function toJsonSchema(): Record<string, unknown> {
   return {
     $id: 'https://lila-modeler.org/schema/scenario/1.json',
-    title: 'Lila Modeler — escenario v1',
+    title: 'Bizmodel — escenario v1',
     ...z.toJSONSchema(ScenarioSchema, { io: 'input', unrepresentable: 'any' }),
   };
 }

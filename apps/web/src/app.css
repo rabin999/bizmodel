@@ -3276,7 +3276,7 @@ button.gcal-uso-fila:hover {
   color: var(--fg-primary);
 }
 /* The ONE approved exception to the radius-0 system (#408, owner's choice): the About image is
-   rounded. It is `app-icon.png`, the approved illustration on its fixed brand purple, so the tile
+   rounded. It is `app-icon.png`, the Bizmodel mark on its fixed brand blue, so the tile
    never changes colour with the UI theme (see docs/design/branding/README.md). */
 .acerca-icono {
   width: 120px;

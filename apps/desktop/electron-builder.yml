@@ -1,12 +1,12 @@
-appId: com.perferprocess.lila-modeler
-productName: Lila Modeler
+appId: dev.bizmodel.desktop
+productName: Bizmodel
 # The one-click NSIS installer names the per-user install folder after the package's npm name, not
 # productName (electron-builder uses productName only for per-machine or assisted installs), so
 # `@lila-modeler/desktop` installed into %LOCALAPPDATA%\Programs\@lila-modelerdesktop (#566). This
 # only renames the copy of package.json packed into the app: Electron names the app, and its
-# userData folder, after productName, which stays "Lila Modeler" on every platform.
+# userData folder, after productName, which is "Bizmodel" on every platform.
 extraMetadata:
-  name: Lila Modeler
+  name: Bizmodel
 directories:
   output: release
 files:
@@ -15,8 +15,8 @@ files:
   - resources/icons/**
 asar: true
 afterPack: scripts/adhoc-sign.cjs
-# Icono propio (LILA-207, #267): resources/icons/, generado desde docs/design/branding/sources/
-# (ver el script "icons" en package.json para la receta de regeneración).
+# Icons: resources/icons/, exported from docs/design/branding/bizmodel-mark.svg by
+# tools/generate-icons.mjs (the "icons" script in package.json).
 mac:
   icon: resources/icons/icon.icns
   target:
@@ -41,11 +41,11 @@ fileAssociations:
     icon: resources/icons/icon.icns
   # El contenedor de proyecto (ADR-027): la carpeta ADR-018 zipeada en un solo archivo.
   - ext: lila
-    name: Lila Modeler Project
-    description: Lila Modeler project
+    name: Bizmodel Project
+    description: Bizmodel project
     role: Editor
     icon: resources/icons/icon.icns
-artifactName: "Lila-Modeler-${version}-${os}-${arch}.${ext}"  # no spaces: GitHub renames them in release assets
+artifactName: "Bizmodel-${version}-${os}-${arch}.${ext}"  # no spaces: GitHub renames them in release assets
 win:
   icon: resources/icons/icon.ico
   target: nsis
@@ -61,9 +61,9 @@ nsis:
 linux:
   # El nombre del paquete (@lila-modeler/desktop) no sirve como ejecutable: el @ y la / rompen el
   # AppImage ("executableName contains characters that cannot be safely used in file paths",
-  # #73). Solo aquí: en mac y Windows el ejecutable sigue siendo "Lila Modeler" (productName),
+  # #73). Solo aquí: en mac y Windows el ejecutable sigue siendo "Bizmodel" (productName),
   # que es el nombre de la .app que ve el usuario.
-  executableName: lila-modeler
+  executableName: bizmodel
   icon: resources/icons/icon.png
   target:
     - AppImage

@@ -451,7 +451,7 @@ export const es: Catalog = {
 
     docVersion: (version) => `Versión ${version}`,
     docDate: (date) => `Fecha: ${date}`,
-    docGeneratedBy: (version) => `Generado por Lila Modeler ${version}`,
+    docGeneratedBy: (version) => `Generado por Bizmodel ${version}`,
     docDescription: () => 'Descripción del proceso',
     docNoDescription: () => 'El proceso no tiene descripción.',
     docAttributeNoRef: () => 'Atributo sin referencia',
@@ -553,7 +553,7 @@ export const es: Catalog = {
       (runs === '' ? 'no tiene corridas guardadas.' : `sus corridas son: ${runs}.`),
     exportNoRun: (file, slug, scenario) =>
       `el proceso "${slug}" de ${file} no tiene corridas guardadas${scenario === '' ? '' : ` de ${scenario}`}. ` +
-      'Simúlalo con `lila run <archivo> <escenario> --save` (`saveRun` en MCP), o en Lila Modeler y guarda el proyecto.',
+      'Simúlalo con `lila run <archivo> <escenario> --save` (`saveRun` en MCP), o en Bizmodel y guarda el proyecto.',
     exportNoCurrentRun: (file, slug, runs) =>
       `el proceso "${slug}" de ${file} no tiene corridas de su modelo y escenario actuales; corridas anteriores: ${runs}. ` +
       'Pasa una por id (--run, `run` en MCP) o vuelve a simular (`lila run … --save`).',

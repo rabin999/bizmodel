@@ -39,7 +39,7 @@ afterEach(async () => {
 async function montar(props: Partial<Parameters<typeof VentanaFlotante>[0]> = {}): Promise<void> {
   await act(async () =>
     root.render(
-      <VentanaFlotante ventana={hijo} titulo="Scenario AS-IS — Lila Modeler" tema={undefined} densidad="normal" onAcoplar={() => {}} {...props}>
+      <VentanaFlotante ventana={hijo} titulo="Scenario AS-IS — Bizmodel" tema={undefined} densidad="normal" onAcoplar={() => {}} {...props}>
         {props.children ?? <button type="button">inside</button>}
       </VentanaFlotante>,
     ),
@@ -71,7 +71,7 @@ it('mirrors the theme variables and the language of the main document', async ()
 
 it('titles the child window', async () => {
   await montar();
-  expect(hijo.document.title).toBe('Scenario AS-IS — Lila Modeler');
+  expect(hijo.document.title).toBe('Scenario AS-IS — Bizmodel');
 });
 
 it('docks when the child goes away, closes the child when the app does, and forwards keys', async () => {

@@ -77,7 +77,7 @@ describe('LILA-213 · the two desktop catalogs are the same catalog in two langu
     expect(es.menu).toEqual({
       preferencias: 'Preferencias…',
       // LILA-381: el «Acerca de» es nuevo, así que tampoco existía antes de este ticket.
-      acercaDe: 'Acerca de Lila Modeler',
+      acercaDe: 'Acerca de Bizmodel',
       ninguno: 'Ninguno',
       archivo: 'Archivo',
       nuevoProyecto: 'Nuevo proyecto',

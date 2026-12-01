@@ -504,7 +504,7 @@ function Tarjeta({ tono, kicker, titulo, texto, children, lila = false }: { tono
     <div className="c5-tarjeta-fondo">
       <div role="status" className={`c5-tarjeta ${tono}`}>
         <div className="c5-tarjeta-cabeza">
-          {lila && <img src={`${import.meta.env.BASE_URL}branding/lila-transparent.png`} alt="" aria-hidden="true" width="48" height="48" />}
+          {lila && <img src={`${import.meta.env.BASE_URL}branding/mark.svg`} alt="" aria-hidden="true" width="48" height="48" />}
           <div><span className="c5-kicker">{kicker}</span><strong className="c5-tarjeta-titulo">{titulo}</strong></div>
         </div>
         {texto !== undefined && <p>{texto}</p>}
@@ -2899,7 +2899,7 @@ export function App({ store, bpmnFilesEnabled = true }: { store: ProjectStore; b
       />}
       <header className="barra">
         <div className="identidad">
-          <img className="logo" src={`${import.meta.env.BASE_URL}branding/lila-transparent.png`} alt="" aria-hidden="true" width="26" height="26" />
+          <img className="logo" src={`${import.meta.env.BASE_URL}branding/mark.svg`} alt="" aria-hidden="true" width="26" height="26" />
           {/* En Electron el nombre del producto ya va en la barra de título del sistema
               (diseño 2d): repetirlo aquí encima del icono sería ruido. */}
           {!DESKTOP && <span className="producto">{S.app.marca}</span>}

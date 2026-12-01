@@ -38,7 +38,7 @@ export function applyTheme(theme: Theme, root: HTMLElement = document.documentEl
   const entradas = Object.entries(theme.tokens);
   for (const [name, value] of entradas) {
     if (!KNOWN_TOKENS.has(name)) {
-      throw new Error(`Tema "${theme.name}": el token "${name}" no existe en Lila Modeler.`);
+      throw new Error(`Tema "${theme.name}": el token "${name}" no existe en Bizmodel.`);
     }
     if (typeof value !== 'string') {
       throw new Error(`Tema "${theme.name}": el token "${name}" no tiene un valor de texto.`);
