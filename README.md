@@ -24,6 +24,30 @@ and the software is checked against it.
 | **Coding agents** | MCP server with targeted "feature slice" retrieval, approved versions and diffs; a portable JSON contract export; and a conformance runner that checks a real implementation against the approved scenarios. |
 | **Advanced** | Lila's discrete-event simulator (time, queues, resources, costs) is kept as the advanced operational mode. |
 
+## Screenshots
+
+**Business flow across modules** — swimlanes per module; the call card opens the process it runs.
+
+![Business flow](docs/screenshots/business-flow.png)
+
+**Simulating one case** — a suspended user tries to create a product; the called "Authorize seller" process rejects it and the saved draft is rolled back.
+
+![Simulation of the suspended-user case](docs/screenshots/simulation-suspended-user.png)
+
+**Validation** — a bounded exploration finds the inventory invariant broken, with how to reproduce it.
+
+![Validation finding the stock invariant](docs/screenshots/validation-stock-invariant.png)
+
+**Review before approval** — the impact of a change on other modules, and approved scenarios re-run before and after.
+
+![Impact of a change from v1 to v2](docs/screenshots/review-impact-v1-v2.png)
+
+![Regression of approved scenarios](docs/screenshots/review-regression-v1-v2.png)
+
+**The business agent** — explains the change, its impact and the regression before anything is applied.
+
+![The assistant explaining a change](docs/screenshots/assistant-explains-change.png)
+
 ## Quick start
 
 Requires Node.js 22 or newer.
