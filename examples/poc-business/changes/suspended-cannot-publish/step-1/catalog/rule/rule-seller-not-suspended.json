@@ -1,0 +1,12 @@
+{
+  "type": "rule",
+  "id": "rule-seller-not-suspended",
+  "name": "Seller is not suspended",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-product",
+  "kind": "validation",
+  "expression": "lookup(@entity-user, case.sellerId).state != \"suspended\"",
+  "explanation": "Suspended users cannot publish products.",
+  "rationale": "Shop policy (change request, Dec 2026)."
+}

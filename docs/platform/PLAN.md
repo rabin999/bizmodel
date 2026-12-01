@@ -2,7 +2,9 @@
 
 Working name: **Bizmodel** (independent of the Lila brand; final name open). Status (1 Dec 2026): Phases 0–2 done
 (`packages/model`, `packages/exec`, `bizmodel exec|check`, POC in `examples/poc-business/`); Phase 3 item 3
-(workspace shell, ADR-0005) merged; engine-to-UI integration in progress.
+(workspace shell, ADR-0005) merged; engine-to-UI integration in progress. Phase 4 built on `work/collab`
+(`packages/collab`, `packages/server`, ADR-0006; Review UI pieces in `apps/web/src/workspace/review/`, not yet
+mounted).
 
 Each phase ends with a usable, tested increment and a commit. A requirement is marked done in
 `TRACEABILITY.md` only after its behaviour is verified by tests and by running it.
@@ -59,7 +61,7 @@ New package `packages/exec`:
    restore, merge (three-way by id).
 2. Impact analysis (reverse reference closure) + regression (re-run approved scenarios, diff
    outcomes).
-3. Optional small server (Node + SQLite): projects, users (email + password, minimal roles:
+3. Optional small server (Node built-ins, JSON files in a data folder instead of SQLite, ADR-0006): projects, users (email + password, minimal roles:
    owner, editor, reviewer), comments on elements, review states, approval records (version hash,
    approver, time, feedback, validation report id). Local single-user mode remains.
 - Exit: POC steps 7–10 (client approves; "suspended users cannot publish products" extends the

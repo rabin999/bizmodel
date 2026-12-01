@@ -155,7 +155,9 @@ bizmodel conform <project> --adapter cmd:"<command>"|http(s)://… [--scenario <
                  [--out <dir>] [--json]       # exit 1 on any mismatch or adapter error, 2 on bad usage
 ```
 
-In this repository: `node packages/exec/bin/bizmodel.js check examples/poc-business/shop`.
+In this repository: `node packages/exec/bin/bizmodel.js check examples/poc-business/shop`. The
+`bizmodel` binary of the workspace is `@bizmodel/collab`'s, which runs these two commands too and adds
+`version`, `impact`, `regress` and `review` (`packages/collab/README.md`).
 
 ## Not yet
 
