@@ -8,7 +8,8 @@ ADR-0006) mounted in Review mode, local single-user (history saved inside the pr
 (`npm run dev:team`). Phase 5 core (coding-agent MCP tools, portable export, conformance) done
 (`docs/platform/CODING_AGENTS.md`). Final UI pass (`work/uifinal`): Build editors through the command layer,
 exploration (navigation, lifecycle, why-this-rule, approved replay, version switcher), swimlane diagram style,
-Chromium e2e of the POC (`tools/e2e-workspace.mjs`). Open: Spanish for the new UI words, desktop app still opens
+Chromium e2e of the POC (`tools/e2e-workspace.mjs`). Engine events (ADR-0010) and the Consultant
+Trade Rewards case done (2 Dec 2026). Open: Spanish for the new UI words, desktop app still opens
 the old editor, a live in-browser run with a local model.
 
 Each phase ends with a usable, tested increment and a commit. A requirement is marked done in
@@ -84,8 +85,8 @@ New package `packages/exec`:
 ## Remaining work (owner, 1–2 Dec 2026), in this order
 
 1. Final UI pass (branch work/uifinal): assistant that edits the model, Review screens, minimal editing of rules/entities/scenarios, cross-module exploration; Stripe-style React Flow diagrams without the attribution watermark; then 5 screenshots in `docs/screenshots/` added to the README and pushed.
-2. Engine: the BPMN elements the case engine does not run yet: timers on a simulated clock, loop and multi-instance markers, message flows between processes, event-based gateways, compensation.
-3. Consultant Trade Rewards model (first real-world case): dealer submits a sale, sale validated, consultant account verified, consultant confirms, reward points calculated, wallet updated; a redemption above the wallet balance is rejected. Anything the prompt does not state is recorded as an open decision or assumption.
+2. ✅ Engine (2 Dec 2026, ADR-0010): the case engine runs timers on a simulated clock (intermediate, boundary interrupting / non-interrupting, scenario `startAt`, task `durations`, timed `messages`), event-based gateways, standard loops and multi-instance (sequential / parallel), messages between processes by name and correlation key (message start events, mailbox, bounded "never arrives"), and compensation (throw, or a failing transaction, in reverse order); validation reports misuse of each; POC golden traces unchanged (`packages/exec/test/events.test.ts`).
+3. ✅ Consultant Trade Rewards model (2 Dec 2026, `examples/consultant-trade-rewards/`): dealer submits a sale, sale validated, consultant account verified, consultant confirms (7-day placeholder deadline), reward points calculated (decimal rule, placeholder rate), wallet updated; a redemption above the wallet balance is rejected, exactly the balance is paid, two at once → the second rejected. Built through the agent's command layer; `bizmodel check` 0 errors, 0 warnings (bounded), 12/12 scenarios meet their expectation; 10 open decisions and 15 assumptions recorded for the client; in the web gallery.
 4. Independent validation: an agent that did not build the work checks EXT-01 to EXT-15 and the 12 proof-of-concept demonstrations against the original prompt, runs them for real (CLI, MCP, browser), and reports passed / partial / failed with evidence; fix what fails.
 
 ## Proof-of-concept checklist (the 12 demonstrations)

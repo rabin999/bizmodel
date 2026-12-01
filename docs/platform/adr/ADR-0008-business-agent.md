@@ -16,10 +16,12 @@ model, citing object ids, and saying how firm each fact is.
    `model`, `exec`, `collab` and the engine's outline/edit modules; nothing depends on it except at
    run time (`bizmodel ask|chat` loads it dynamically from the collab CLI, so there is no build
    cycle).
-2. **One command layer** (`commands.ts`): eleven typed commands (zod) — `upsert_module`,
+2. **One command layer** (`commands.ts`): thirteen typed commands (zod; `set_activity_marker` and `set_event_trigger` added with ADR-0010) — `upsert_module`,
    `upsert_entity`, `upsert_state_machine`, `upsert_rule`, `create_process` (outline → BPMN with
    the upstream `outlineToBpmn`, call activities set with `editBpmn setCalledProcess`, manifest
-   entry and an empty binding), `edit_process` (upstream edit operations), `bind_process`
+   entry and an empty binding), `edit_process` (upstream edit operations), `set_activity_marker`
+   (loop / sequential / parallel marker), `set_event_trigger` (message start, end or throw event),
+   `bind_process`
    (actions, gateway flow conditions, call contracts), `upsert_scenario`, `record_assumption`,
    `record_decision`, `remove_object`. Each validates its input against the current model (ids
    exist and have the right kind, expressions parse in the sandboxed language with known names and
