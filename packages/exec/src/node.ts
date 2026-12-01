@@ -52,3 +52,7 @@ export async function writeCatalogObject(dir: string, object: ModelObject): Prom
   await rename(tmp, full);
   return path;
 }
+
+export { adapterFromSpec, commandAdapter, httpAdapter, splitCommand, AdapterError, DEFAULT_LIMITS, type Adapter, type AdapterLimits } from './conform/adapters.js';
+export { runConformance, conformanceText, writeConformanceReport, ConformSetupError, type ConformanceReport, type CaseRun, type ConformOptions } from './conform/runner.js';
+export { writeContract } from './conform/export-node.js';

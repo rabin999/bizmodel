@@ -20,3 +20,41 @@ export type {
   TraceStep,
 } from './trace.js';
 export type { ChangeEntry, StoreSnapshot, Outcome, Json } from '@bizmodel/model';
+export {
+  UnknownIdError,
+  entitiesView,
+  executableProcess,
+  featureSlice,
+  moduleDependencies,
+  moduleView,
+  modelStructure,
+  processContracts,
+  rulesView,
+  scenariosView,
+  stateMachinesView,
+  type EntitiesView,
+  type ExecutableProcess,
+  type ExecutableStep,
+  type FeatureSlice,
+  type ModelStructure,
+  type ModuleDependencies,
+  type ModuleView,
+  type ProcessContractView,
+} from './agent/views.js';
+export { objectReferences, type Reference } from './agent/refs.js';
+export { ChangeOperationSchema, ChangeSetSchema, proposeChange, type ChangeOperation, type ObjectChange, type ProposedChange } from './agent/changes.js';
+export {
+  AcceptanceCaseSchema,
+  ActualResultSchema,
+  CHECKS,
+  CONFORMANCE_FORMAT,
+  compareCase,
+  deriveAcceptanceCases,
+  storeChanges,
+  type AcceptanceCase,
+  type ActualResult,
+  type CaseComparison,
+  type Check,
+} from './contract/acceptance.js';
+export { buildContract, ContractBundleSchema, CONTRACT_FORMAT, type ContractBundle, type ExportedContract } from './contract/bundle.js';
+export { canonicalJson, canonicalHash } from './contract/canonical.js';

@@ -77,6 +77,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/server/stdio';
 import { z } from 'zod';
 
 import { registerAgentTools } from './agent-tools.js';
+import { registerBusinessTools } from './business-tools.js';
 import { resolveScenarioInput, type ScenarioInput } from './scenario-input.js';
 import { compareDetailSchema, detailSchema, runSummarySchema, summarizeComparison, summarizeRun, type Detail } from './result-summary.js';
 import { registerResourcesAndPrompts } from './resources.js';
@@ -695,6 +696,8 @@ async function patchScenario(input: PatchScenarioInput, locale: Locale): Promise
 export interface ServerOptions {
   /** Idioma por defecto de las respuestas; cada llamada puede pedir otro con `locale`. */
   locale?: Locale | undefined;
+  /** Who edits business-model drafts (`apply_model_change`, `create_model_draft`); default `BIZMODEL_USER` or `mcp-agent`, role editor. */
+  actor?: { readonly name: string; readonly role: 'owner' | 'editor' | 'reviewer' } | undefined;
 }
 
 export function createServer(options: ServerOptions = {}): McpServer {
@@ -1250,6 +1253,9 @@ export function createServer(options: ServerOptions = {}): McpServer {
       }
     },
   );
+
+  // Business-model tools for coding agents (Bizmodel EXT-12): read views, slice, simulate, draft changes.
+  registerBusinessTools(server, { actor: options.actor });
 
   // The agent guide and the formats as resources, and the guide's flow as a prompt (#637).
   registerResourcesAndPrompts(server, fallbackLocale);

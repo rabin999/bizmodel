@@ -3,6 +3,12 @@
  *
  *   bizmodel exec <project> <scenario> [--json]   run one stored scenario, print the trace
  *   bizmodel check <project> [--json]             validate the project (bounded exploration)
+ *   bizmodel export-contract <project> --out <dir>
+ *       the portable contract: contract.json, its JSON Schema, one acceptance case per scenario
+ *   bizmodel conform <project> --adapter cmd:"<command>"|http(s)://… [--scenario <id>]… [--module <id>]
+ *       [--checks outcome,decisions,transitions,data,outputs] [--timeout <ms>] [--max-output <bytes>]
+ *       [--out <dir>] [--json]
+ *       run the acceptance cases against an implementation; exit 1 on any mismatch or adapter error
  *
  * Exit codes: 0 ok; 1 the scenario did not meet its expectation / the check found errors;
  * 2 usage or setup error.
@@ -11,11 +17,105 @@ import { RunSetupError } from './run.js';
 import { checkScenario } from './scenario.js';
 import { validateProject } from './validate.js';
 import { loadBusinessProject } from './node.js';
+import { buildContract } from './contract/bundle.js';
+import { CHECKS, type Check } from './contract/acceptance.js';
+import { writeContract } from './conform/export-node.js';
+import { AdapterError, adapterFromSpec, DEFAULT_LIMITS } from './conform/adapters.js';
+import { ConformSetupError, conformanceText, runConformance, writeConformanceReport } from './conform/runner.js';
 import type { TraceStep } from './trace.js';
 
 const USAGE = `usage:
   bizmodel exec <project> <scenario> [--json]
-  bizmodel check <project> [--json]`;
+  bizmodel check <project> [--json]
+  bizmodel export-contract <project> --out <dir>
+  bizmodel conform <project> --adapter cmd:"<command>"|http(s)://… [--scenario <id>]… [--module <id>]
+                   [--checks ${CHECKS.join(',')}] [--timeout <ms>] [--max-output <bytes>] [--out <dir>] [--json]`;
+
+class UsageError extends Error {}
+
+/** `--name value` options; flags listed in `flags` take no value. Repeated options keep every value. */
+function parseOptions(argv: readonly string[], known: readonly string[], flags: readonly string[]): { positional: string[]; options: Map<string, string[]> } {
+  const positional: string[] = [];
+  const options = new Map<string, string[]>();
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i]!;
+    if (!a.startsWith('--')) {
+      positional.push(a);
+      continue;
+    }
+    const name = a.slice(2);
+    if (!known.includes(name) && !flags.includes(name)) throw new UsageError(`unknown option ${a}`);
+    if (flags.includes(name)) {
+      options.set(name, ['true']);
+      continue;
+    }
+    const v = argv[i + 1];
+    if (v === undefined) throw new UsageError(`${a} needs a value`);
+    options.set(name, [...(options.get(name) ?? []), v]);
+    i++;
+  }
+  return { positional, options };
+}
+
+function intOption(options: Map<string, string[]>, name: string, fallback: number): number {
+  const v = options.get(name)?.at(-1);
+  if (v === undefined) return fallback;
+  if (!/^[1-9][0-9]{0,9}$/.test(v)) throw new UsageError(`--${name} must be a positive whole number`);
+  return Number(v);
+}
+
+async function exportContract(argv: readonly string[]): Promise<number> {
+  const { positional, options } = parseOptions(argv, ['out', 'source'], ['json']);
+  const outDir = options.get('out')?.at(-1);
+  if (positional.length !== 1 || outDir === undefined) throw new UsageError('export-contract needs <project> and --out <dir>');
+  const model = await loadBusinessProject(positional[0]!);
+  const source = options.get('source')?.at(-1);
+  const exported = await buildContract(model, source === undefined ? {} : { source });
+  const written = await writeContract(outDir, exported);
+  const skipped = exported.bundle.scenarios.filter((s) => s.skipped !== null);
+  if (options.has('json')) out(JSON.stringify({ out: outDir, modelHash: exported.bundle.modelHash, written, skipped: skipped.map((s) => ({ scenario: s.id, reason: s.skipped })) }, null, 2));
+  else {
+    out(`Wrote ${written.length} file(s) to ${outDir}: contract.json, its schema, ${exported.cases.length} acceptance case(s).`);
+    out(`Model hash: ${exported.bundle.modelHash}`);
+    for (const s of skipped) out(`No acceptance case for ${s.id}: ${s.skipped}`);
+  }
+  return 0;
+}
+
+async function conform(argv: readonly string[]): Promise<number> {
+  const { positional, options } = parseOptions(argv, ['adapter', 'scenario', 'module', 'checks', 'timeout', 'max-output', 'out', 'source'], ['json']);
+  const spec = options.get('adapter')?.at(-1);
+  if (positional.length !== 1 || spec === undefined) throw new UsageError('conform needs <project> and --adapter');
+  let checks: Check[] = [...CHECKS];
+  const listed = options.get('checks')?.at(-1);
+  if (listed !== undefined) {
+    checks = listed.split(',').map((c) => c.trim()) as Check[];
+    const bad = checks.filter((c) => !CHECKS.includes(c));
+    if (bad.length > 0 || checks.length === 0) throw new UsageError(`--checks takes ${CHECKS.join(', ')}; got ${listed}`);
+  }
+  const limits = { timeoutMs: intOption(options, 'timeout', DEFAULT_LIMITS.timeoutMs), maxOutputBytes: intOption(options, 'max-output', DEFAULT_LIMITS.maxOutputBytes) };
+  const adapter = adapterFromSpec(spec, limits);
+  const model = await loadBusinessProject(positional[0]!);
+  const scenarios = options.get('scenario');
+  const module = options.get('module')?.at(-1);
+  const source = options.get('source')?.at(-1);
+  const report = await runConformance(model, adapter, {
+    ...(scenarios === undefined ? {} : { scenarios }),
+    ...(module === undefined ? {} : { module }),
+    ...(source === undefined ? {} : { source }),
+    checks,
+  });
+  const dir = options.get('out')?.at(-1) ?? 'conformance-report';
+  const paths = await writeConformanceReport(dir, report);
+  if (options.has('json')) out(JSON.stringify(report, null, 2));
+  else {
+    process.stdout.write(conformanceText(report));
+    out(`Report: ${paths.text} and ${paths.json}`);
+  }
+  const s = report.summary;
+  return s.cases > 0 && s.failed === 0 && s.errors === 0 ? 0 : 1;
+}
+
 
 function out(text: string): void {
   process.stdout.write(`${text}\n`);
@@ -42,6 +142,21 @@ function describeStep(s: TraceStep): string[] {
 }
 
 export async function main(argv: readonly string[]): Promise<number> {
+  if (argv[0] === 'export-contract' || argv[0] === 'conform') {
+    try {
+      return argv[0] === 'conform' ? await conform(argv.slice(1)) : await exportContract(argv.slice(1));
+    } catch (e) {
+      if (e instanceof UsageError) {
+        process.stderr.write(`bizmodel: ${e.message}\n${USAGE}\n`);
+        return 2;
+      }
+      if (e instanceof AdapterError || e instanceof ConformSetupError) {
+        process.stderr.write(`bizmodel: ${e.message}\n`);
+        return 2;
+      }
+      throw e;
+    }
+  }
   const json = argv.includes('--json');
   const args = argv.filter((a) => a !== '--json');
   const [command, project, scenario] = args;

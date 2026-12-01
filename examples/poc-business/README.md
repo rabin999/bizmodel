@@ -106,3 +106,20 @@ main catalog == v1 again
 The same flow runs in the tests: through the CLI (`packages/collab/test/poc.e2e.test.ts`), over
 HTTP with roles (`packages/server/test/server.test.ts`) and in the Review UI pieces against a real
 server (`apps/web/src/workspace/review/ReviewWorkspace.test.tsx`).
+
+## Reference implementation and conformance (EXT-13)
+
+`reference-impl/inventory.ts` is a small hand-written implementation of the inventory module
+(create, reserve, release stock) and of product creation, in plain TypeScript. It reads one
+acceptance case on stdin and prints what it did. `reference-impl/inventory-broken.ts` is the same
+file with the stock check removed on purpose.
+
+```
+node packages/exec/bin/bizmodel.js export-contract examples/poc-business/shop --out /tmp/shop-contract
+node packages/exec/bin/bizmodel.js conform examples/poc-business/shop --module module-inventory \
+  --adapter cmd:"node examples/poc-business/reference-impl/inventory.ts"          # 6/6 pass, exit 0
+node packages/exec/bin/bizmodel.js conform examples/poc-business/shop --module module-inventory \
+  --adapter cmd:"node examples/poc-business/reference-impl/inventory-broken.ts"   # reservation above stock fails, exit 1
+```
+
+See `docs/platform/CODING_AGENTS.md`.

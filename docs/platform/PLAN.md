@@ -4,7 +4,8 @@ Working name: **Bizmodel** (independent of the Lila brand; final name open). Sta
 (`packages/model`, `packages/exec`, `bizmodel exec|check`, POC in `examples/poc-business/`); Phase 3 item 3
 (workspace shell, ADR-0005) merged; engine-to-UI integration in progress. Phase 4 built on `work/collab`
 (`packages/collab`, `packages/server`, ADR-0006; Review UI pieces in `apps/web/src/workspace/review/`, not yet
-mounted).
+mounted). Phase 5 core (coding-agent MCP tools, portable export, conformance) built on `work/agentapi`
+(`docs/platform/CODING_AGENTS.md`); UI deferred.
 
 Each phase ends with a usable, tested increment and a commit. A requirement is marked done in
 `TRACEABILITY.md` only after its behaviour is verified by tests and by running it.
@@ -67,7 +68,7 @@ New package `packages/exec`:
 - Exit: POC steps 7–10 (client approves; "suspended users cannot publish products" extends the
   approved model; impact lists Product and Inventory; old scenarios re-run).
 
-## Phase 5 — Coding agent integration
+## Phase 5 — Coding agent integration (core done; UI deferred)
 1. MCP: new tools (list modules, get feature slice, get approved version, get scenarios and
    expected outcomes, diff versions, propose/validate/simulate draft). No writes to approved
    versions.
