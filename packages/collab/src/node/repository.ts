@@ -5,6 +5,7 @@
  */
 import { readdir, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { assertProjectFolder } from '@bizmodel/exec/node';
 import { ModelRepository, CollabError, type RepositoryOptions } from '../repository.js';
 import type { RepositoryStorage } from '../storage.js';
 import { atomicWrite, exists, readJson, readModelFiles, replaceModelFiles, writeNew, writeSnapshot } from './fsutil.js';
@@ -69,6 +70,11 @@ export class Repository extends ModelRepository {
   /** Opens the project folder `root` (it must hold `lila-project.json`). */
   static async open(root: string, options: RepositoryOptions = {}): Promise<Repository> {
     const dir = resolve(root);
+    try {
+      await assertProjectFolder(dir);
+    } catch (e) {
+      throw new CollabError('E-NOT-FOUND', e instanceof Error ? e.message : String(e));
+    }
     if (!(await exists(join(dir, 'lila-project.json')))) throw new CollabError('E-NOT-FOUND', `${root} is not a project folder (no lila-project.json)`);
     return new Repository(new FolderStorage(dir), options);
   }

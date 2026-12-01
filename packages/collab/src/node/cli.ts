@@ -22,6 +22,7 @@
 import { userInfo } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { main as execMain } from '@bizmodel/exec/cli';
+import { assertProjectFolder } from '@bizmodel/exec/node';
 import type { ModelDiff } from '../diff.js';
 import type { ImpactReport } from '../impact.js';
 import type { RegressionReport } from '../regress.js';
@@ -92,6 +93,7 @@ function out(text: string): void {
 /** A project folder, or a draft folder inside one (which selects the draft). */
 export async function locate(path: string): Promise<{ root: string; target: string }> {
   const full = resolve(path);
+  await assertProjectFolder(full);
   const parent = dirname(full);
   if (basename(parent) === 'drafts' && basename(dirname(parent)) === 'versions') {
     const root = dirname(dirname(parent));
