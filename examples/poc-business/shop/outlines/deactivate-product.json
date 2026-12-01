@@ -1,0 +1,26 @@
+{
+  "processId": "Process_DeactivateProduct",
+  "outline": {
+    "name": "Deactivate product",
+    "steps": [
+      {
+        "id": "authorize",
+        "type": "callActivity",
+        "name": "Authorize seller"
+      },
+      {
+        "id": "checkOwner",
+        "type": "businessRuleTask",
+        "name": "Check seller owns product"
+      },
+      {
+        "id": "deactivate",
+        "name": "Deactivate product",
+        "end": true
+      }
+    ]
+  },
+  "calledElements": {
+    "authorize": "Process_AuthorizeSeller"
+  }
+}

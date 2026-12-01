@@ -1,0 +1,11 @@
+{
+  "type": "rule",
+  "id": "rule-stock-sufficient",
+  "name": "Enough stock",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-inventory",
+  "kind": "condition",
+  "expression": "case.quantity <= lookup(@entity-stock, case.stockId).available",
+  "explanation": "The quantity asked for is not more than what is available."
+}

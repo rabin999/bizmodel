@@ -1,0 +1,43 @@
+{
+  "type": "scenario",
+  "id": "scenario-publish-product",
+  "name": "Seller publishes a product",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-product",
+  "process": "process-publish-product",
+  "initialStore": {
+    "entity-user": [
+      {
+        "userId": "u1",
+        "email": "ana@example.com",
+        "name": "Ana",
+        "role": "seller",
+        "state": "active"
+      }
+    ],
+    "entity-product": [
+      {
+        "productId": "p1",
+        "sellerId": "u1",
+        "title": "Blue mug",
+        "price": "19.90",
+        "state": "draft"
+      }
+    ]
+  },
+  "inputs": {
+    "productId": "p1",
+    "sellerId": "u1"
+  },
+  "expected": {
+    "outcome": "completed",
+    "store": {
+      "entity-product": {
+        "p1": {
+          "state": "published"
+        }
+      }
+    }
+  }
+}

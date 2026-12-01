@@ -1,0 +1,9 @@
+{
+  "type": "module",
+  "id": "module-inventory",
+  "name": "Inventory (broken on purpose)",
+  "revision": 1,
+  "modelFormat": 1,
+  "description": "Like the shop inventory, but the reservation does not check the available stock. `bizmodel check` must find that stock can go negative.",
+  "dependencies": []
+}

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="https://lila-modeler.org/bpmn" exporter="Lila Modeler" exporterVersion="1.0.2">
+  <bpmn:process id="Process_ReleaseStock" name="Release stock" isExecutable="false">
+    <bpmn:startEvent id="StartEvent">
+      <bpmn:outgoing>Flow_StartEvent_loadReservation</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="loadReservation" name="Load reservation">
+      <bpmn:incoming>Flow_StartEvent_loadReservation</bpmn:incoming>
+      <bpmn:outgoing>Flow_loadReservation_release</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="release" name="Release reservation">
+      <bpmn:incoming>Flow_loadReservation_release</bpmn:incoming>
+      <bpmn:outgoing>Flow_release_EndEvent_release</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_release">
+      <bpmn:incoming>Flow_release_EndEvent_release</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_StartEvent_loadReservation" sourceRef="StartEvent" targetRef="loadReservation" />
+    <bpmn:sequenceFlow id="Flow_loadReservation_release" sourceRef="loadReservation" targetRef="release" />
+    <bpmn:sequenceFlow id="Flow_release_EndEvent_release" sourceRef="release" targetRef="EndEvent_release" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Process_ReleaseStock">
+    <bpmndi:BPMNPlane id="BPMNPlane_Process_ReleaseStock" bpmnElement="Process_ReleaseStock">
+      <bpmndi:BPMNShape id="StartEvent_di" bpmnElement="StartEvent">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="loadReservation_di" bpmnElement="loadReservation">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="release_di" bpmnElement="release">
+        <dc:Bounds x="325" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_release_di" bpmnElement="EndEvent_release">
+        <dc:Bounds x="507" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_StartEvent_loadReservation_di" bpmnElement="Flow_StartEvent_loadReservation">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_loadReservation_release_di" bpmnElement="Flow_loadReservation_release">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="325" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_release_EndEvent_release_di" bpmnElement="Flow_release_EndEvent_release">
+        <di:waypoint x="425" y="70" />
+        <di:waypoint x="507" y="70" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

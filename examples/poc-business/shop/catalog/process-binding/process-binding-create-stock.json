@@ -1,0 +1,56 @@
+{
+  "type": "process-binding",
+  "id": "process-binding-create-stock",
+  "name": "Create stock",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-inventory",
+  "process": "process-create-stock",
+  "contract": {
+    "inputs": [
+      {
+        "name": "stockId",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "productId",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "available",
+        "type": "number",
+        "required": true
+      }
+    ],
+    "outputs": []
+  },
+  "elements": {
+    "checkProduct": {
+      "actions": [
+        {
+          "kind": "validate",
+          "rule": "rule-product-published"
+        },
+        {
+          "kind": "validate",
+          "rule": "rule-stock-count-valid"
+        }
+      ]
+    },
+    "createStock": {
+      "actions": [
+        {
+          "kind": "create",
+          "entity": "entity-stock",
+          "values": {
+            "stockId": "case.stockId",
+            "productId": "case.productId",
+            "available": "case.available"
+          }
+        }
+      ]
+    }
+  }
+}

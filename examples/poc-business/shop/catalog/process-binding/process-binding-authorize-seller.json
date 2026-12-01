@@ -1,0 +1,50 @@
+{
+  "type": "process-binding",
+  "id": "process-binding-authorize-seller",
+  "name": "Authorize seller",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-auth",
+  "process": "process-authorize-seller",
+  "contract": {
+    "inputs": [
+      {
+        "name": "userId",
+        "type": "text",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "name": "authorized",
+        "type": "boolean",
+        "required": true
+      }
+    ]
+  },
+  "elements": {
+    "loadUser": {
+      "actions": [
+        {
+          "kind": "read",
+          "entity": "entity-user",
+          "id": "case.userId",
+          "as": "user"
+        }
+      ]
+    },
+    "checkSeller": {
+      "actions": [
+        {
+          "kind": "validate",
+          "rule": "rule-user-can-sell"
+        },
+        {
+          "kind": "calculate",
+          "expression": "true",
+          "as": "authorized"
+        }
+      ]
+    }
+  }
+}

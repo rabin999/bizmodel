@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="https://lila-modeler.org/bpmn" exporter="Lila Modeler" exporterVersion="1.0.2">
+  <bpmn:process id="Process_CreateProduct" name="Create product" isExecutable="false">
+    <bpmn:startEvent id="StartEvent">
+      <bpmn:outgoing>Flow_StartEvent_createDraft</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="createDraft" name="Save product draft">
+      <bpmn:incoming>Flow_StartEvent_createDraft</bpmn:incoming>
+      <bpmn:outgoing>Flow_createDraft_authorize</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:callActivity id="authorize" calledElement="Process_AuthorizeSeller" name="Authorize seller">
+      <bpmn:incoming>Flow_createDraft_authorize</bpmn:incoming>
+      <bpmn:outgoing>Flow_authorize_EndEvent_authorize</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:endEvent id="EndEvent_authorize">
+      <bpmn:incoming>Flow_authorize_EndEvent_authorize</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_StartEvent_createDraft" sourceRef="StartEvent" targetRef="createDraft" />
+    <bpmn:sequenceFlow id="Flow_createDraft_authorize" sourceRef="createDraft" targetRef="authorize" />
+    <bpmn:sequenceFlow id="Flow_authorize_EndEvent_authorize" sourceRef="authorize" targetRef="EndEvent_authorize" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Process_CreateProduct">
+    <bpmndi:BPMNPlane id="BPMNPlane_Process_CreateProduct" bpmnElement="Process_CreateProduct">
+      <bpmndi:BPMNShape id="StartEvent_di" bpmnElement="StartEvent">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="createDraft_di" bpmnElement="createDraft">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="authorize_di" bpmnElement="authorize">
+        <dc:Bounds x="325" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_authorize_di" bpmnElement="EndEvent_authorize">
+        <dc:Bounds x="507" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_StartEvent_createDraft_di" bpmnElement="Flow_StartEvent_createDraft">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_createDraft_authorize_di" bpmnElement="Flow_createDraft_authorize">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="325" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_authorize_EndEvent_authorize_di" bpmnElement="Flow_authorize_EndEvent_authorize">
+        <di:waypoint x="425" y="70" />
+        <di:waypoint x="507" y="70" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

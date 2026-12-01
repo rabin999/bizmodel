@@ -1,0 +1,38 @@
+{
+  "type": "state-machine",
+  "id": "state-machine-product",
+  "name": "Product lifecycle",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-product",
+  "entity": "entity-product",
+  "initial": "draft",
+  "states": [
+    "draft",
+    "published",
+    "deactivated"
+  ],
+  "terminal": [
+    "deactivated"
+  ],
+  "transitions": [
+    {
+      "id": "publish",
+      "name": "Publish",
+      "from": [
+        "draft"
+      ],
+      "to": "published",
+      "guard": "rule-product-publishable"
+    },
+    {
+      "id": "deactivate",
+      "name": "Deactivate",
+      "from": [
+        "draft",
+        "published"
+      ],
+      "to": "deactivated"
+    }
+  ]
+}

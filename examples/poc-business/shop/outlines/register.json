@@ -1,0 +1,48 @@
+{
+  "processId": "Process_Register",
+  "outline": {
+    "name": "Register user",
+    "steps": [
+      {
+        "id": "submit",
+        "type": "userTask",
+        "name": "Submit registration"
+      },
+      {
+        "id": "createUser",
+        "name": "Create pending user"
+      },
+      {
+        "id": "sendVerification",
+        "type": "serviceTask",
+        "name": "Send verification email"
+      },
+      {
+        "id": "confirm",
+        "type": "userTask",
+        "name": "Open verification link"
+      },
+      {
+        "id": "verified",
+        "type": "xor",
+        "name": "Email verified?",
+        "branches": [
+          {
+            "label": "Yes",
+            "to": "activate"
+          },
+          {
+            "label": "No",
+            "end": true,
+            "default": true
+          }
+        ]
+      },
+      {
+        "id": "activate",
+        "name": "Activate user",
+        "end": true
+      }
+    ]
+  }
+}

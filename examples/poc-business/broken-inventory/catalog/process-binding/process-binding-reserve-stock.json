@@ -1,0 +1,38 @@
+{
+  "type": "process-binding",
+  "id": "process-binding-reserve-stock",
+  "name": "Reserve stock",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-inventory",
+  "process": "process-reserve-stock",
+  "contract": {
+    "inputs": [
+      {
+        "name": "stockId",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "quantity",
+        "type": "number",
+        "required": true
+      }
+    ],
+    "outputs": []
+  },
+  "elements": {
+    "reserve": {
+      "actions": [
+        {
+          "kind": "update",
+          "entity": "entity-stock",
+          "id": "case.stockId",
+          "values": {
+            "available": "record.available - case.quantity"
+          }
+        }
+      ]
+    }
+  }
+}

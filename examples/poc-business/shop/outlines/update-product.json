@@ -1,0 +1,26 @@
+{
+  "processId": "Process_UpdateProduct",
+  "outline": {
+    "name": "Update product",
+    "steps": [
+      {
+        "id": "authorize",
+        "type": "callActivity",
+        "name": "Authorize seller"
+      },
+      {
+        "id": "checkOwner",
+        "type": "businessRuleTask",
+        "name": "Check seller owns product"
+      },
+      {
+        "id": "update",
+        "name": "Update product",
+        "end": true
+      }
+    ]
+  },
+  "calledElements": {
+    "authorize": "Process_AuthorizeSeller"
+  }
+}

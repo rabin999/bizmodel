@@ -1,0 +1,18 @@
+{
+  "version": 3,
+  "id": "broken-inventory-poc",
+  "name": "Broken inventory (proof of concept)",
+  "processes": [
+    {
+      "id": "process-reserve-stock",
+      "slug": "reserve-stock",
+      "name": "Reserve stock",
+      "model": {
+        "id": "Process_ReserveStock",
+        "name": "model.bpmn",
+        "revision": 1
+      },
+      "scenarioRevisions": {}
+    }
+  ]
+}

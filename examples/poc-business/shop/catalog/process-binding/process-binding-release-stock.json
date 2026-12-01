@@ -1,0 +1,51 @@
+{
+  "type": "process-binding",
+  "id": "process-binding-release-stock",
+  "name": "Release stock",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-inventory",
+  "process": "process-release-stock",
+  "contract": {
+    "inputs": [
+      {
+        "name": "reservationId",
+        "type": "text",
+        "required": true
+      }
+    ],
+    "outputs": []
+  },
+  "elements": {
+    "loadReservation": {
+      "actions": [
+        {
+          "kind": "read",
+          "entity": "entity-reservation",
+          "id": "case.reservationId",
+          "as": "reservation"
+        }
+      ]
+    },
+    "release": {
+      "actions": [
+        {
+          "kind": "transition",
+          "machine": "state-machine-reservation",
+          "transition": "release",
+          "id": "case.reservationId"
+        },
+        {
+          "kind": "update",
+          "entity": "entity-stock",
+          "id": "case.reservation.stockId",
+          "values": {
+            "available": "record.available + case.reservation.quantity",
+            "reserved": "record.reserved - case.reservation.quantity"
+          }
+        }
+      ]
+    }
+  },
+  "transaction": true
+}

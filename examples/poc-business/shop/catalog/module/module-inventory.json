@@ -1,0 +1,11 @@
+{
+  "type": "module",
+  "id": "module-inventory",
+  "name": "Inventory",
+  "revision": 1,
+  "modelFormat": 1,
+  "description": "Stock per product: create stock, reserve and release it. Stock never goes negative.",
+  "dependencies": [
+    "module-product"
+  ]
+}

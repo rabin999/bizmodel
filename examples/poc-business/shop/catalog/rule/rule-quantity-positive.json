@@ -1,0 +1,11 @@
+{
+  "type": "rule",
+  "id": "rule-quantity-positive",
+  "name": "Quantity is positive",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-inventory",
+  "kind": "validation",
+  "expression": "case.quantity > 0",
+  "explanation": "A reservation is for at least one unit."
+}

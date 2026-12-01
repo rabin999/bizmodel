@@ -1,0 +1,45 @@
+{
+  "type": "scenario",
+  "id": "scenario-create-stock",
+  "name": "Create stock for a published product",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-inventory",
+  "process": "process-create-stock",
+  "initialStore": {
+    "entity-user": [
+      {
+        "userId": "u1",
+        "email": "ana@example.com",
+        "name": "Ana",
+        "role": "seller",
+        "state": "active"
+      }
+    ],
+    "entity-product": [
+      {
+        "productId": "p1",
+        "sellerId": "u1",
+        "title": "Blue mug",
+        "price": "19.90",
+        "state": "published"
+      }
+    ]
+  },
+  "inputs": {
+    "stockId": "s1",
+    "productId": "p1",
+    "available": 3
+  },
+  "expected": {
+    "outcome": "completed",
+    "store": {
+      "entity-stock": {
+        "s1": {
+          "available": "3",
+          "reserved": "0"
+        }
+      }
+    }
+  }
+}

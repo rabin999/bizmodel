@@ -1,0 +1,155 @@
+{
+  "outcome": "failed",
+  "scenario": "scenario-release-twice-rejected",
+  "process": "process-release-stock",
+  "steps": 3,
+  "failure": {
+    "code": "E-TRANSITION-INVALID",
+    "message": "cannot \"Release\" Reservation \"r1\": it is \"released\", and \"Release\" needs \"held\". \"released\" is a final state. Possible from \"released\": nothing.",
+    "element": "release",
+    "process": "process-release-stock",
+    "explanation": []
+  },
+  "invariantViolations": [],
+  "visited": [
+    "StartEvent",
+    "loadReservation",
+    "release"
+  ],
+  "case": {
+    "reservationId": "r1",
+    "reservation": {
+      "id": "r1",
+      "reservationId": "r1",
+      "stockId": "s1",
+      "quantity": "2",
+      "state": "released"
+    }
+  },
+  "store": {
+    "entity-product": {
+      "p1": {
+        "productId": "p1",
+        "sellerId": "u1",
+        "title": "Blue mug",
+        "price": "19.9",
+        "state": "published"
+      }
+    },
+    "entity-reservation": {
+      "r1": {
+        "reservationId": "r1",
+        "stockId": "s1",
+        "quantity": "2",
+        "state": "released"
+      }
+    },
+    "entity-stock": {
+      "s1": {
+        "stockId": "s1",
+        "productId": "p1",
+        "available": "3",
+        "reserved": "0"
+      }
+    },
+    "entity-user": {
+      "u1": {
+        "userId": "u1",
+        "email": "ana@example.com",
+        "name": "Ana",
+        "role": "seller",
+        "state": "active"
+      }
+    }
+  },
+  "trace": [
+    {
+      "step": 1,
+      "frame": {
+        "depth": 0,
+        "process": "process-release-stock",
+        "processName": "Release stock",
+        "module": "module-inventory",
+        "path": []
+      },
+      "element": {
+        "id": "StartEvent",
+        "name": "",
+        "type": "startEvent"
+      },
+      "kind": "start",
+      "description": "Process “Release stock” started at StartEvent with reservationId = \"r1\".",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 2,
+      "frame": {
+        "depth": 0,
+        "process": "process-release-stock",
+        "processName": "Release stock",
+        "module": "module-inventory",
+        "path": []
+      },
+      "element": {
+        "id": "loadReservation",
+        "name": "Load reservation",
+        "type": "task"
+      },
+      "kind": "task",
+      "description": "Did “Load reservation”: read Reservation \"r1\".",
+      "explanation": [],
+      "caseChanges": [
+        {
+          "name": "reservation",
+          "before": null,
+          "after": {
+            "id": "r1",
+            "reservationId": "r1",
+            "stockId": "s1",
+            "quantity": "2",
+            "state": "released"
+          }
+        }
+      ],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 3,
+      "frame": {
+        "depth": 0,
+        "process": "process-release-stock",
+        "processName": "Release stock",
+        "module": "module-inventory",
+        "path": []
+      },
+      "element": {
+        "id": "release",
+        "name": "Release reservation",
+        "type": "task"
+      },
+      "kind": "task",
+      "description": "“Release reservation” failed. cannot \"Release\" Reservation \"r1\": it is \"released\", and \"Release\" needs \"held\". \"released\" is a final state. Possible from \"released\": nothing. The case failed.",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": [],
+      "failure": {
+        "code": "E-TRANSITION-INVALID",
+        "message": "cannot \"Release\" Reservation \"r1\": it is \"released\", and \"Release\" needs \"held\". \"released\" is a final state. Possible from \"released\": nothing.",
+        "element": "release",
+        "process": "process-release-stock",
+        "explanation": []
+      }
+    }
+  ]
+}

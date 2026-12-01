@@ -1,0 +1,18 @@
+{
+  "processId": "Process_AuthorizeSeller",
+  "outline": {
+    "name": "Authorize seller",
+    "steps": [
+      {
+        "id": "loadUser",
+        "name": "Load user"
+      },
+      {
+        "id": "checkSeller",
+        "type": "businessRuleTask",
+        "name": "Check user may sell",
+        "end": true
+      }
+    ]
+  }
+}

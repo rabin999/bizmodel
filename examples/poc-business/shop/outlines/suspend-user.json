@@ -1,0 +1,13 @@
+{
+  "processId": "Process_SuspendUser",
+  "outline": {
+    "name": "Suspend user",
+    "steps": [
+      {
+        "id": "suspend",
+        "name": "Suspend user",
+        "end": true
+      }
+    ]
+  }
+}

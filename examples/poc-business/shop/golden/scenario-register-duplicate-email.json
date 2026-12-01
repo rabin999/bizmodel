@@ -1,0 +1,136 @@
+{
+  "outcome": "failed",
+  "scenario": "scenario-register-duplicate-email",
+  "process": "process-register",
+  "steps": 3,
+  "failure": {
+    "code": "E-CONSTRAINT-UNIQUE",
+    "message": "User.email must be unique: \"dana@example.com\" is already used by User \"u1\"",
+    "element": "createUser",
+    "process": "process-register",
+    "explanation": []
+  },
+  "invariantViolations": [],
+  "visited": [
+    "StartEvent",
+    "submit",
+    "createUser"
+  ],
+  "case": {
+    "userId": "u4",
+    "email": "Dana@Example.com ",
+    "name": "Dana"
+  },
+  "store": {
+    "entity-product": {},
+    "entity-reservation": {},
+    "entity-stock": {},
+    "entity-user": {
+      "u1": {
+        "userId": "u1",
+        "email": "dana@example.com",
+        "name": "Ana",
+        "role": "seller",
+        "state": "active"
+      }
+    }
+  },
+  "trace": [
+    {
+      "step": 1,
+      "frame": {
+        "depth": 0,
+        "process": "process-register",
+        "processName": "Register user",
+        "module": "module-auth",
+        "path": []
+      },
+      "element": {
+        "id": "StartEvent",
+        "name": "",
+        "type": "startEvent"
+      },
+      "kind": "start",
+      "description": "Process “Register user” started at StartEvent with userId = \"u4\".",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 2,
+      "frame": {
+        "depth": 0,
+        "process": "process-register",
+        "processName": "Register user",
+        "module": "module-auth",
+        "path": []
+      },
+      "element": {
+        "id": "submit",
+        "name": "Submit registration",
+        "type": "userTask"
+      },
+      "kind": "task",
+      "description": "Did “Submit registration”: human input “registration” (simulated).",
+      "explanation": [],
+      "caseChanges": [
+        {
+          "name": "email",
+          "before": null,
+          "after": "Dana@Example.com "
+        },
+        {
+          "name": "name",
+          "before": null,
+          "after": "Dana"
+        }
+      ],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": [
+        {
+          "key": "registration",
+          "prompt": "Enter your email and name",
+          "response": {
+            "email": "Dana@Example.com ",
+            "name": "Dana"
+          }
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "frame": {
+        "depth": 0,
+        "process": "process-register",
+        "processName": "Register user",
+        "module": "module-auth",
+        "path": []
+      },
+      "element": {
+        "id": "createUser",
+        "name": "Create pending user",
+        "type": "task"
+      },
+      "kind": "task",
+      "description": "“Create pending user” failed. User.email must be unique: \"dana@example.com\" is already used by User \"u1\". The case failed.",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": [],
+      "failure": {
+        "code": "E-CONSTRAINT-UNIQUE",
+        "message": "User.email must be unique: \"dana@example.com\" is already used by User \"u1\"",
+        "element": "createUser",
+        "process": "process-register",
+        "explanation": []
+      }
+    }
+  ]
+}

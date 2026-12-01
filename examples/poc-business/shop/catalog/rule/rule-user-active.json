@@ -1,0 +1,11 @@
+{
+  "type": "rule",
+  "id": "rule-user-active",
+  "name": "User is active",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-auth",
+  "kind": "condition",
+  "expression": "exists(lookup(@entity-user, case.userId)) and lookup(@entity-user, case.userId).state == \"active\"",
+  "explanation": "The user exists and is active (not pending, suspended or closed)."
+}

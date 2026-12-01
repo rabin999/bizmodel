@@ -1,0 +1,21 @@
+{
+  "processId": "Process_CreateProduct",
+  "outline": {
+    "name": "Create product",
+    "steps": [
+      {
+        "id": "createDraft",
+        "name": "Save product draft"
+      },
+      {
+        "id": "authorize",
+        "type": "callActivity",
+        "name": "Authorize seller",
+        "end": true
+      }
+    ]
+  },
+  "calledElements": {
+    "authorize": "Process_AuthorizeSeller"
+  }
+}

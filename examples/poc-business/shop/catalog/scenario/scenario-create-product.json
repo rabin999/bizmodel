@@ -1,0 +1,48 @@
+{
+  "type": "scenario",
+  "id": "scenario-create-product",
+  "name": "Active seller creates a product",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-product",
+  "process": "process-create-product",
+  "description": "Create product saves the draft, then calls Authorize seller (module Authentication & Users) in a transaction.",
+  "initialStore": {
+    "entity-user": [
+      {
+        "userId": "u1",
+        "email": "ana@example.com",
+        "name": "Ana",
+        "role": "seller",
+        "state": "active"
+      }
+    ]
+  },
+  "inputs": {
+    "productId": "p1",
+    "sellerId": "u1",
+    "title": "Blue mug",
+    "price": "19.90"
+  },
+  "expected": {
+    "outcome": "completed",
+    "visited": [
+      "createDraft",
+      "authorize",
+      "loadUser",
+      "checkSeller"
+    ],
+    "case": {
+      "sellerAuthorized": true
+    },
+    "store": {
+      "entity-product": {
+        "p1": {
+          "state": "draft",
+          "price": "19.9",
+          "sellerId": "u1"
+        }
+      }
+    }
+  }
+}

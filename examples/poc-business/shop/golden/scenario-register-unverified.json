@@ -1,0 +1,322 @@
+{
+  "outcome": "completed",
+  "scenario": "scenario-register-unverified",
+  "process": "process-register",
+  "steps": 8,
+  "failure": null,
+  "invariantViolations": [],
+  "visited": [
+    "StartEvent",
+    "submit",
+    "createUser",
+    "sendVerification",
+    "confirm",
+    "verified",
+    "EndEvent_verified",
+    "EndEvent_verified"
+  ],
+  "case": {
+    "userId": "u4",
+    "email": "Dana@Example.com ",
+    "name": "Dana",
+    "createdUser": "u4",
+    "emailReceipt": {
+      "messageId": "msg-0001",
+      "accepted": true
+    },
+    "confirmed": false
+  },
+  "store": {
+    "entity-product": {},
+    "entity-reservation": {},
+    "entity-stock": {},
+    "entity-user": {
+      "u4": {
+        "userId": "u4",
+        "email": "dana@example.com",
+        "name": "Dana",
+        "role": "seller",
+        "state": "pending"
+      }
+    }
+  },
+  "trace": [
+    {
+      "step": 1,
+      "frame": {
+        "depth": 0,
+        "process": "process-register",
+        "processName": "Register user",
+        "module": "module-auth",
+        "path": []
+      },
+      "element": {
+        "id": "StartEvent",
+        "name": "",
+        "type": "startEvent"
+      },
+      "kind": "start",
+      "description": "Process “Register user” started at StartEvent with userId = \"u4\".",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 2,
+      "frame": {
+        "depth": 0,
+        "process": "process-register",
+        "processName": "Register user",
+        "module": "module-auth",
+        "path": []
+      },
+      "element": {
+        "id": "submit",
+        "name": "Submit registration",
+        "type": "userTask"
+      },
+      "kind": "task",
+      "description": "Did “Submit registration”: human input “registration” (simulated).",
+      "explanation": [],
+      "caseChanges": [
+        {
+          "name": "email",
+          "before": null,
+          "after": "Dana@Example.com "
+        },
+        {
+          "name": "name",
+          "before": null,
+          "after": "Dana"
+        }
+      ],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": [
+        {
+          "key": "registration",
+          "prompt": "Enter your email and name",
+          "response": {
+            "email": "Dana@Example.com ",
+            "name": "Dana"
+          }
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "frame": {
+        "depth": 0,
+        "process": "process-register",
+        "processName": "Register user",
+        "module": "module-auth",
+        "path": []
+      },
+      "element": {
+        "id": "createUser",
+        "name": "Create pending user",
+        "type": "task"
+      },
+      "kind": "task",
+      "description": "Did “Create pending user”: created User \"u4\".",
+      "explanation": [],
+      "caseChanges": [
+        {
+          "name": "createdUser",
+          "before": null,
+          "after": "u4"
+        }
+      ],
+      "dataChanges": [
+        {
+          "step": 3,
+          "op": "create",
+          "entity": "entity-user",
+          "id": "u4",
+          "before": null,
+          "after": {
+            "userId": "u4",
+            "email": "dana@example.com",
+            "name": "Dana",
+            "role": "seller",
+            "state": "pending"
+          }
+        }
+      ],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 4,
+      "frame": {
+        "depth": 0,
+        "process": "process-register",
+        "processName": "Register user",
+        "module": "module-auth",
+        "path": []
+      },
+      "element": {
+        "id": "sendVerification",
+        "name": "Send verification email",
+        "type": "serviceTask"
+      },
+      "kind": "task",
+      "description": "Did “Send verification email”: simulated Email service: send verification email (not performed).",
+      "explanation": [],
+      "caseChanges": [
+        {
+          "name": "emailReceipt",
+          "before": null,
+          "after": {
+            "messageId": "msg-0001",
+            "accepted": true
+          }
+        }
+      ],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [
+        {
+          "key": "verificationEmail",
+          "system": "Email service",
+          "operation": "send verification email",
+          "request": {
+            "to": "dana@example.com",
+            "userId": "u4"
+          },
+          "response": {
+            "messageId": "msg-0001",
+            "accepted": true
+          },
+          "simulated": true
+        }
+      ],
+      "human": []
+    },
+    {
+      "step": 5,
+      "frame": {
+        "depth": 0,
+        "process": "process-register",
+        "processName": "Register user",
+        "module": "module-auth",
+        "path": []
+      },
+      "element": {
+        "id": "confirm",
+        "name": "Open verification link",
+        "type": "userTask"
+      },
+      "kind": "task",
+      "description": "Did “Open verification link”: human input “verificationClick” (simulated).",
+      "explanation": [],
+      "caseChanges": [
+        {
+          "name": "confirmed",
+          "before": null,
+          "after": false
+        }
+      ],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": [
+        {
+          "key": "verificationClick",
+          "prompt": "Did the user open the link?",
+          "response": {
+            "confirmed": false
+          }
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "frame": {
+        "depth": 0,
+        "process": "process-register",
+        "processName": "Register user",
+        "module": "module-auth",
+        "path": []
+      },
+      "element": {
+        "id": "verified",
+        "name": "Email verified?",
+        "type": "exclusiveGateway"
+      },
+      "kind": "gateway",
+      "description": "Exclusive gateway “Email verified?”: took “No”.",
+      "decision": {
+        "taken": [
+          {
+            "flow": "Flow_verified_EndEvent_verified",
+            "name": "No",
+            "to": "EndEvent_verified"
+          }
+        ],
+        "explanation": [
+          "“Yes”: rule \"Email verified\" (rule-email-verified) → false — The user opened the verification link.",
+          "  case.confirmed (false) == true (true) → false",
+          "no condition is true: default flow “No”"
+        ]
+      },
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 7,
+      "frame": {
+        "depth": 0,
+        "process": "process-register",
+        "processName": "Register user",
+        "module": "module-auth",
+        "path": []
+      },
+      "element": {
+        "id": "EndEvent_verified",
+        "name": "",
+        "type": "endEvent"
+      },
+      "kind": "end",
+      "description": "Reached end EndEvent_verified.",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 8,
+      "frame": {
+        "depth": 0,
+        "process": "process-register",
+        "processName": "Register user",
+        "module": "module-auth",
+        "path": []
+      },
+      "element": {
+        "id": "EndEvent_verified",
+        "name": "",
+        "type": "endEvent"
+      },
+      "kind": "end",
+      "description": "Process “Register user” completed.",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    }
+  ]
+}

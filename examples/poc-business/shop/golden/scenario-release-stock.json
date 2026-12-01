@@ -1,0 +1,234 @@
+{
+  "outcome": "completed",
+  "scenario": "scenario-release-stock",
+  "process": "process-release-stock",
+  "steps": 5,
+  "failure": null,
+  "invariantViolations": [],
+  "visited": [
+    "StartEvent",
+    "loadReservation",
+    "release",
+    "EndEvent_release",
+    "EndEvent_release"
+  ],
+  "case": {
+    "reservationId": "r1",
+    "reservation": {
+      "id": "r1",
+      "reservationId": "r1",
+      "stockId": "s1",
+      "quantity": "2",
+      "state": "held"
+    }
+  },
+  "store": {
+    "entity-product": {
+      "p1": {
+        "productId": "p1",
+        "sellerId": "u1",
+        "title": "Blue mug",
+        "price": "19.9",
+        "state": "published"
+      }
+    },
+    "entity-reservation": {
+      "r1": {
+        "reservationId": "r1",
+        "stockId": "s1",
+        "quantity": "2",
+        "state": "released"
+      }
+    },
+    "entity-stock": {
+      "s1": {
+        "stockId": "s1",
+        "productId": "p1",
+        "available": "3",
+        "reserved": "0"
+      }
+    },
+    "entity-user": {
+      "u1": {
+        "userId": "u1",
+        "email": "ana@example.com",
+        "name": "Ana",
+        "role": "seller",
+        "state": "active"
+      }
+    }
+  },
+  "trace": [
+    {
+      "step": 1,
+      "frame": {
+        "depth": 0,
+        "process": "process-release-stock",
+        "processName": "Release stock",
+        "module": "module-inventory",
+        "path": []
+      },
+      "element": {
+        "id": "StartEvent",
+        "name": "",
+        "type": "startEvent"
+      },
+      "kind": "start",
+      "description": "Process “Release stock” started at StartEvent with reservationId = \"r1\".",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 2,
+      "frame": {
+        "depth": 0,
+        "process": "process-release-stock",
+        "processName": "Release stock",
+        "module": "module-inventory",
+        "path": []
+      },
+      "element": {
+        "id": "loadReservation",
+        "name": "Load reservation",
+        "type": "task"
+      },
+      "kind": "task",
+      "description": "Did “Load reservation”: read Reservation \"r1\".",
+      "explanation": [],
+      "caseChanges": [
+        {
+          "name": "reservation",
+          "before": null,
+          "after": {
+            "id": "r1",
+            "reservationId": "r1",
+            "stockId": "s1",
+            "quantity": "2",
+            "state": "held"
+          }
+        }
+      ],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 3,
+      "frame": {
+        "depth": 0,
+        "process": "process-release-stock",
+        "processName": "Release stock",
+        "module": "module-inventory",
+        "path": []
+      },
+      "element": {
+        "id": "release",
+        "name": "Release reservation",
+        "type": "task"
+      },
+      "kind": "task",
+      "description": "Did “Release reservation”: Reservation \"r1\": held → released; updated Stock \"s1\" (available, reserved).",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [
+        {
+          "step": 3,
+          "op": "update",
+          "entity": "entity-stock",
+          "id": "s1",
+          "before": {
+            "stockId": "s1",
+            "productId": "p1",
+            "available": "1",
+            "reserved": "2"
+          },
+          "after": {
+            "stockId": "s1",
+            "productId": "p1",
+            "available": "3",
+            "reserved": "0"
+          }
+        }
+      ],
+      "stateChanges": [
+        {
+          "step": 3,
+          "op": "transition",
+          "entity": "entity-reservation",
+          "id": "r1",
+          "before": {
+            "reservationId": "r1",
+            "stockId": "s1",
+            "quantity": "2",
+            "state": "held"
+          },
+          "after": {
+            "reservationId": "r1",
+            "stockId": "s1",
+            "quantity": "2",
+            "state": "released"
+          },
+          "transition": {
+            "machine": "state-machine-reservation",
+            "id": "release",
+            "from": "held",
+            "to": "released"
+          }
+        }
+      ],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 4,
+      "frame": {
+        "depth": 0,
+        "process": "process-release-stock",
+        "processName": "Release stock",
+        "module": "module-inventory",
+        "path": []
+      },
+      "element": {
+        "id": "EndEvent_release",
+        "name": "",
+        "type": "endEvent"
+      },
+      "kind": "end",
+      "description": "Reached end EndEvent_release.",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 5,
+      "frame": {
+        "depth": 0,
+        "process": "process-release-stock",
+        "processName": "Release stock",
+        "module": "module-inventory",
+        "path": []
+      },
+      "element": {
+        "id": "EndEvent_release",
+        "name": "",
+        "type": "endEvent"
+      },
+      "kind": "end",
+      "description": "Process “Release stock” completed.",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    }
+  ]
+}

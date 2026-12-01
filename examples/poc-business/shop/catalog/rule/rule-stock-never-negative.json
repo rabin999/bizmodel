@@ -1,0 +1,13 @@
+{
+  "type": "rule",
+  "id": "rule-stock-never-negative",
+  "name": "Stock never negative",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-inventory",
+  "kind": "invariant",
+  "expression": "record.available >= 0 and record.reserved >= 0",
+  "explanation": "Available and reserved stock are never below 0.",
+  "rationale": "Owner requirement: inventory can never go negative.",
+  "entity": "entity-stock"
+}

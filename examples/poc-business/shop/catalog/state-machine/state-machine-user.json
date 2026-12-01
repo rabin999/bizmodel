@@ -1,0 +1,56 @@
+{
+  "type": "state-machine",
+  "id": "state-machine-user",
+  "name": "User lifecycle",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-auth",
+  "entity": "entity-user",
+  "initial": "pending",
+  "states": [
+    "pending",
+    "active",
+    "suspended",
+    "closed"
+  ],
+  "terminal": [
+    "closed"
+  ],
+  "transitions": [
+    {
+      "id": "activate",
+      "name": "Activate",
+      "from": [
+        "pending"
+      ],
+      "to": "active",
+      "guard": "rule-email-verified"
+    },
+    {
+      "id": "suspend",
+      "name": "Suspend",
+      "from": [
+        "active"
+      ],
+      "to": "suspended"
+    },
+    {
+      "id": "reinstate",
+      "name": "Reinstate",
+      "from": [
+        "suspended"
+      ],
+      "to": "active"
+    },
+    {
+      "id": "close",
+      "name": "Close",
+      "from": [
+        "pending",
+        "active",
+        "suspended"
+      ],
+      "to": "closed"
+    }
+  ]
+}

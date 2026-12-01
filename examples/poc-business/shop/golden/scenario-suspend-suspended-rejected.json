@@ -1,0 +1,90 @@
+{
+  "outcome": "failed",
+  "scenario": "scenario-suspend-suspended-rejected",
+  "process": "process-suspend-user",
+  "steps": 2,
+  "failure": {
+    "code": "E-TRANSITION-INVALID",
+    "message": "cannot \"Suspend\" User \"u2\": it is \"suspended\", and \"Suspend\" needs \"active\". Possible from \"suspended\": \"Reinstate\", \"Close\".",
+    "element": "suspend",
+    "process": "process-suspend-user",
+    "explanation": []
+  },
+  "invariantViolations": [],
+  "visited": [
+    "StartEvent",
+    "suspend"
+  ],
+  "case": {
+    "userId": "u2"
+  },
+  "store": {
+    "entity-product": {},
+    "entity-reservation": {},
+    "entity-stock": {},
+    "entity-user": {
+      "u2": {
+        "userId": "u2",
+        "email": "ben@example.com",
+        "name": "Ben",
+        "role": "seller",
+        "state": "suspended"
+      }
+    }
+  },
+  "trace": [
+    {
+      "step": 1,
+      "frame": {
+        "depth": 0,
+        "process": "process-suspend-user",
+        "processName": "Suspend user",
+        "module": "module-auth",
+        "path": []
+      },
+      "element": {
+        "id": "StartEvent",
+        "name": "",
+        "type": "startEvent"
+      },
+      "kind": "start",
+      "description": "Process “Suspend user” started at StartEvent with userId = \"u2\".",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 2,
+      "frame": {
+        "depth": 0,
+        "process": "process-suspend-user",
+        "processName": "Suspend user",
+        "module": "module-auth",
+        "path": []
+      },
+      "element": {
+        "id": "suspend",
+        "name": "Suspend user",
+        "type": "task"
+      },
+      "kind": "task",
+      "description": "“Suspend user” failed. cannot \"Suspend\" User \"u2\": it is \"suspended\", and \"Suspend\" needs \"active\". Possible from \"suspended\": \"Reinstate\", \"Close\". The case failed.",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": [],
+      "failure": {
+        "code": "E-TRANSITION-INVALID",
+        "message": "cannot \"Suspend\" User \"u2\": it is \"suspended\", and \"Suspend\" needs \"active\". Possible from \"suspended\": \"Reinstate\", \"Close\".",
+        "element": "suspend",
+        "process": "process-suspend-user",
+        "explanation": []
+      }
+    }
+  ]
+}

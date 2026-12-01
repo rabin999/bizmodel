@@ -1,0 +1,188 @@
+{
+  "outcome": "completed",
+  "scenario": "scenario-create-stock",
+  "process": "process-create-stock",
+  "steps": 5,
+  "failure": null,
+  "invariantViolations": [],
+  "visited": [
+    "StartEvent",
+    "checkProduct",
+    "createStock",
+    "EndEvent_createStock",
+    "EndEvent_createStock"
+  ],
+  "case": {
+    "stockId": "s1",
+    "productId": "p1",
+    "available": "3"
+  },
+  "store": {
+    "entity-product": {
+      "p1": {
+        "productId": "p1",
+        "sellerId": "u1",
+        "title": "Blue mug",
+        "price": "19.9",
+        "state": "published"
+      }
+    },
+    "entity-reservation": {},
+    "entity-stock": {
+      "s1": {
+        "stockId": "s1",
+        "productId": "p1",
+        "available": "3",
+        "reserved": "0"
+      }
+    },
+    "entity-user": {
+      "u1": {
+        "userId": "u1",
+        "email": "ana@example.com",
+        "name": "Ana",
+        "role": "seller",
+        "state": "active"
+      }
+    }
+  },
+  "trace": [
+    {
+      "step": 1,
+      "frame": {
+        "depth": 0,
+        "process": "process-create-stock",
+        "processName": "Create stock",
+        "module": "module-inventory",
+        "path": []
+      },
+      "element": {
+        "id": "StartEvent",
+        "name": "",
+        "type": "startEvent"
+      },
+      "kind": "start",
+      "description": "Process “Create stock” started at StartEvent with stockId = \"s1\", productId = \"p1\", available = \"3\".",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 2,
+      "frame": {
+        "depth": 0,
+        "process": "process-create-stock",
+        "processName": "Create stock",
+        "module": "module-inventory",
+        "path": []
+      },
+      "element": {
+        "id": "checkProduct",
+        "name": "Check product is published",
+        "type": "businessRuleTask"
+      },
+      "kind": "task",
+      "description": "Did “Check product is published”: checked “Product is published”; checked “Initial stock is not negative”.",
+      "explanation": [
+        "rule \"Product is published\" (rule-product-published) → true — Stock is kept only for published products.",
+        "lookup(@entity-product, case.productId) → Product \"p1\"",
+        "exists(lookup(@entity-product, case.productId)) → true",
+        "lookup(@entity-product, case.productId) → Product \"p1\"",
+        "lookup(@entity-product, case.productId).state (\"published\") == \"published\" (\"published\") → true",
+        "rule \"Initial stock is not negative\" (rule-stock-count-valid) → true — New stock starts at 0 or more units.",
+        "case.available (3) >= 0 (0) → true"
+      ],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 3,
+      "frame": {
+        "depth": 0,
+        "process": "process-create-stock",
+        "processName": "Create stock",
+        "module": "module-inventory",
+        "path": []
+      },
+      "element": {
+        "id": "createStock",
+        "name": "Create stock",
+        "type": "task"
+      },
+      "kind": "task",
+      "description": "Did “Create stock”: created Stock \"s1\".",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [
+        {
+          "step": 3,
+          "op": "create",
+          "entity": "entity-stock",
+          "id": "s1",
+          "before": null,
+          "after": {
+            "stockId": "s1",
+            "productId": "p1",
+            "available": "3",
+            "reserved": "0"
+          }
+        }
+      ],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 4,
+      "frame": {
+        "depth": 0,
+        "process": "process-create-stock",
+        "processName": "Create stock",
+        "module": "module-inventory",
+        "path": []
+      },
+      "element": {
+        "id": "EndEvent_createStock",
+        "name": "",
+        "type": "endEvent"
+      },
+      "kind": "end",
+      "description": "Reached end EndEvent_createStock.",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 5,
+      "frame": {
+        "depth": 0,
+        "process": "process-create-stock",
+        "processName": "Create stock",
+        "module": "module-inventory",
+        "path": []
+      },
+      "element": {
+        "id": "EndEvent_createStock",
+        "name": "",
+        "type": "endEvent"
+      },
+      "kind": "end",
+      "description": "Process “Create stock” completed.",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    }
+  ]
+}

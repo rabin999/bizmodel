@@ -1,0 +1,97 @@
+{
+  "outcome": "failed",
+  "scenario": "scenario-create-product-zero-price",
+  "process": "process-create-product",
+  "steps": 2,
+  "failure": {
+    "code": "E-VALIDATION-FAILED",
+    "message": "Product \"p1\" breaks rule \"Price is positive\": A product price must be more than 0.",
+    "element": "createDraft",
+    "process": "process-create-product",
+    "explanation": [
+      "record.price (0) > 0 (0) → false"
+    ]
+  },
+  "invariantViolations": [],
+  "visited": [
+    "StartEvent",
+    "createDraft"
+  ],
+  "case": {
+    "productId": "p1",
+    "sellerId": "u1",
+    "title": "Free mug",
+    "price": "0"
+  },
+  "store": {
+    "entity-product": {},
+    "entity-reservation": {},
+    "entity-stock": {},
+    "entity-user": {
+      "u1": {
+        "userId": "u1",
+        "email": "ana@example.com",
+        "name": "Ana",
+        "role": "seller",
+        "state": "active"
+      }
+    }
+  },
+  "trace": [
+    {
+      "step": 1,
+      "frame": {
+        "depth": 0,
+        "process": "process-create-product",
+        "processName": "Create product",
+        "module": "module-product",
+        "path": []
+      },
+      "element": {
+        "id": "StartEvent",
+        "name": "",
+        "type": "startEvent"
+      },
+      "kind": "start",
+      "description": "Process “Create product” started at StartEvent with productId = \"p1\", sellerId = \"u1\", title = \"Free mug\", price = \"0\".",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 2,
+      "frame": {
+        "depth": 0,
+        "process": "process-create-product",
+        "processName": "Create product",
+        "module": "module-product",
+        "path": []
+      },
+      "element": {
+        "id": "createDraft",
+        "name": "Save product draft",
+        "type": "task"
+      },
+      "kind": "task",
+      "description": "“Save product draft” failed. Product \"p1\" breaks rule \"Price is positive\": A product price must be more than 0. The case failed.",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": [],
+      "failure": {
+        "code": "E-VALIDATION-FAILED",
+        "message": "Product \"p1\" breaks rule \"Price is positive\": A product price must be more than 0.",
+        "element": "createDraft",
+        "process": "process-create-product",
+        "explanation": [
+          "record.price (0) > 0 (0) → false"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "processId": "Process_CreateStock",
+  "outline": {
+    "name": "Create stock",
+    "steps": [
+      {
+        "id": "checkProduct",
+        "type": "businessRuleTask",
+        "name": "Check product is published"
+      },
+      {
+        "id": "createStock",
+        "name": "Create stock",
+        "end": true
+      }
+    ]
+  }
+}

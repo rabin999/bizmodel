@@ -1,0 +1,43 @@
+{
+  "type": "entity",
+  "id": "entity-stock",
+  "name": "Stock",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-inventory",
+  "businessId": "stockId",
+  "fields": [
+    {
+      "key": "stockId",
+      "name": "Stock id",
+      "type": "text",
+      "required": true,
+      "unique": true
+    },
+    {
+      "key": "productId",
+      "name": "Product",
+      "type": "reference",
+      "required": true,
+      "unique": true,
+      "reference": {
+        "entity": "entity-product",
+        "onDelete": "restrict"
+      }
+    },
+    {
+      "key": "available",
+      "name": "Available",
+      "type": "number",
+      "required": true,
+      "default": 0
+    },
+    {
+      "key": "reserved",
+      "name": "Reserved",
+      "type": "number",
+      "required": true,
+      "default": 0
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "type": "scenario",
+  "id": "scenario-register-duplicate-email",
+  "name": "Duplicate email rejected",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-auth",
+  "process": "process-register",
+  "description": "Another user already has this email (after lower-casing and trimming): the registration is rejected and nothing is created.",
+  "initialStore": {
+    "entity-user": [
+      {
+        "userId": "u1",
+        "email": "dana@example.com",
+        "name": "Ana",
+        "role": "seller",
+        "state": "active"
+      }
+    ]
+  },
+  "inputs": {
+    "userId": "u4"
+  },
+  "humanResponses": {
+    "registration": [
+      {
+        "email": "Dana@Example.com ",
+        "name": "Dana"
+      }
+    ],
+    "verificationClick": [
+      {
+        "confirmed": true
+      }
+    ]
+  },
+  "externalResponses": {
+    "verificationEmail": [
+      {
+        "messageId": "msg-0001",
+        "accepted": true
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "failed",
+    "failureCode": "E-CONSTRAINT-UNIQUE",
+    "store": {
+      "entity-user": {
+        "u4": null,
+        "u1": {
+          "state": "active"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "type": "process-binding",
+  "id": "process-binding-register",
+  "name": "Register user",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-auth",
+  "process": "process-register",
+  "contract": {
+    "inputs": [
+      {
+        "name": "userId",
+        "type": "text",
+        "required": true
+      }
+    ],
+    "outputs": []
+  },
+  "elements": {
+    "submit": {
+      "actions": [
+        {
+          "kind": "humanInput",
+          "key": "registration",
+          "prompt": "Enter your email and name",
+          "fields": [
+            {
+              "name": "email",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    "createUser": {
+      "actions": [
+        {
+          "kind": "create",
+          "entity": "entity-user",
+          "values": {
+            "userId": "case.userId",
+            "email": "lower(trim(case.email))",
+            "name": "case.name"
+          },
+          "as": "createdUser"
+        }
+      ]
+    },
+    "sendVerification": {
+      "actions": [
+        {
+          "kind": "externalCall",
+          "key": "verificationEmail",
+          "system": "Email service",
+          "operation": "send verification email",
+          "request": {
+            "to": "lower(trim(case.email))",
+            "userId": "case.userId"
+          },
+          "as": "emailReceipt"
+        }
+      ]
+    },
+    "confirm": {
+      "actions": [
+        {
+          "kind": "humanInput",
+          "key": "verificationClick",
+          "prompt": "Did the user open the link?",
+          "fields": [
+            {
+              "name": "confirmed",
+              "type": "boolean",
+              "required": true
+            }
+          ]
+        }
+      ]
+    },
+    "activate": {
+      "actions": [
+        {
+          "kind": "transition",
+          "machine": "state-machine-user",
+          "transition": "activate",
+          "id": "case.userId"
+        }
+      ]
+    }
+  },
+  "flows": {
+    "Flow_verified_activate": {
+      "condition": "rule-email-verified"
+    }
+  }
+}

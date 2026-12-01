@@ -1,0 +1,12 @@
+{
+  "type": "rule",
+  "id": "rule-reserved-matches-holds",
+  "name": "Reserved equals held reservations",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-inventory",
+  "kind": "invariant",
+  "expression": "sum(@entity-reservation, it.quantity, it.stockId == record.stockId and it.state == \"held\") == record.reserved",
+  "explanation": "The reserved count of a stock is the sum of its held reservations.",
+  "entity": "entity-stock"
+}

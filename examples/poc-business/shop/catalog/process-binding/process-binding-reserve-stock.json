@@ -1,0 +1,76 @@
+{
+  "type": "process-binding",
+  "id": "process-binding-reserve-stock",
+  "name": "Reserve stock",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-inventory",
+  "process": "process-reserve-stock",
+  "contract": {
+    "inputs": [
+      {
+        "name": "reservationId",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "stockId",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "quantity",
+        "type": "number",
+        "required": true
+      }
+    ],
+    "outputs": []
+  },
+  "elements": {
+    "checkQuantity": {
+      "actions": [
+        {
+          "kind": "validate",
+          "rule": "rule-quantity-positive"
+        }
+      ]
+    },
+    "reserve": {
+      "actions": [
+        {
+          "kind": "create",
+          "entity": "entity-reservation",
+          "values": {
+            "reservationId": "case.reservationId",
+            "stockId": "case.stockId",
+            "quantity": "case.quantity"
+          }
+        },
+        {
+          "kind": "update",
+          "entity": "entity-stock",
+          "id": "case.stockId",
+          "values": {
+            "available": "record.available - case.quantity",
+            "reserved": "record.reserved + case.quantity"
+          }
+        }
+      ]
+    },
+    "reject": {
+      "actions": [
+        {
+          "kind": "fail",
+          "code": "E-INSUFFICIENT-STOCK",
+          "message": "reservation rejected: the quantity asked for is more than the available stock"
+        }
+      ]
+    }
+  },
+  "flows": {
+    "Flow_enough_reserve": {
+      "condition": "rule-stock-sufficient"
+    }
+  },
+  "transaction": true
+}

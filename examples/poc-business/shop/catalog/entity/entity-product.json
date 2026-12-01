@@ -1,0 +1,43 @@
+{
+  "type": "entity",
+  "id": "entity-product",
+  "name": "Product",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-product",
+  "businessId": "productId",
+  "fields": [
+    {
+      "key": "productId",
+      "name": "Product id",
+      "type": "text",
+      "required": true,
+      "unique": true
+    },
+    {
+      "key": "sellerId",
+      "name": "Seller",
+      "type": "reference",
+      "required": true,
+      "reference": {
+        "entity": "entity-user",
+        "onDelete": "restrict"
+      }
+    },
+    {
+      "key": "title",
+      "name": "Title",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "price",
+      "name": "Price",
+      "type": "decimal",
+      "required": true
+    }
+  ],
+  "validations": [
+    "rule-price-positive"
+  ]
+}

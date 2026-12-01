@@ -1,0 +1,34 @@
+{
+  "type": "entity",
+  "id": "entity-reservation",
+  "name": "Reservation",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-inventory",
+  "businessId": "reservationId",
+  "fields": [
+    {
+      "key": "reservationId",
+      "name": "Reservation id",
+      "type": "text",
+      "required": true,
+      "unique": true
+    },
+    {
+      "key": "stockId",
+      "name": "Stock",
+      "type": "reference",
+      "required": true,
+      "reference": {
+        "entity": "entity-stock",
+        "onDelete": "restrict"
+      }
+    },
+    {
+      "key": "quantity",
+      "name": "Quantity",
+      "type": "number",
+      "required": true
+    }
+  ]
+}

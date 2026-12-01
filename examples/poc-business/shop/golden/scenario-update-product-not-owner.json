@@ -1,0 +1,325 @@
+{
+  "outcome": "failed",
+  "scenario": "scenario-update-product-not-owner",
+  "process": "process-update-product",
+  "steps": 8,
+  "failure": {
+    "code": "E-VALIDATION-FAILED",
+    "message": "rule \"Seller owns the product\" is not met: Only the seller who created a product may change it.",
+    "element": "checkOwner",
+    "process": "process-update-product",
+    "explanation": [
+      "rule \"Seller owns the product\" (rule-product-owner) → false — Only the seller who created a product may change it.",
+      "lookup(@entity-product, case.productId) → Product \"p1\"",
+      "exists(lookup(@entity-product, case.productId)) → true",
+      "lookup(@entity-product, case.productId) → Product \"p1\"",
+      "lookup(@entity-product, case.productId).sellerId (\"u1\") == case.sellerId (\"u5\") → false"
+    ]
+  },
+  "invariantViolations": [],
+  "visited": [
+    "StartEvent",
+    "authorize",
+    "StartEvent",
+    "loadUser",
+    "checkSeller",
+    "EndEvent_checkSeller",
+    "authorize",
+    "checkOwner"
+  ],
+  "case": {
+    "productId": "p1",
+    "sellerId": "u5",
+    "title": "Hijacked",
+    "price": "1",
+    "sellerAuthorized": true
+  },
+  "store": {
+    "entity-product": {
+      "p1": {
+        "productId": "p1",
+        "sellerId": "u1",
+        "title": "Blue mug",
+        "price": "19.9",
+        "state": "draft"
+      }
+    },
+    "entity-reservation": {},
+    "entity-stock": {},
+    "entity-user": {
+      "u1": {
+        "userId": "u1",
+        "email": "ana@example.com",
+        "name": "Ana",
+        "role": "seller",
+        "state": "active"
+      },
+      "u5": {
+        "userId": "u5",
+        "email": "eve@example.com",
+        "name": "Eve",
+        "role": "seller",
+        "state": "active"
+      }
+    }
+  },
+  "trace": [
+    {
+      "step": 1,
+      "frame": {
+        "depth": 0,
+        "process": "process-update-product",
+        "processName": "Update product",
+        "module": "module-product",
+        "path": []
+      },
+      "element": {
+        "id": "StartEvent",
+        "name": "",
+        "type": "startEvent"
+      },
+      "kind": "start",
+      "description": "Process “Update product” started at StartEvent with productId = \"p1\", sellerId = \"u5\", title = \"Hijacked\", price = \"1\".",
+      "explanation": [],
+      "caseChanges": [
+        {
+          "name": "price",
+          "before": "1.00",
+          "after": "1"
+        }
+      ],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 2,
+      "frame": {
+        "depth": 0,
+        "process": "process-update-product",
+        "processName": "Update product",
+        "module": "module-product",
+        "path": []
+      },
+      "element": {
+        "id": "authorize",
+        "name": "Authorize seller",
+        "type": "callActivity"
+      },
+      "kind": "call",
+      "description": "“Authorize seller” calls process “Authorize seller” with userId = \"u5\" inside a transaction (rolled back if it fails).",
+      "explanation": [
+        "userId = case.sellerId → \"u5\""
+      ],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 3,
+      "frame": {
+        "depth": 1,
+        "process": "process-authorize-seller",
+        "processName": "Authorize seller",
+        "module": "module-auth",
+        "path": [
+          "authorize"
+        ]
+      },
+      "element": {
+        "id": "StartEvent",
+        "name": "",
+        "type": "startEvent"
+      },
+      "kind": "start",
+      "description": "Process “Authorize seller” started at StartEvent with userId = \"u5\".",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 4,
+      "frame": {
+        "depth": 1,
+        "process": "process-authorize-seller",
+        "processName": "Authorize seller",
+        "module": "module-auth",
+        "path": [
+          "authorize"
+        ]
+      },
+      "element": {
+        "id": "loadUser",
+        "name": "Load user",
+        "type": "task"
+      },
+      "kind": "task",
+      "description": "Did “Load user”: read User \"u5\".",
+      "explanation": [],
+      "caseChanges": [
+        {
+          "name": "user",
+          "before": null,
+          "after": {
+            "id": "u5",
+            "userId": "u5",
+            "email": "eve@example.com",
+            "name": "Eve",
+            "role": "seller",
+            "state": "active"
+          }
+        }
+      ],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 5,
+      "frame": {
+        "depth": 1,
+        "process": "process-authorize-seller",
+        "processName": "Authorize seller",
+        "module": "module-auth",
+        "path": [
+          "authorize"
+        ]
+      },
+      "element": {
+        "id": "checkSeller",
+        "name": "Check user may sell",
+        "type": "businessRuleTask"
+      },
+      "kind": "task",
+      "description": "Did “Check user may sell”: checked “User may sell”; calculated authorized.",
+      "explanation": [
+        "rule \"User may sell\" (rule-user-can-sell) → true — Only active users with the seller or admin role may manage products.",
+        "  lookup(@entity-user, case.userId) → User \"u5\"",
+        "  exists(lookup(@entity-user, case.userId)) → true",
+        "  lookup(@entity-user, case.userId) → User \"u5\"",
+        "  lookup(@entity-user, case.userId).state (\"active\") == \"active\" (\"active\") → true",
+        "rule \"User is active\" (rule-user-active) → true — The user exists and is active (not pending, suspended or closed).",
+        "  lookup(@entity-user, case.userId) → User \"u5\"",
+        "  lookup(@entity-user, case.userId).role (\"seller\") in [\"seller\", \"admin\"] ([\"seller\", \"admin\"]) → true",
+        "rule \"User has a selling role\" (rule-user-authorized) → true — Only sellers and admins may manage products.",
+        "true → true"
+      ],
+      "caseChanges": [
+        {
+          "name": "authorized",
+          "before": null,
+          "after": true
+        }
+      ],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 6,
+      "frame": {
+        "depth": 1,
+        "process": "process-authorize-seller",
+        "processName": "Authorize seller",
+        "module": "module-auth",
+        "path": [
+          "authorize"
+        ]
+      },
+      "element": {
+        "id": "EndEvent_checkSeller",
+        "name": "",
+        "type": "endEvent"
+      },
+      "kind": "end",
+      "description": "Reached end EndEvent_checkSeller.",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 7,
+      "frame": {
+        "depth": 0,
+        "process": "process-update-product",
+        "processName": "Update product",
+        "module": "module-product",
+        "path": []
+      },
+      "element": {
+        "id": "authorize",
+        "name": "Authorize seller",
+        "type": "callActivity"
+      },
+      "kind": "return",
+      "description": "Returned from “Authorize seller” to “Authorize seller”.",
+      "explanation": [
+        "sellerAuthorized = result.authorized → true"
+      ],
+      "caseChanges": [
+        {
+          "name": "sellerAuthorized",
+          "before": null,
+          "after": true
+        }
+      ],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 8,
+      "frame": {
+        "depth": 0,
+        "process": "process-update-product",
+        "processName": "Update product",
+        "module": "module-product",
+        "path": []
+      },
+      "element": {
+        "id": "checkOwner",
+        "name": "Check seller owns product",
+        "type": "businessRuleTask"
+      },
+      "kind": "task",
+      "description": "“Check seller owns product” failed. rule \"Seller owns the product\" is not met: Only the seller who created a product may change it. The case failed.",
+      "explanation": [
+        "rule \"Seller owns the product\" (rule-product-owner) → false — Only the seller who created a product may change it.",
+        "lookup(@entity-product, case.productId) → Product \"p1\"",
+        "exists(lookup(@entity-product, case.productId)) → true",
+        "lookup(@entity-product, case.productId) → Product \"p1\"",
+        "lookup(@entity-product, case.productId).sellerId (\"u1\") == case.sellerId (\"u5\") → false"
+      ],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": [],
+      "failure": {
+        "code": "E-VALIDATION-FAILED",
+        "message": "rule \"Seller owns the product\" is not met: Only the seller who created a product may change it.",
+        "element": "checkOwner",
+        "process": "process-update-product",
+        "explanation": [
+          "rule \"Seller owns the product\" (rule-product-owner) → false — Only the seller who created a product may change it.",
+          "lookup(@entity-product, case.productId) → Product \"p1\"",
+          "exists(lookup(@entity-product, case.productId)) → true",
+          "lookup(@entity-product, case.productId) → Product \"p1\"",
+          "lookup(@entity-product, case.productId).sellerId (\"u1\") == case.sellerId (\"u5\") → false"
+        ]
+      }
+    }
+  ]
+}

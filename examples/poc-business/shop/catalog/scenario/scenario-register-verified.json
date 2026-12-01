@@ -1,0 +1,51 @@
+{
+  "type": "scenario",
+  "id": "scenario-register-verified",
+  "name": "Register, verify and activate",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-auth",
+  "process": "process-register",
+  "description": "A new user registers, the (simulated) verification email is sent and the user confirms; the account becomes active.",
+  "inputs": {
+    "userId": "u4"
+  },
+  "humanResponses": {
+    "registration": [
+      {
+        "email": "Dana@Example.com ",
+        "name": "Dana"
+      }
+    ],
+    "verificationClick": [
+      {
+        "confirmed": true
+      }
+    ]
+  },
+  "externalResponses": {
+    "verificationEmail": [
+      {
+        "messageId": "msg-0001",
+        "accepted": true
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "completed",
+    "visited": [
+      "activate"
+    ],
+    "case": {
+      "createdUser": "u4"
+    },
+    "store": {
+      "entity-user": {
+        "u4": {
+          "email": "dana@example.com",
+          "state": "active"
+        }
+      }
+    }
+  }
+}

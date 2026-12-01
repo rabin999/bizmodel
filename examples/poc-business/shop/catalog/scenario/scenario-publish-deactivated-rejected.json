@@ -1,0 +1,44 @@
+{
+  "type": "scenario",
+  "id": "scenario-publish-deactivated-rejected",
+  "name": "A deactivated product cannot be published",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-product",
+  "process": "process-publish-product",
+  "initialStore": {
+    "entity-user": [
+      {
+        "userId": "u1",
+        "email": "ana@example.com",
+        "name": "Ana",
+        "role": "seller",
+        "state": "active"
+      }
+    ],
+    "entity-product": [
+      {
+        "productId": "p1",
+        "sellerId": "u1",
+        "title": "Blue mug",
+        "price": "19.90",
+        "state": "deactivated"
+      }
+    ]
+  },
+  "inputs": {
+    "productId": "p1",
+    "sellerId": "u1"
+  },
+  "expected": {
+    "outcome": "failed",
+    "failureCode": "E-TRANSITION-INVALID",
+    "store": {
+      "entity-product": {
+        "p1": {
+          "state": "deactivated"
+        }
+      }
+    }
+  }
+}

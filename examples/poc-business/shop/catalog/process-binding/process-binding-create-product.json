@@ -1,0 +1,64 @@
+{
+  "type": "process-binding",
+  "id": "process-binding-create-product",
+  "name": "Create product",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-product",
+  "process": "process-create-product",
+  "contract": {
+    "inputs": [
+      {
+        "name": "productId",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "sellerId",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "price",
+        "type": "decimal",
+        "required": true
+      }
+    ],
+    "outputs": []
+  },
+  "elements": {
+    "createDraft": {
+      "actions": [
+        {
+          "kind": "create",
+          "entity": "entity-product",
+          "values": {
+            "productId": "case.productId",
+            "sellerId": "case.sellerId",
+            "title": "case.title",
+            "price": "case.price"
+          }
+        }
+      ]
+    },
+    "authorize": {
+      "actions": [],
+      "call": {
+        "process": "process-authorize-seller",
+        "inputs": {
+          "userId": "case.sellerId"
+        },
+        "outputs": {
+          "sellerAuthorized": "result.authorized"
+        }
+      },
+      "transaction": true
+    }
+  },
+  "transaction": true
+}

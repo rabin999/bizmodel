@@ -1,0 +1,12 @@
+{
+  "type": "rule",
+  "id": "rule-price-positive",
+  "name": "Price is positive",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-product",
+  "kind": "validation",
+  "expression": "record.price > 0",
+  "explanation": "A product price must be more than 0.",
+  "entity": "entity-product"
+}

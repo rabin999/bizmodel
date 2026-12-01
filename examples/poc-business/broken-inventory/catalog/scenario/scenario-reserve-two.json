@@ -1,0 +1,32 @@
+{
+  "type": "scenario",
+  "id": "scenario-reserve-two",
+  "name": "Reserve 2 of 3",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-inventory",
+  "process": "process-reserve-stock",
+  "description": "Passes on its own; the bounded exploration tries a quantity of 4 and finds the broken invariant.",
+  "initialStore": {
+    "entity-stock": [
+      {
+        "stockId": "s1",
+        "available": 3
+      }
+    ]
+  },
+  "inputs": {
+    "stockId": "s1",
+    "quantity": 2
+  },
+  "expected": {
+    "outcome": "completed",
+    "store": {
+      "entity-stock": {
+        "s1": {
+          "available": "1"
+        }
+      }
+    }
+  }
+}

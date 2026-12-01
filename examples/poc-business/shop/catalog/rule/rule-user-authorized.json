@@ -1,0 +1,11 @@
+{
+  "type": "rule",
+  "id": "rule-user-authorized",
+  "name": "User has a selling role",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-auth",
+  "kind": "condition",
+  "expression": "lookup(@entity-user, case.userId).role in [\"seller\", \"admin\"]",
+  "explanation": "Only sellers and admins may manage products."
+}

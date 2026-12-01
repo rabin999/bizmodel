@@ -1,0 +1,117 @@
+{
+  "version": 3,
+  "id": "shop-poc",
+  "name": "Shop (proof of concept)",
+  "processes": [
+    {
+      "id": "process-register",
+      "slug": "register",
+      "name": "Register user",
+      "model": {
+        "id": "Process_Register",
+        "name": "model.bpmn",
+        "revision": 1
+      },
+      "scenarioRevisions": {}
+    },
+    {
+      "id": "process-authorize-seller",
+      "slug": "authorize-seller",
+      "name": "Authorize seller",
+      "model": {
+        "id": "Process_AuthorizeSeller",
+        "name": "model.bpmn",
+        "revision": 1
+      },
+      "scenarioRevisions": {}
+    },
+    {
+      "id": "process-suspend-user",
+      "slug": "suspend-user",
+      "name": "Suspend user",
+      "model": {
+        "id": "Process_SuspendUser",
+        "name": "model.bpmn",
+        "revision": 1
+      },
+      "scenarioRevisions": {}
+    },
+    {
+      "id": "process-create-product",
+      "slug": "create-product",
+      "name": "Create product",
+      "model": {
+        "id": "Process_CreateProduct",
+        "name": "model.bpmn",
+        "revision": 1
+      },
+      "scenarioRevisions": {}
+    },
+    {
+      "id": "process-update-product",
+      "slug": "update-product",
+      "name": "Update product",
+      "model": {
+        "id": "Process_UpdateProduct",
+        "name": "model.bpmn",
+        "revision": 1
+      },
+      "scenarioRevisions": {}
+    },
+    {
+      "id": "process-publish-product",
+      "slug": "publish-product",
+      "name": "Publish product",
+      "model": {
+        "id": "Process_PublishProduct",
+        "name": "model.bpmn",
+        "revision": 1
+      },
+      "scenarioRevisions": {}
+    },
+    {
+      "id": "process-deactivate-product",
+      "slug": "deactivate-product",
+      "name": "Deactivate product",
+      "model": {
+        "id": "Process_DeactivateProduct",
+        "name": "model.bpmn",
+        "revision": 1
+      },
+      "scenarioRevisions": {}
+    },
+    {
+      "id": "process-create-stock",
+      "slug": "create-stock",
+      "name": "Create stock",
+      "model": {
+        "id": "Process_CreateStock",
+        "name": "model.bpmn",
+        "revision": 1
+      },
+      "scenarioRevisions": {}
+    },
+    {
+      "id": "process-reserve-stock",
+      "slug": "reserve-stock",
+      "name": "Reserve stock",
+      "model": {
+        "id": "Process_ReserveStock",
+        "name": "model.bpmn",
+        "revision": 1
+      },
+      "scenarioRevisions": {}
+    },
+    {
+      "id": "process-release-stock",
+      "slug": "release-stock",
+      "name": "Release stock",
+      "model": {
+        "id": "Process_ReleaseStock",
+        "name": "model.bpmn",
+        "revision": 1
+      },
+      "scenarioRevisions": {}
+    }
+  ]
+}

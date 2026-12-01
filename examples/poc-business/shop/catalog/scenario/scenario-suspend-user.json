@@ -1,0 +1,33 @@
+{
+  "type": "scenario",
+  "id": "scenario-suspend-user",
+  "name": "Suspend an active user",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-auth",
+  "process": "process-suspend-user",
+  "initialStore": {
+    "entity-user": [
+      {
+        "userId": "u1",
+        "email": "ana@example.com",
+        "name": "Ana",
+        "role": "seller",
+        "state": "active"
+      }
+    ]
+  },
+  "inputs": {
+    "userId": "u1"
+  },
+  "expected": {
+    "outcome": "completed",
+    "store": {
+      "entity-user": {
+        "u1": {
+          "state": "suspended"
+        }
+      }
+    }
+  }
+}

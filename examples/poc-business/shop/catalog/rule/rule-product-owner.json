@@ -1,0 +1,11 @@
+{
+  "type": "rule",
+  "id": "rule-product-owner",
+  "name": "Seller owns the product",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-product",
+  "kind": "validation",
+  "expression": "exists(lookup(@entity-product, case.productId)) and lookup(@entity-product, case.productId).sellerId == case.sellerId",
+  "explanation": "Only the seller who created a product may change it."
+}

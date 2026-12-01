@@ -1,0 +1,34 @@
+{
+  "type": "scenario",
+  "id": "scenario-suspend-suspended-rejected",
+  "name": "Suspending a suspended user is rejected",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-auth",
+  "process": "process-suspend-user",
+  "initialStore": {
+    "entity-user": [
+      {
+        "userId": "u2",
+        "email": "ben@example.com",
+        "name": "Ben",
+        "role": "seller",
+        "state": "suspended"
+      }
+    ]
+  },
+  "inputs": {
+    "userId": "u2"
+  },
+  "expected": {
+    "outcome": "failed",
+    "failureCode": "E-TRANSITION-INVALID",
+    "store": {
+      "entity-user": {
+        "u2": {
+          "state": "suspended"
+        }
+      }
+    }
+  }
+}

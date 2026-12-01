@@ -1,0 +1,70 @@
+{
+  "type": "process-binding",
+  "id": "process-binding-update-product",
+  "name": "Update product",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-product",
+  "process": "process-update-product",
+  "contract": {
+    "inputs": [
+      {
+        "name": "productId",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "sellerId",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "price",
+        "type": "decimal",
+        "required": true
+      }
+    ],
+    "outputs": []
+  },
+  "elements": {
+    "authorize": {
+      "actions": [],
+      "call": {
+        "process": "process-authorize-seller",
+        "inputs": {
+          "userId": "case.sellerId"
+        },
+        "outputs": {
+          "sellerAuthorized": "result.authorized"
+        }
+      },
+      "transaction": true
+    },
+    "checkOwner": {
+      "actions": [
+        {
+          "kind": "validate",
+          "rule": "rule-product-owner"
+        }
+      ]
+    },
+    "update": {
+      "actions": [
+        {
+          "kind": "update",
+          "entity": "entity-product",
+          "id": "case.productId",
+          "values": {
+            "title": "case.title",
+            "price": "case.price"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "type": "state-machine",
+  "id": "state-machine-reservation",
+  "name": "Reservation lifecycle",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-inventory",
+  "entity": "entity-reservation",
+  "initial": "held",
+  "states": [
+    "held",
+    "released",
+    "fulfilled"
+  ],
+  "terminal": [
+    "released",
+    "fulfilled"
+  ],
+  "transitions": [
+    {
+      "id": "release",
+      "name": "Release",
+      "from": [
+        "held"
+      ],
+      "to": "released"
+    },
+    {
+      "id": "fulfil",
+      "name": "Fulfil",
+      "from": [
+        "held"
+      ],
+      "to": "fulfilled"
+    }
+  ]
+}

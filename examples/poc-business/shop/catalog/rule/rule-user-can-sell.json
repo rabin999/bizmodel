@@ -1,0 +1,12 @@
+{
+  "type": "rule",
+  "id": "rule-user-can-sell",
+  "name": "User may sell",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-auth",
+  "kind": "validation",
+  "expression": "@rule-user-active and @rule-user-authorized",
+  "explanation": "Only active users with the seller or admin role may manage products.",
+  "rationale": "Shop policy: suspended accounts keep their data but cannot act."
+}

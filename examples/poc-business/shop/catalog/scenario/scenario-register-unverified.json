@@ -1,0 +1,44 @@
+{
+  "type": "scenario",
+  "id": "scenario-register-unverified",
+  "name": "Register without verifying",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-auth",
+  "process": "process-register",
+  "description": "The user never confirms: the account stays pending.",
+  "inputs": {
+    "userId": "u4"
+  },
+  "humanResponses": {
+    "registration": [
+      {
+        "email": "Dana@Example.com ",
+        "name": "Dana"
+      }
+    ],
+    "verificationClick": [
+      {
+        "confirmed": false
+      }
+    ]
+  },
+  "externalResponses": {
+    "verificationEmail": [
+      {
+        "messageId": "msg-0001",
+        "accepted": true
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "completed",
+    "store": {
+      "entity-user": {
+        "u4": {
+          "state": "pending"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "outcome": "completed",
+  "scenario": "scenario-suspend-user",
+  "process": "process-suspend-user",
+  "steps": 4,
+  "failure": null,
+  "invariantViolations": [],
+  "visited": [
+    "StartEvent",
+    "suspend",
+    "EndEvent_suspend",
+    "EndEvent_suspend"
+  ],
+  "case": {
+    "userId": "u1"
+  },
+  "store": {
+    "entity-product": {},
+    "entity-reservation": {},
+    "entity-stock": {},
+    "entity-user": {
+      "u1": {
+        "userId": "u1",
+        "email": "ana@example.com",
+        "name": "Ana",
+        "role": "seller",
+        "state": "suspended"
+      }
+    }
+  },
+  "trace": [
+    {
+      "step": 1,
+      "frame": {
+        "depth": 0,
+        "process": "process-suspend-user",
+        "processName": "Suspend user",
+        "module": "module-auth",
+        "path": []
+      },
+      "element": {
+        "id": "StartEvent",
+        "name": "",
+        "type": "startEvent"
+      },
+      "kind": "start",
+      "description": "Process “Suspend user” started at StartEvent with userId = \"u1\".",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 2,
+      "frame": {
+        "depth": 0,
+        "process": "process-suspend-user",
+        "processName": "Suspend user",
+        "module": "module-auth",
+        "path": []
+      },
+      "element": {
+        "id": "suspend",
+        "name": "Suspend user",
+        "type": "task"
+      },
+      "kind": "task",
+      "description": "Did “Suspend user”: User \"u1\": active → suspended.",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [
+        {
+          "step": 2,
+          "op": "transition",
+          "entity": "entity-user",
+          "id": "u1",
+          "before": {
+            "userId": "u1",
+            "email": "ana@example.com",
+            "name": "Ana",
+            "role": "seller",
+            "state": "active"
+          },
+          "after": {
+            "userId": "u1",
+            "email": "ana@example.com",
+            "name": "Ana",
+            "role": "seller",
+            "state": "suspended"
+          },
+          "transition": {
+            "machine": "state-machine-user",
+            "id": "suspend",
+            "from": "active",
+            "to": "suspended"
+          }
+        }
+      ],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 3,
+      "frame": {
+        "depth": 0,
+        "process": "process-suspend-user",
+        "processName": "Suspend user",
+        "module": "module-auth",
+        "path": []
+      },
+      "element": {
+        "id": "EndEvent_suspend",
+        "name": "",
+        "type": "endEvent"
+      },
+      "kind": "end",
+      "description": "Reached end EndEvent_suspend.",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 4,
+      "frame": {
+        "depth": 0,
+        "process": "process-suspend-user",
+        "processName": "Suspend user",
+        "module": "module-auth",
+        "path": []
+      },
+      "element": {
+        "id": "EndEvent_suspend",
+        "name": "",
+        "type": "endEvent"
+      },
+      "kind": "end",
+      "description": "Process “Suspend user” completed.",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    }
+  ]
+}

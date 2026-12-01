@@ -1,0 +1,39 @@
+{
+  "processId": "Process_ReserveStock",
+  "outline": {
+    "name": "Reserve stock",
+    "steps": [
+      {
+        "id": "checkQuantity",
+        "type": "businessRuleTask",
+        "name": "Check quantity"
+      },
+      {
+        "id": "enough",
+        "type": "xor",
+        "name": "Enough stock?",
+        "branches": [
+          {
+            "label": "Yes",
+            "to": "reserve"
+          },
+          {
+            "label": "No",
+            "to": "reject",
+            "default": true
+          }
+        ]
+      },
+      {
+        "id": "reserve",
+        "name": "Reserve stock",
+        "end": true
+      },
+      {
+        "id": "reject",
+        "name": "Reject reservation",
+        "end": true
+      }
+    ]
+  }
+}

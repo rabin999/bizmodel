@@ -1,0 +1,13 @@
+{
+  "processId": "Process_ReserveStock",
+  "outline": {
+    "name": "Reserve stock (no stock check)",
+    "steps": [
+      {
+        "id": "reserve",
+        "name": "Reserve stock",
+        "end": true
+      }
+    ]
+  }
+}

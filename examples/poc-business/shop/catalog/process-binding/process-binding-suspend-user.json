@@ -1,0 +1,31 @@
+{
+  "type": "process-binding",
+  "id": "process-binding-suspend-user",
+  "name": "Suspend user",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-auth",
+  "process": "process-suspend-user",
+  "contract": {
+    "inputs": [
+      {
+        "name": "userId",
+        "type": "text",
+        "required": true
+      }
+    ],
+    "outputs": []
+  },
+  "elements": {
+    "suspend": {
+      "actions": [
+        {
+          "kind": "transition",
+          "machine": "state-machine-user",
+          "transition": "suspend",
+          "id": "case.userId"
+        }
+      ]
+    }
+  }
+}

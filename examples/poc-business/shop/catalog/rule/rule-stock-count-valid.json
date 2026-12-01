@@ -1,0 +1,12 @@
+{
+  "type": "rule",
+  "id": "rule-stock-count-valid",
+  "name": "Initial stock is not negative",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-inventory",
+  "kind": "validation",
+  "expression": "case.available >= 0",
+  "explanation": "New stock starts at 0 or more units.",
+  "rationale": "Found by `bizmodel check`: without it, creating stock with -1 broke the never-negative invariant."
+}

@@ -1,0 +1,11 @@
+{
+  "type": "module",
+  "id": "module-product",
+  "name": "Product management",
+  "revision": 1,
+  "modelFormat": 1,
+  "description": "Sellers create, update, publish and deactivate products. Only active sellers may do so.",
+  "dependencies": [
+    "module-auth"
+  ]
+}

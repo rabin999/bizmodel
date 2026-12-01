@@ -1,0 +1,57 @@
+{
+  "type": "process-binding",
+  "id": "process-binding-deactivate-product",
+  "name": "Deactivate product",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-product",
+  "process": "process-deactivate-product",
+  "contract": {
+    "inputs": [
+      {
+        "name": "productId",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "sellerId",
+        "type": "text",
+        "required": true
+      }
+    ],
+    "outputs": []
+  },
+  "elements": {
+    "authorize": {
+      "actions": [],
+      "call": {
+        "process": "process-authorize-seller",
+        "inputs": {
+          "userId": "case.sellerId"
+        },
+        "outputs": {
+          "sellerAuthorized": "result.authorized"
+        }
+      },
+      "transaction": true
+    },
+    "checkOwner": {
+      "actions": [
+        {
+          "kind": "validate",
+          "rule": "rule-product-owner"
+        }
+      ]
+    },
+    "deactivate": {
+      "actions": [
+        {
+          "kind": "transition",
+          "machine": "state-machine-product",
+          "transition": "deactivate",
+          "id": "case.productId"
+        }
+      ]
+    }
+  }
+}

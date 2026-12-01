@@ -1,0 +1,11 @@
+{
+  "type": "rule",
+  "id": "rule-product-published",
+  "name": "Product is published",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-inventory",
+  "kind": "validation",
+  "expression": "exists(lookup(@entity-product, case.productId)) and lookup(@entity-product, case.productId).state == \"published\"",
+  "explanation": "Stock is kept only for published products."
+}

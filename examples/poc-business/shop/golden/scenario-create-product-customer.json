@@ -1,0 +1,286 @@
+{
+  "outcome": "failed",
+  "scenario": "scenario-create-product-customer",
+  "process": "process-create-product",
+  "steps": 6,
+  "failure": {
+    "code": "E-VALIDATION-FAILED",
+    "message": "rule \"User may sell\" is not met: Only active users with the seller or admin role may manage products.",
+    "element": "checkSeller",
+    "process": "process-authorize-seller",
+    "explanation": [
+      "rule \"User may sell\" (rule-user-can-sell) → false — Only active users with the seller or admin role may manage products.",
+      "  lookup(@entity-user, case.userId) → User \"u3\"",
+      "  exists(lookup(@entity-user, case.userId)) → true",
+      "  lookup(@entity-user, case.userId) → User \"u3\"",
+      "  lookup(@entity-user, case.userId).state (\"active\") == \"active\" (\"active\") → true",
+      "rule \"User is active\" (rule-user-active) → true — The user exists and is active (not pending, suspended or closed).",
+      "  lookup(@entity-user, case.userId) → User \"u3\"",
+      "  lookup(@entity-user, case.userId).role (\"customer\") in [\"seller\", \"admin\"] ([\"seller\", \"admin\"]) → false",
+      "rule \"User has a selling role\" (rule-user-authorized) → false — Only sellers and admins may manage products."
+    ],
+    "rolledBack": 1,
+    "propagatedThrough": [
+      "process-authorize-seller",
+      "process-create-product"
+    ]
+  },
+  "invariantViolations": [],
+  "visited": [
+    "StartEvent",
+    "createDraft",
+    "authorize",
+    "StartEvent",
+    "loadUser",
+    "checkSeller"
+  ],
+  "case": {
+    "productId": "p1",
+    "sellerId": "u3",
+    "title": "Green mug",
+    "price": "9.5"
+  },
+  "store": {
+    "entity-product": {},
+    "entity-reservation": {},
+    "entity-stock": {},
+    "entity-user": {
+      "u3": {
+        "userId": "u3",
+        "email": "cy@example.com",
+        "name": "Cy",
+        "role": "customer",
+        "state": "active"
+      }
+    }
+  },
+  "trace": [
+    {
+      "step": 1,
+      "frame": {
+        "depth": 0,
+        "process": "process-create-product",
+        "processName": "Create product",
+        "module": "module-product",
+        "path": []
+      },
+      "element": {
+        "id": "StartEvent",
+        "name": "",
+        "type": "startEvent"
+      },
+      "kind": "start",
+      "description": "Process “Create product” started at StartEvent with productId = \"p1\", sellerId = \"u3\", title = \"Green mug\", price = \"9.5\".",
+      "explanation": [],
+      "caseChanges": [
+        {
+          "name": "price",
+          "before": "9.50",
+          "after": "9.5"
+        }
+      ],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 2,
+      "frame": {
+        "depth": 0,
+        "process": "process-create-product",
+        "processName": "Create product",
+        "module": "module-product",
+        "path": []
+      },
+      "element": {
+        "id": "createDraft",
+        "name": "Save product draft",
+        "type": "task"
+      },
+      "kind": "task",
+      "description": "Did “Save product draft”: created Product \"p1\".",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [
+        {
+          "step": 2,
+          "op": "create",
+          "entity": "entity-product",
+          "id": "p1",
+          "before": null,
+          "after": {
+            "productId": "p1",
+            "sellerId": "u3",
+            "title": "Green mug",
+            "price": "9.5",
+            "state": "draft"
+          }
+        }
+      ],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 3,
+      "frame": {
+        "depth": 0,
+        "process": "process-create-product",
+        "processName": "Create product",
+        "module": "module-product",
+        "path": []
+      },
+      "element": {
+        "id": "authorize",
+        "name": "Authorize seller",
+        "type": "callActivity"
+      },
+      "kind": "call",
+      "description": "“Authorize seller” calls process “Authorize seller” with userId = \"u3\" inside a transaction (rolled back if it fails).",
+      "explanation": [
+        "userId = case.sellerId → \"u3\""
+      ],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 4,
+      "frame": {
+        "depth": 1,
+        "process": "process-authorize-seller",
+        "processName": "Authorize seller",
+        "module": "module-auth",
+        "path": [
+          "authorize"
+        ]
+      },
+      "element": {
+        "id": "StartEvent",
+        "name": "",
+        "type": "startEvent"
+      },
+      "kind": "start",
+      "description": "Process “Authorize seller” started at StartEvent with userId = \"u3\".",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 5,
+      "frame": {
+        "depth": 1,
+        "process": "process-authorize-seller",
+        "processName": "Authorize seller",
+        "module": "module-auth",
+        "path": [
+          "authorize"
+        ]
+      },
+      "element": {
+        "id": "loadUser",
+        "name": "Load user",
+        "type": "task"
+      },
+      "kind": "task",
+      "description": "Did “Load user”: read User \"u3\".",
+      "explanation": [],
+      "caseChanges": [
+        {
+          "name": "user",
+          "before": null,
+          "after": {
+            "id": "u3",
+            "userId": "u3",
+            "email": "cy@example.com",
+            "name": "Cy",
+            "role": "customer",
+            "state": "active"
+          }
+        }
+      ],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 6,
+      "frame": {
+        "depth": 1,
+        "process": "process-authorize-seller",
+        "processName": "Authorize seller",
+        "module": "module-auth",
+        "path": [
+          "authorize"
+        ]
+      },
+      "element": {
+        "id": "checkSeller",
+        "name": "Check user may sell",
+        "type": "businessRuleTask"
+      },
+      "kind": "task",
+      "description": "“Check user may sell” failed. rule \"User may sell\" is not met: Only active users with the seller or admin role may manage products. The failure goes up to “Authorize seller”. Transaction of “Create product” rolled back (1 change undone). The case failed.",
+      "explanation": [
+        "rule \"User may sell\" (rule-user-can-sell) → false — Only active users with the seller or admin role may manage products.",
+        "  lookup(@entity-user, case.userId) → User \"u3\"",
+        "  exists(lookup(@entity-user, case.userId)) → true",
+        "  lookup(@entity-user, case.userId) → User \"u3\"",
+        "  lookup(@entity-user, case.userId).state (\"active\") == \"active\" (\"active\") → true",
+        "rule \"User is active\" (rule-user-active) → true — The user exists and is active (not pending, suspended or closed).",
+        "  lookup(@entity-user, case.userId) → User \"u3\"",
+        "  lookup(@entity-user, case.userId).role (\"customer\") in [\"seller\", \"admin\"] ([\"seller\", \"admin\"]) → false",
+        "rule \"User has a selling role\" (rule-user-authorized) → false — Only sellers and admins may manage products."
+      ],
+      "caseChanges": [],
+      "dataChanges": [
+        {
+          "step": 6,
+          "op": "undo",
+          "entity": "entity-product",
+          "id": "p1",
+          "before": {
+            "productId": "p1",
+            "sellerId": "u3",
+            "title": "Green mug",
+            "price": "9.5",
+            "state": "draft"
+          },
+          "after": null
+        }
+      ],
+      "stateChanges": [],
+      "external": [],
+      "human": [],
+      "failure": {
+        "code": "E-VALIDATION-FAILED",
+        "message": "rule \"User may sell\" is not met: Only active users with the seller or admin role may manage products.",
+        "element": "checkSeller",
+        "process": "process-authorize-seller",
+        "explanation": [
+          "rule \"User may sell\" (rule-user-can-sell) → false — Only active users with the seller or admin role may manage products.",
+          "  lookup(@entity-user, case.userId) → User \"u3\"",
+          "  exists(lookup(@entity-user, case.userId)) → true",
+          "  lookup(@entity-user, case.userId) → User \"u3\"",
+          "  lookup(@entity-user, case.userId).state (\"active\") == \"active\" (\"active\") → true",
+          "rule \"User is active\" (rule-user-active) → true — The user exists and is active (not pending, suspended or closed).",
+          "  lookup(@entity-user, case.userId) → User \"u3\"",
+          "  lookup(@entity-user, case.userId).role (\"customer\") in [\"seller\", \"admin\"] ([\"seller\", \"admin\"]) → false",
+          "rule \"User has a selling role\" (rule-user-authorized) → false — Only sellers and admins may manage products."
+        ],
+        "rolledBack": 1,
+        "propagatedThrough": [
+          "process-authorize-seller",
+          "process-create-product"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "type": "scenario",
+  "id": "scenario-reserve-stock",
+  "name": "Reserve within available stock",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-inventory",
+  "process": "process-reserve-stock",
+  "initialStore": {
+    "entity-user": [
+      {
+        "userId": "u1",
+        "email": "ana@example.com",
+        "name": "Ana",
+        "role": "seller",
+        "state": "active"
+      }
+    ],
+    "entity-product": [
+      {
+        "productId": "p1",
+        "sellerId": "u1",
+        "title": "Blue mug",
+        "price": "19.90",
+        "state": "published"
+      }
+    ],
+    "entity-stock": [
+      {
+        "stockId": "s1",
+        "productId": "p1",
+        "available": 3,
+        "reserved": 0
+      }
+    ]
+  },
+  "inputs": {
+    "reservationId": "r1",
+    "stockId": "s1",
+    "quantity": 2
+  },
+  "expected": {
+    "outcome": "completed",
+    "store": {
+      "entity-stock": {
+        "s1": {
+          "available": "1",
+          "reserved": "2"
+        }
+      },
+      "entity-reservation": {
+        "r1": {
+          "state": "held",
+          "quantity": "2"
+        }
+      }
+    }
+  }
+}

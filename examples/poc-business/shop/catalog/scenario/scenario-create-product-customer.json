@@ -1,0 +1,35 @@
+{
+  "type": "scenario",
+  "id": "scenario-create-product-customer",
+  "name": "Customer cannot create a product",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-product",
+  "process": "process-create-product",
+  "initialStore": {
+    "entity-user": [
+      {
+        "userId": "u3",
+        "email": "cy@example.com",
+        "name": "Cy",
+        "role": "customer",
+        "state": "active"
+      }
+    ]
+  },
+  "inputs": {
+    "productId": "p1",
+    "sellerId": "u3",
+    "title": "Green mug",
+    "price": "9.50"
+  },
+  "expected": {
+    "outcome": "failed",
+    "failureCode": "E-VALIDATION-FAILED",
+    "store": {
+      "entity-product": {
+        "p1": null
+      }
+    }
+  }
+}

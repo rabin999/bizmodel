@@ -1,0 +1,12 @@
+{
+  "type": "rule",
+  "id": "rule-email-format",
+  "name": "Email looks like an address",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-auth",
+  "kind": "validation",
+  "expression": "contains(record.email, \"@\") and len(record.email) >= 3",
+  "explanation": "An email address must contain \"@\".",
+  "entity": "entity-user"
+}

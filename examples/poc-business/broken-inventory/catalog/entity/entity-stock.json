@@ -1,0 +1,23 @@
+{
+  "type": "entity",
+  "id": "entity-stock",
+  "name": "Stock",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-inventory",
+  "businessId": "stockId",
+  "fields": [
+    {
+      "key": "stockId",
+      "type": "text",
+      "required": true,
+      "unique": true
+    },
+    {
+      "key": "available",
+      "type": "number",
+      "required": true,
+      "default": 0
+    }
+  ]
+}

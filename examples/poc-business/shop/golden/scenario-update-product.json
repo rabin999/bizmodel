@@ -1,0 +1,386 @@
+{
+  "outcome": "completed",
+  "scenario": "scenario-update-product",
+  "process": "process-update-product",
+  "steps": 11,
+  "failure": null,
+  "invariantViolations": [],
+  "visited": [
+    "StartEvent",
+    "authorize",
+    "StartEvent",
+    "loadUser",
+    "checkSeller",
+    "EndEvent_checkSeller",
+    "authorize",
+    "checkOwner",
+    "update",
+    "EndEvent_update",
+    "EndEvent_update"
+  ],
+  "case": {
+    "productId": "p1",
+    "sellerId": "u1",
+    "title": "Blue mug, large",
+    "price": "24.5",
+    "sellerAuthorized": true
+  },
+  "store": {
+    "entity-product": {
+      "p1": {
+        "productId": "p1",
+        "sellerId": "u1",
+        "title": "Blue mug, large",
+        "price": "24.5",
+        "state": "draft"
+      }
+    },
+    "entity-reservation": {},
+    "entity-stock": {},
+    "entity-user": {
+      "u1": {
+        "userId": "u1",
+        "email": "ana@example.com",
+        "name": "Ana",
+        "role": "seller",
+        "state": "active"
+      }
+    }
+  },
+  "trace": [
+    {
+      "step": 1,
+      "frame": {
+        "depth": 0,
+        "process": "process-update-product",
+        "processName": "Update product",
+        "module": "module-product",
+        "path": []
+      },
+      "element": {
+        "id": "StartEvent",
+        "name": "",
+        "type": "startEvent"
+      },
+      "kind": "start",
+      "description": "Process “Update product” started at StartEvent with productId = \"p1\", sellerId = \"u1\", title = \"Blue mug, large\", price = \"24.5\".",
+      "explanation": [],
+      "caseChanges": [
+        {
+          "name": "price",
+          "before": "24.50",
+          "after": "24.5"
+        }
+      ],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 2,
+      "frame": {
+        "depth": 0,
+        "process": "process-update-product",
+        "processName": "Update product",
+        "module": "module-product",
+        "path": []
+      },
+      "element": {
+        "id": "authorize",
+        "name": "Authorize seller",
+        "type": "callActivity"
+      },
+      "kind": "call",
+      "description": "“Authorize seller” calls process “Authorize seller” with userId = \"u1\" inside a transaction (rolled back if it fails).",
+      "explanation": [
+        "userId = case.sellerId → \"u1\""
+      ],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 3,
+      "frame": {
+        "depth": 1,
+        "process": "process-authorize-seller",
+        "processName": "Authorize seller",
+        "module": "module-auth",
+        "path": [
+          "authorize"
+        ]
+      },
+      "element": {
+        "id": "StartEvent",
+        "name": "",
+        "type": "startEvent"
+      },
+      "kind": "start",
+      "description": "Process “Authorize seller” started at StartEvent with userId = \"u1\".",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 4,
+      "frame": {
+        "depth": 1,
+        "process": "process-authorize-seller",
+        "processName": "Authorize seller",
+        "module": "module-auth",
+        "path": [
+          "authorize"
+        ]
+      },
+      "element": {
+        "id": "loadUser",
+        "name": "Load user",
+        "type": "task"
+      },
+      "kind": "task",
+      "description": "Did “Load user”: read User \"u1\".",
+      "explanation": [],
+      "caseChanges": [
+        {
+          "name": "user",
+          "before": null,
+          "after": {
+            "id": "u1",
+            "userId": "u1",
+            "email": "ana@example.com",
+            "name": "Ana",
+            "role": "seller",
+            "state": "active"
+          }
+        }
+      ],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 5,
+      "frame": {
+        "depth": 1,
+        "process": "process-authorize-seller",
+        "processName": "Authorize seller",
+        "module": "module-auth",
+        "path": [
+          "authorize"
+        ]
+      },
+      "element": {
+        "id": "checkSeller",
+        "name": "Check user may sell",
+        "type": "businessRuleTask"
+      },
+      "kind": "task",
+      "description": "Did “Check user may sell”: checked “User may sell”; calculated authorized.",
+      "explanation": [
+        "rule \"User may sell\" (rule-user-can-sell) → true — Only active users with the seller or admin role may manage products.",
+        "  lookup(@entity-user, case.userId) → User \"u1\"",
+        "  exists(lookup(@entity-user, case.userId)) → true",
+        "  lookup(@entity-user, case.userId) → User \"u1\"",
+        "  lookup(@entity-user, case.userId).state (\"active\") == \"active\" (\"active\") → true",
+        "rule \"User is active\" (rule-user-active) → true — The user exists and is active (not pending, suspended or closed).",
+        "  lookup(@entity-user, case.userId) → User \"u1\"",
+        "  lookup(@entity-user, case.userId).role (\"seller\") in [\"seller\", \"admin\"] ([\"seller\", \"admin\"]) → true",
+        "rule \"User has a selling role\" (rule-user-authorized) → true — Only sellers and admins may manage products.",
+        "true → true"
+      ],
+      "caseChanges": [
+        {
+          "name": "authorized",
+          "before": null,
+          "after": true
+        }
+      ],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 6,
+      "frame": {
+        "depth": 1,
+        "process": "process-authorize-seller",
+        "processName": "Authorize seller",
+        "module": "module-auth",
+        "path": [
+          "authorize"
+        ]
+      },
+      "element": {
+        "id": "EndEvent_checkSeller",
+        "name": "",
+        "type": "endEvent"
+      },
+      "kind": "end",
+      "description": "Reached end EndEvent_checkSeller.",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 7,
+      "frame": {
+        "depth": 0,
+        "process": "process-update-product",
+        "processName": "Update product",
+        "module": "module-product",
+        "path": []
+      },
+      "element": {
+        "id": "authorize",
+        "name": "Authorize seller",
+        "type": "callActivity"
+      },
+      "kind": "return",
+      "description": "Returned from “Authorize seller” to “Authorize seller”.",
+      "explanation": [
+        "sellerAuthorized = result.authorized → true"
+      ],
+      "caseChanges": [
+        {
+          "name": "sellerAuthorized",
+          "before": null,
+          "after": true
+        }
+      ],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 8,
+      "frame": {
+        "depth": 0,
+        "process": "process-update-product",
+        "processName": "Update product",
+        "module": "module-product",
+        "path": []
+      },
+      "element": {
+        "id": "checkOwner",
+        "name": "Check seller owns product",
+        "type": "businessRuleTask"
+      },
+      "kind": "task",
+      "description": "Did “Check seller owns product”: checked “Seller owns the product”.",
+      "explanation": [
+        "rule \"Seller owns the product\" (rule-product-owner) → true — Only the seller who created a product may change it.",
+        "lookup(@entity-product, case.productId) → Product \"p1\"",
+        "exists(lookup(@entity-product, case.productId)) → true",
+        "lookup(@entity-product, case.productId) → Product \"p1\"",
+        "lookup(@entity-product, case.productId).sellerId (\"u1\") == case.sellerId (\"u1\") → true"
+      ],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 9,
+      "frame": {
+        "depth": 0,
+        "process": "process-update-product",
+        "processName": "Update product",
+        "module": "module-product",
+        "path": []
+      },
+      "element": {
+        "id": "update",
+        "name": "Update product",
+        "type": "task"
+      },
+      "kind": "task",
+      "description": "Did “Update product”: updated Product \"p1\" (title, price).",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [
+        {
+          "step": 9,
+          "op": "update",
+          "entity": "entity-product",
+          "id": "p1",
+          "before": {
+            "productId": "p1",
+            "sellerId": "u1",
+            "title": "Blue mug",
+            "price": "19.9",
+            "state": "draft"
+          },
+          "after": {
+            "productId": "p1",
+            "sellerId": "u1",
+            "title": "Blue mug, large",
+            "price": "24.5",
+            "state": "draft"
+          }
+        }
+      ],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 10,
+      "frame": {
+        "depth": 0,
+        "process": "process-update-product",
+        "processName": "Update product",
+        "module": "module-product",
+        "path": []
+      },
+      "element": {
+        "id": "EndEvent_update",
+        "name": "",
+        "type": "endEvent"
+      },
+      "kind": "end",
+      "description": "Reached end EndEvent_update.",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 11,
+      "frame": {
+        "depth": 0,
+        "process": "process-update-product",
+        "processName": "Update product",
+        "module": "module-product",
+        "path": []
+      },
+      "element": {
+        "id": "EndEvent_update",
+        "name": "",
+        "type": "endEvent"
+      },
+      "kind": "end",
+      "description": "Process “Update product” completed.",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "type": "entity",
+  "id": "entity-user",
+  "name": "User",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-auth",
+  "businessId": "userId",
+  "fields": [
+    {
+      "key": "userId",
+      "name": "User id",
+      "type": "text",
+      "required": true,
+      "unique": true
+    },
+    {
+      "key": "email",
+      "name": "Email",
+      "type": "text",
+      "required": true,
+      "unique": true
+    },
+    {
+      "key": "name",
+      "name": "Name",
+      "type": "text"
+    },
+    {
+      "key": "role",
+      "name": "Role",
+      "type": "enum",
+      "values": [
+        "customer",
+        "seller",
+        "admin"
+      ],
+      "default": "seller",
+      "required": true
+    }
+  ],
+  "validations": [
+    "rule-email-format"
+  ]
+}

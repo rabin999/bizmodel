@@ -1,0 +1,17 @@
+{
+  "processId": "Process_ReleaseStock",
+  "outline": {
+    "name": "Release stock",
+    "steps": [
+      {
+        "id": "loadReservation",
+        "name": "Load reservation"
+      },
+      {
+        "id": "release",
+        "name": "Release reservation",
+        "end": true
+      }
+    ]
+  }
+}

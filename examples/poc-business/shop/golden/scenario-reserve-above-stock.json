@@ -1,0 +1,173 @@
+{
+  "outcome": "failed",
+  "scenario": "scenario-reserve-above-stock",
+  "process": "process-reserve-stock",
+  "steps": 4,
+  "failure": {
+    "code": "E-INSUFFICIENT-STOCK",
+    "message": "reservation rejected: the quantity asked for is more than the available stock",
+    "element": "reject",
+    "process": "process-reserve-stock",
+    "explanation": []
+  },
+  "invariantViolations": [],
+  "visited": [
+    "StartEvent",
+    "checkQuantity",
+    "enough",
+    "reject"
+  ],
+  "case": {
+    "reservationId": "r1",
+    "stockId": "s1",
+    "quantity": "5"
+  },
+  "store": {
+    "entity-product": {
+      "p1": {
+        "productId": "p1",
+        "sellerId": "u1",
+        "title": "Blue mug",
+        "price": "19.9",
+        "state": "published"
+      }
+    },
+    "entity-reservation": {},
+    "entity-stock": {
+      "s1": {
+        "stockId": "s1",
+        "productId": "p1",
+        "available": "3",
+        "reserved": "0"
+      }
+    },
+    "entity-user": {
+      "u1": {
+        "userId": "u1",
+        "email": "ana@example.com",
+        "name": "Ana",
+        "role": "seller",
+        "state": "active"
+      }
+    }
+  },
+  "trace": [
+    {
+      "step": 1,
+      "frame": {
+        "depth": 0,
+        "process": "process-reserve-stock",
+        "processName": "Reserve stock",
+        "module": "module-inventory",
+        "path": []
+      },
+      "element": {
+        "id": "StartEvent",
+        "name": "",
+        "type": "startEvent"
+      },
+      "kind": "start",
+      "description": "Process “Reserve stock” started at StartEvent with reservationId = \"r1\", stockId = \"s1\", quantity = \"5\".",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 2,
+      "frame": {
+        "depth": 0,
+        "process": "process-reserve-stock",
+        "processName": "Reserve stock",
+        "module": "module-inventory",
+        "path": []
+      },
+      "element": {
+        "id": "checkQuantity",
+        "name": "Check quantity",
+        "type": "businessRuleTask"
+      },
+      "kind": "task",
+      "description": "Did “Check quantity”: checked “Quantity is positive”.",
+      "explanation": [
+        "rule \"Quantity is positive\" (rule-quantity-positive) → true — A reservation is for at least one unit.",
+        "case.quantity (5) > 0 (0) → true"
+      ],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 3,
+      "frame": {
+        "depth": 0,
+        "process": "process-reserve-stock",
+        "processName": "Reserve stock",
+        "module": "module-inventory",
+        "path": []
+      },
+      "element": {
+        "id": "enough",
+        "name": "Enough stock?",
+        "type": "exclusiveGateway"
+      },
+      "kind": "gateway",
+      "description": "Exclusive gateway “Enough stock?”: took “No”.",
+      "decision": {
+        "taken": [
+          {
+            "flow": "Flow_enough_reject",
+            "name": "No",
+            "to": "reject"
+          }
+        ],
+        "explanation": [
+          "“Yes”: rule \"Enough stock\" (rule-stock-sufficient) → false — The quantity asked for is not more than what is available.",
+          "  lookup(@entity-stock, case.stockId) → Stock \"s1\"",
+          "  case.quantity (5) <= lookup(@entity-stock, case.stockId).available (3) → false",
+          "no condition is true: default flow “No”"
+        ]
+      },
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 4,
+      "frame": {
+        "depth": 0,
+        "process": "process-reserve-stock",
+        "processName": "Reserve stock",
+        "module": "module-inventory",
+        "path": []
+      },
+      "element": {
+        "id": "reject",
+        "name": "Reject reservation",
+        "type": "task"
+      },
+      "kind": "task",
+      "description": "“Reject reservation” failed. reservation rejected: the quantity asked for is more than the available stock. The case failed.",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": [],
+      "failure": {
+        "code": "E-INSUFFICIENT-STOCK",
+        "message": "reservation rejected: the quantity asked for is more than the available stock",
+        "element": "reject",
+        "process": "process-reserve-stock",
+        "explanation": []
+      }
+    }
+  ]
+}

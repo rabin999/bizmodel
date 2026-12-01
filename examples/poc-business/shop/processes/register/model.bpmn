@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="https://lila-modeler.org/bpmn" exporter="Lila Modeler" exporterVersion="1.0.2">
+  <bpmn:process id="Process_Register" name="Register user" isExecutable="false">
+    <bpmn:startEvent id="StartEvent">
+      <bpmn:outgoing>Flow_StartEvent_submit</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="submit" name="Submit registration">
+      <bpmn:incoming>Flow_StartEvent_submit</bpmn:incoming>
+      <bpmn:outgoing>Flow_submit_createUser</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:task id="createUser" name="Create pending user">
+      <bpmn:incoming>Flow_submit_createUser</bpmn:incoming>
+      <bpmn:outgoing>Flow_createUser_sendVerification</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:serviceTask id="sendVerification" name="Send verification email">
+      <bpmn:incoming>Flow_createUser_sendVerification</bpmn:incoming>
+      <bpmn:outgoing>Flow_sendVerification_confirm</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="confirm" name="Open verification link">
+      <bpmn:incoming>Flow_sendVerification_confirm</bpmn:incoming>
+      <bpmn:outgoing>Flow_confirm_verified</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="verified" name="Email verified?" default="Flow_verified_EndEvent_verified">
+      <bpmn:incoming>Flow_confirm_verified</bpmn:incoming>
+      <bpmn:outgoing>Flow_verified_activate</bpmn:outgoing>
+      <bpmn:outgoing>Flow_verified_EndEvent_verified</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="activate" name="Activate user">
+      <bpmn:incoming>Flow_verified_activate</bpmn:incoming>
+      <bpmn:outgoing>Flow_activate_EndEvent_activate</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_verified">
+      <bpmn:incoming>Flow_verified_EndEvent_verified</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_activate">
+      <bpmn:incoming>Flow_activate_EndEvent_activate</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_StartEvent_submit" sourceRef="StartEvent" targetRef="submit" />
+    <bpmn:sequenceFlow id="Flow_submit_createUser" sourceRef="submit" targetRef="createUser" />
+    <bpmn:sequenceFlow id="Flow_createUser_sendVerification" sourceRef="createUser" targetRef="sendVerification" />
+    <bpmn:sequenceFlow id="Flow_sendVerification_confirm" sourceRef="sendVerification" targetRef="confirm" />
+    <bpmn:sequenceFlow id="Flow_confirm_verified" sourceRef="confirm" targetRef="verified" />
+    <bpmn:sequenceFlow id="Flow_verified_activate" name="Yes" sourceRef="verified" targetRef="activate" />
+    <bpmn:sequenceFlow id="Flow_verified_EndEvent_verified" name="No" sourceRef="verified" targetRef="EndEvent_verified" />
+    <bpmn:sequenceFlow id="Flow_activate_EndEvent_activate" sourceRef="activate" targetRef="EndEvent_activate" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Process_Register">
+    <bpmndi:BPMNPlane id="BPMNPlane_Process_Register" bpmnElement="Process_Register">
+      <bpmndi:BPMNShape id="StartEvent_di" bpmnElement="StartEvent">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="submit_di" bpmnElement="submit">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="createUser_di" bpmnElement="createUser">
+        <dc:Bounds x="325" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sendVerification_di" bpmnElement="sendVerification">
+        <dc:Bounds x="475" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="confirm_di" bpmnElement="confirm">
+        <dc:Bounds x="625" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="verified_di" bpmnElement="verified" isMarkerVisible="true">
+        <dc:Bounds x="800" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="activate_di" bpmnElement="activate">
+        <dc:Bounds x="925" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_activate_di" bpmnElement="EndEvent_activate">
+        <dc:Bounds x="1107" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_verified_di" bpmnElement="EndEvent_verified">
+        <dc:Bounds x="957" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_StartEvent_submit_di" bpmnElement="Flow_StartEvent_submit">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_submit_createUser_di" bpmnElement="Flow_submit_createUser">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="325" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_createUser_sendVerification_di" bpmnElement="Flow_createUser_sendVerification">
+        <di:waypoint x="425" y="70" />
+        <di:waypoint x="475" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_sendVerification_confirm_di" bpmnElement="Flow_sendVerification_confirm">
+        <di:waypoint x="575" y="70" />
+        <di:waypoint x="625" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_confirm_verified_di" bpmnElement="Flow_confirm_verified">
+        <di:waypoint x="725" y="70" />
+        <di:waypoint x="800" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_verified_activate_di" bpmnElement="Flow_verified_activate">
+        <di:waypoint x="850" y="70" />
+        <di:waypoint x="925" y="70" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="858" y="52" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_verified_EndEvent_verified_di" bpmnElement="Flow_verified_EndEvent_verified">
+        <di:waypoint x="825" y="95" />
+        <di:waypoint x="825" y="210" />
+        <di:waypoint x="957" y="210" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="833" y="192" width="16" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_activate_EndEvent_activate_di" bpmnElement="Flow_activate_EndEvent_activate">
+        <di:waypoint x="1025" y="70" />
+        <di:waypoint x="1107" y="70" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

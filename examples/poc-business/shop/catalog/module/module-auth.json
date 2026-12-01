@@ -1,0 +1,9 @@
+{
+  "type": "module",
+  "id": "module-auth",
+  "name": "Authentication & Users",
+  "revision": 1,
+  "modelFormat": 1,
+  "description": "Who may use the shop: registration, email verification, activation and suspension.",
+  "dependencies": []
+}

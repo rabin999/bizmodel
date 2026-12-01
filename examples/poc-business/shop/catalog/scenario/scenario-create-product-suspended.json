@@ -1,0 +1,36 @@
+{
+  "type": "scenario",
+  "id": "scenario-create-product-suspended",
+  "name": "Suspended user cannot create a product",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-product",
+  "process": "process-create-product",
+  "description": "The called Authorize seller process rejects the suspended user; the failure goes up to Create product and the transaction rolls back the saved draft.",
+  "initialStore": {
+    "entity-user": [
+      {
+        "userId": "u2",
+        "email": "ben@example.com",
+        "name": "Ben",
+        "role": "seller",
+        "state": "suspended"
+      }
+    ]
+  },
+  "inputs": {
+    "productId": "p1",
+    "sellerId": "u2",
+    "title": "Red mug",
+    "price": "12.00"
+  },
+  "expected": {
+    "outcome": "failed",
+    "failureCode": "E-VALIDATION-FAILED",
+    "store": {
+      "entity-product": {
+        "p1": null
+      }
+    }
+  }
+}

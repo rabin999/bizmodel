@@ -1,0 +1,12 @@
+{
+  "type": "rule",
+  "id": "rule-published-has-price",
+  "name": "Published products have a price",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-product",
+  "kind": "invariant",
+  "expression": "record.state != \"published\" or record.price > 0",
+  "explanation": "A published product always has a positive price.",
+  "entity": "entity-product"
+}

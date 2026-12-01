@@ -1,0 +1,118 @@
+{
+  "outcome": "failed",
+  "scenario": "scenario-create-stock-unpublished",
+  "process": "process-create-stock",
+  "steps": 2,
+  "failure": {
+    "code": "E-VALIDATION-FAILED",
+    "message": "rule \"Product is published\" is not met: Stock is kept only for published products.",
+    "element": "checkProduct",
+    "process": "process-create-stock",
+    "explanation": [
+      "rule \"Product is published\" (rule-product-published) → false — Stock is kept only for published products.",
+      "lookup(@entity-product, case.productId) → Product \"p1\"",
+      "exists(lookup(@entity-product, case.productId)) → true",
+      "lookup(@entity-product, case.productId) → Product \"p1\"",
+      "lookup(@entity-product, case.productId).state (\"draft\") == \"published\" (\"published\") → false"
+    ]
+  },
+  "invariantViolations": [],
+  "visited": [
+    "StartEvent",
+    "checkProduct"
+  ],
+  "case": {
+    "stockId": "s1",
+    "productId": "p1",
+    "available": "3"
+  },
+  "store": {
+    "entity-product": {
+      "p1": {
+        "productId": "p1",
+        "sellerId": "u1",
+        "title": "Blue mug",
+        "price": "19.9",
+        "state": "draft"
+      }
+    },
+    "entity-reservation": {},
+    "entity-stock": {},
+    "entity-user": {
+      "u1": {
+        "userId": "u1",
+        "email": "ana@example.com",
+        "name": "Ana",
+        "role": "seller",
+        "state": "active"
+      }
+    }
+  },
+  "trace": [
+    {
+      "step": 1,
+      "frame": {
+        "depth": 0,
+        "process": "process-create-stock",
+        "processName": "Create stock",
+        "module": "module-inventory",
+        "path": []
+      },
+      "element": {
+        "id": "StartEvent",
+        "name": "",
+        "type": "startEvent"
+      },
+      "kind": "start",
+      "description": "Process “Create stock” started at StartEvent with stockId = \"s1\", productId = \"p1\", available = \"3\".",
+      "explanation": [],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": []
+    },
+    {
+      "step": 2,
+      "frame": {
+        "depth": 0,
+        "process": "process-create-stock",
+        "processName": "Create stock",
+        "module": "module-inventory",
+        "path": []
+      },
+      "element": {
+        "id": "checkProduct",
+        "name": "Check product is published",
+        "type": "businessRuleTask"
+      },
+      "kind": "task",
+      "description": "“Check product is published” failed. rule \"Product is published\" is not met: Stock is kept only for published products. The case failed.",
+      "explanation": [
+        "rule \"Product is published\" (rule-product-published) → false — Stock is kept only for published products.",
+        "lookup(@entity-product, case.productId) → Product \"p1\"",
+        "exists(lookup(@entity-product, case.productId)) → true",
+        "lookup(@entity-product, case.productId) → Product \"p1\"",
+        "lookup(@entity-product, case.productId).state (\"draft\") == \"published\" (\"published\") → false"
+      ],
+      "caseChanges": [],
+      "dataChanges": [],
+      "stateChanges": [],
+      "external": [],
+      "human": [],
+      "failure": {
+        "code": "E-VALIDATION-FAILED",
+        "message": "rule \"Product is published\" is not met: Stock is kept only for published products.",
+        "element": "checkProduct",
+        "process": "process-create-stock",
+        "explanation": [
+          "rule \"Product is published\" (rule-product-published) → false — Stock is kept only for published products.",
+          "lookup(@entity-product, case.productId) → Product \"p1\"",
+          "exists(lookup(@entity-product, case.productId)) → true",
+          "lookup(@entity-product, case.productId) → Product \"p1\"",
+          "lookup(@entity-product, case.productId).state (\"draft\") == \"published\" (\"published\") → false"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "type": "scenario",
+  "id": "scenario-create-product-zero-price",
+  "name": "Price must be positive",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-product",
+  "process": "process-create-product",
+  "initialStore": {
+    "entity-user": [
+      {
+        "userId": "u1",
+        "email": "ana@example.com",
+        "name": "Ana",
+        "role": "seller",
+        "state": "active"
+      }
+    ]
+  },
+  "inputs": {
+    "productId": "p1",
+    "sellerId": "u1",
+    "title": "Free mug",
+    "price": "0"
+  },
+  "expected": {
+    "outcome": "failed",
+    "failureCode": "E-VALIDATION-FAILED",
+    "store": {
+      "entity-product": {
+        "p1": null
+      }
+    }
+  }
+}

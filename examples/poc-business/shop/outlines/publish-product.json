@@ -1,0 +1,26 @@
+{
+  "processId": "Process_PublishProduct",
+  "outline": {
+    "name": "Publish product",
+    "steps": [
+      {
+        "id": "authorize",
+        "type": "callActivity",
+        "name": "Authorize seller"
+      },
+      {
+        "id": "checkOwner",
+        "type": "businessRuleTask",
+        "name": "Check seller owns product"
+      },
+      {
+        "id": "publish",
+        "name": "Publish product",
+        "end": true
+      }
+    ]
+  },
+  "calledElements": {
+    "authorize": "Process_AuthorizeSeller"
+  }
+}
