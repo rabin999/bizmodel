@@ -1,0 +1,34 @@
+{
+  "name": "@bizmodel/exec",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Deterministic single-case business execution engine and semantic validation over BPMN (parsed by @lila-modeler/engine) and the unified business model (@bizmodel/model).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    }
+  },
+  "bin": {
+    "bizmodel": "bin/bizmodel.js"
+  },
+  "scripts": {
+    "build": "tsc --build",
+    "golden:update": "tsx scripts/update-golden.ts"
+  },
+  "dependencies": {
+    "@bizmodel/model": "0.1.0",
+    "@lila-modeler/engine": "1.0.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
