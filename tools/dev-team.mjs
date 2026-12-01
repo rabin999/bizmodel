@@ -2,7 +2,7 @@
 /**
  * The web app and the collaboration server together, on ONE origin (team mode in development):
  *
- *   BIZMODEL_PASSWORD=… npm run dev:team [-- --data <dir>] [--port 5191] [--server-port 8787]
+ *   BIZMODEL_PASSWORD=… npm run dev:team [-- --data <dir>] [--port 5192] [--server-port 8787]
  *
  * - builds the packages the app and the server need;
  * - prepares the server's data folder (default `.bizmodel-dev/`, git-ignored): when it has no users
@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i < 0 ? fallback : process.argv[i + 1]; };
 const data = resolve(arg('--data', join(root, '.bizmodel-dev')));
-const port = arg('--port', '5191');
+const port = arg('--port', '5192');
 const serverPort = arg('--server-port', '8787');
 const password = process.env.BIZMODEL_PASSWORD;
 if (password === undefined || password.length < 8) {
