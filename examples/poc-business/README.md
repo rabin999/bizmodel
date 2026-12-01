@@ -26,3 +26,20 @@ node packages/exec/bin/bizmodel.js exec examples/poc-business/shop scenario-crea
 node packages/exec/bin/bizmodel.js check examples/poc-business/shop
 node packages/exec/bin/bizmodel.js check examples/poc-business/broken-inventory
 ```
+
+## Reference implementation and conformance (EXT-13)
+
+`reference-impl/inventory.ts` is a small hand-written implementation of the inventory module
+(create, reserve, release stock) and of product creation, in plain TypeScript. It reads one
+acceptance case on stdin and prints what it did. `reference-impl/inventory-broken.ts` is the same
+file with the stock check removed on purpose.
+
+```
+node packages/exec/bin/bizmodel.js export-contract examples/poc-business/shop --out /tmp/shop-contract
+node packages/exec/bin/bizmodel.js conform examples/poc-business/shop --module module-inventory \
+  --adapter cmd:"node examples/poc-business/reference-impl/inventory.ts"          # 6/6 pass, exit 0
+node packages/exec/bin/bizmodel.js conform examples/poc-business/shop --module module-inventory \
+  --adapter cmd:"node examples/poc-business/reference-impl/inventory-broken.ts"   # reservation above stock fails, exit 1
+```
+
+See `docs/platform/CODING_AGENTS.md`.

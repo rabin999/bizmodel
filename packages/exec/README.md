@@ -97,6 +97,31 @@ the same inputs give byte-identical `JSON.stringify` output.
 Runs a stored scenario and compares it with `expected` (`outcome`, `failureCode`, `visited`,
 `case`, `store`): `{ scenario, result, passed, mismatches: string[] }`.
 
+### Coding-agent API (EXT-12, EXT-13)
+
+Read views (pure, deterministic): `modelStructure`, `moduleView`, `executableProcess` (steps with
+their bindings, flows with conditions, decisions with options, contract, calls), `entitiesView`
+(with relationships), `stateMachinesView`, `rulesView` (with `usedBy`), `processContracts` (with
+callers), `moduleDependencies` (declared vs used, undeclared uses), `scenariosView`, and
+`featureSlice(model, id)`: one process (or entity, machine, rule, binding) plus exactly its
+transitive dependencies (closure rule in `src/agent/views.ts`). Unknown ids throw `UnknownIdError`
+with the known ids.
+
+Draft changes: `proposeChange(files, operations)` applies `create` / `replace` / `update` /
+`delete` operations on catalog objects all or none in memory, validates, and accepts only when no
+new error appears. `applyDraftChange(dir, operations, { checks })` (`/node`) writes an accepted
+change through `writeCatalogObject`, behind the approval guard: `DEFAULT_APPROVAL_CHECKS` refuse a
+folder inside `versions/approved/` and read-only files; an `ApprovalCheck` is
+`(target) => reason | undefined`, the hook for the versions store.
+
+Contract and conformance: `buildContract(model)` → canonical `contract.json` (model + executable
+view + scenarios with expected outcomes), JSON Schemas, one acceptance case per scenario
+(`deriveAcceptanceCases`; expected decisions, committed transitions, net data changes and outputs
+come from running the model; a scenario the model does not meet is skipped with the reason).
+`compareCase(case, actual, checks)`. In `/node`: `adapterFromSpec('cmd:…' | 'http(s)://…')`,
+`runConformance(model, adapter, { scenarios, module, checks })`, `writeConformanceReport`.
+How a coding agent uses them: `docs/platform/CODING_AGENTS.md`.
+
 ## Execution semantics
 
 - One element per step. The innermost frame runs first (a called process runs to its end before
@@ -124,6 +149,10 @@ Runs a stored scenario and compares it with `expected` (`outcome`, `failureCode`
 ```
 bizmodel exec <project> <scenario> [--json]   # trace of one scenario; exit 1 if it misses its expectation
 bizmodel check <project> [--json]             # issues + bounded exploration; exit 1 on errors
+bizmodel export-contract <project> --out <dir>  # portable contract (deterministic bytes)
+bizmodel conform <project> --adapter cmd:"<command>"|http(s)://… [--scenario <id>]… [--module <id>]
+                 [--checks outcome,decisions,transitions,data,outputs] [--timeout <ms>] [--max-output <bytes>]
+                 [--out <dir>] [--json]       # exit 1 on any mismatch or adapter error, 2 on bad usage
 ```
 
 In this repository: `node packages/exec/bin/bizmodel.js check examples/poc-business/shop`.

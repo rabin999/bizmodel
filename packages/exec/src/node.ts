@@ -51,3 +51,17 @@ export async function writeCatalogObject(dir: string, object: ModelObject): Prom
   await rename(tmp, full);
   return path;
 }
+
+export {
+  applyDraftChange,
+  guardReasons,
+  insideApprovedSnapshot,
+  readOnlyFile,
+  DEFAULT_APPROVAL_CHECKS,
+  type ApprovalCheck,
+  type AppliedChange,
+  type WriteTarget,
+} from './agent/draft-node.js';
+export { adapterFromSpec, commandAdapter, httpAdapter, splitCommand, AdapterError, DEFAULT_LIMITS, type Adapter, type AdapterLimits } from './conform/adapters.js';
+export { runConformance, conformanceText, writeConformanceReport, ConformSetupError, type ConformanceReport, type CaseRun, type ConformOptions } from './conform/runner.js';
+export { writeContract } from './conform/export-node.js';

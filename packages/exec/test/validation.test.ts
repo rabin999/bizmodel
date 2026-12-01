@@ -1,6 +1,6 @@
 /** One fixture per defect class: each expects its code, location and the four explanation fields. */
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { validateProject, type BusinessModel, type Issue } from '../src/index.js';
@@ -210,7 +210,7 @@ describe('scenarios and invariants', () => {
 });
 
 describe('browser safety', () => {
-  it('no node:* import outside the folder reader and the CLI, in model and exec', () => {
+  it('no node:* import outside the folder reader, the CLI and the Node-only parts (*-node.ts, conform/), in model and exec', () => {
     const src = (pkg: string) => fileURLToPath(new URL(`../../${pkg}/src/`, import.meta.url));
     const offenders: string[] = [];
     for (const pkg of ['model', 'exec']) {
@@ -218,7 +218,7 @@ describe('browser safety', () => {
         for (const e of readdirSync(dir, { withFileTypes: true })) {
           const full = join(dir, e.name);
           if (e.isDirectory()) walk(full);
-          else if (e.name.endsWith('.ts') && !(pkg === 'exec' && (e.name === 'node.ts' || e.name === 'cli.ts'))) {
+          else if (e.name.endsWith('.ts') && !(pkg === 'exec' && (e.name === 'node.ts' || e.name === 'cli.ts' || e.name.endsWith('-node.ts') || dir.endsWith(`${sep}conform`)))) {
             const text = readFileSync(full, 'utf8');
             if (/from ['"]node:|require\(|import\(['"]node:|(^|[^.\w])process\.(env|exit|argv|stdout|stderr)|\beval\(|new Function\(/.test(text)) offenders.push(full);
           }
