@@ -18,6 +18,7 @@ import { processesOf } from '@lila-modeler/engine/project';
 
 export const MANIFEST = 'lila-project.json';
 const CATALOG_PREFIX = 'catalog/';
+const VERSIONS_PREFIX = 'versions/';
 const STORAGE_PREFIX = 'bizmodel.v3.';
 
 export interface V3Extra {
@@ -25,6 +26,11 @@ export interface V3Extra {
   readonly manifest: Readonly<Record<string, unknown>>;
   /** `catalog/<type>/<id>.json` → file text. */
   readonly catalog: Readonly<Record<string, string>>;
+  /**
+   * `versions/…` → file text: approved versions, drafts, reviews and approvals in the layout of
+   * `@bizmodel/collab` (the web app's local single-user mode keeps them inside the project).
+   */
+  readonly versions?: Readonly<Record<string, string>>;
 }
 
 const extras = new Map<string, V3Extra>();
@@ -90,9 +96,11 @@ export function splitV3Files(files: Readonly<Record<string, string>>): { readonl
 
 function fromFiles(manifest: Record<string, unknown>, entries: Record<string, Uint8Array>): { bytes: Uint8Array; extra: V3Extra } {
   const catalog: Record<string, string> = {};
+  const versions: Record<string, string> = {};
   const rest: Record<string, Uint8Array> = {};
   for (const [name, data] of Object.entries(entries)) {
     if (name.startsWith(CATALOG_PREFIX)) catalog[name] = strFromU8(data);
+    else if (name.startsWith(VERSIONS_PREFIX)) { if (!name.endsWith('/')) versions[name] = strFromU8(data); }
     else if (name !== MANIFEST) rest[name] = data;
   }
   const processes = (Array.isArray(manifest['processes']) ? manifest['processes'] : []).map((p) => {
@@ -101,7 +109,7 @@ function fromFiles(manifest: Record<string, unknown>, entries: Record<string, Ui
   });
   const v2 = { ...manifest, version: 2, processes };
   const bytes = zipSync({ [MANIFEST]: strToU8(`${JSON.stringify(v2, null, 2)}\n`), ...rest });
-  return { bytes, extra: { manifest, catalog } };
+  return { bytes, extra: { manifest, catalog, ...(Object.keys(versions).length === 0 ? {} : { versions }) } };
 }
 
 /** The v3 manifest for `doc` now: its processes as they are, with the stable ids kept by slug. */
@@ -132,5 +140,6 @@ export function joinV3(v2: Uint8Array, doc: ProjectDocument, extra: V3Extra): Ui
   const out: Record<string, Uint8Array> = { [MANIFEST]: strToU8(`${JSON.stringify(v3Manifest(doc, extra), null, 2)}\n`) };
   for (const [name, data] of Object.entries(entries)) if (name !== MANIFEST) out[name] = data;
   for (const name of Object.keys(extra.catalog).sort()) out[name] = strToU8(extra.catalog[name]!);
+  for (const name of Object.keys(extra.versions ?? {}).sort()) out[name] = strToU8(extra.versions![name]!);
   return zipSync(out) as Uint8Array<ArrayBuffer>;
 }

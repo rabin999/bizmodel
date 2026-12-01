@@ -29,6 +29,12 @@ const PATHS = {
   send: 'M2.5 8L13.5 2.5 11 13.5 8 9z',
   external: 'M9 2.5h4.5V7M13.5 2.5L7.5 8.5M11.5 9.5v4h-9v-9h4',
   new: 'M4 2.5h5.5L12 5v8.5H4zM8 7v4M6 9h4',
+  lock: 'M4 7.5h8v6H4zM5.5 7.5V5a2.5 2.5 0 0 1 5 0v2.5',
+  branch: 'M5 2.5v11M5 10.5c0-3 6-2 6-5.5M11 2.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z',
+  user: 'M8 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 13.5c.5-2.5 2.5-4 5-4s4.5 1.5 5 4',
+  edit: 'M10.5 2.5l3 3L6 13H3v-3z',
+  question: 'M6 6a2 2 0 1 1 3 1.7c-.6.4-1 .8-1 1.6M8 11.5v.5',
+  scenario: 'M3 2.5h10v11H3zM5.5 5.5h5M5.5 8h5M5.5 10.5h3',
 } as const;
 
 export type IconName = keyof typeof PATHS;

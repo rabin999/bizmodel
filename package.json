@@ -20,7 +20,8 @@
     "test:package": "node tools/check-package.mjs",
     "build:pages": "node tools/build-pages.mjs",
     "check:links": "node tools/check-links.mjs",
-    "check:pwa": "node tools/check-pwa.mjs"
+    "check:pwa": "node tools/check-pwa.mjs",
+    "dev:team": "node tools/dev-team.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.1",

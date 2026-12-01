@@ -127,14 +127,17 @@ describe('processes, bindings, scenarios', () => {
     await refused(runCommand(ws, 'upsert_scenario', { id: 'scenario-x', process: 'process-sign-up', name: 'x', initialStore: { 'entity-nope': [] } }), 'E-INPUT', /entity-nope/);
   });
 
-  it('edits a process with edit operations and reports binding entries left on removed elements', async () => {
+  it('edits a process with edit operations; removing a step also removes its binding entries', async () => {
     const ws = await withProcess();
     await runCommand(ws, 'bind_process', { process: 'process-sign-up', elements: { done: { actions: [{ kind: 'calculate', expression: 'true', as: 'finished' }] } }, flows: { Flow_ok_done: { condition: 'rule-ok' } } });
     const e = await runCommand(ws, 'edit_process', { process: 'process-sign-up', operations: [{ op: 'add', step: { id: 'notify', name: 'Notify' }, after: 'save' }] });
     expect((e.details as { elements: { id: string }[] }).elements.map((x) => x.id)).toContain('notify');
     const r = await runCommand(ws, 'edit_process', { process: 'process-sign-up', operations: [{ op: 'remove', id: 'done' }] });
-    expect((r.details as { staleBindingEntries: string[] }).staleBindingEntries).toContain('done');
-    expect(r.validation.introduced.map((i) => i.code)).toContain('E-BINDING-ELEMENT');
+    expect((r.details as { cleanedBindingEntries: string[] }).cleanedBindingEntries).toContain('done');
+    expect(r.files.map((f) => f.path)).toEqual(expect.arrayContaining(['processes/sign-up/model.bpmn', expect.stringMatching(/^catalog\/process-binding\//)]));
+    expect(r.validation.introduced.map((i) => i.code)).not.toContain('E-BINDING-ELEMENT');
+    const binding = (await ws.model()).catalog.bindingOf('process-sign-up')!;
+    expect(Object.keys(binding.elements)).not.toContain('done');
     await refused(runCommand(ws, 'edit_process', { process: 'process-sign-up', operations: [{ op: 'remove', id: 'nothing-here' }] }), 'E-INPUT', /operations/);
     await refused(runCommand(ws, 'edit_process', { process: 'process-sign-up', operations: [] }), 'E-INPUT');
   });

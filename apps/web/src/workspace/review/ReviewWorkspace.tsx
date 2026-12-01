@@ -35,6 +35,14 @@ function pickTarget(list: VersionList): string {
   return list.drafts.find((d) => d.status === 'under-review')?.ref ?? list.drafts.find((d) => d.status === 'draft')?.ref ?? 'main';
 }
 
+/** The newest approved version the main model is not yet based on (approved from a draft): offered to merge. */
+export function mergeable(list: VersionList): string | null {
+  const latest = list.versions.at(-1);
+  if (latest === undefined || !latest.intact || latest.source === 'main') return null;
+  if (list.main.matches === latest.version || list.main.base === latest.version) return null;
+  return latest.version;
+}
+
 /** Comment anchors from what the change touches (changed and affected objects, changed steps). */
 export function anchorsFrom(impact: ImpactResult | null, diff: DiffResult | null): AnchorOption[] {
   const out = new Map<string, AnchorOption>();
@@ -51,7 +59,15 @@ export function anchorsFrom(impact: ImpactResult | null, diff: DiffResult | null
   return [...out.values()];
 }
 
-export function ReviewWorkspace({ api, role, initialTarget }: { api: ReviewApi; role: Role; initialTarget?: string }): React.JSX.Element {
+export function ReviewWorkspace({ api, role, initialTarget, onTarget, onChanged }: {
+  api: ReviewApi;
+  role: Role;
+  initialTarget?: string;
+  /** The person picked another revision (the shell follows). */
+  onTarget?: (ref: string) => void;
+  /** Something changed (status, approval, merge, restore, new draft); `next` is the revision to show. */
+  onChanged?: (next?: string) => void;
+}): React.JSX.Element {
   const [list, setList] = useState<VersionList | null>(null);
   const [target, setTarget] = useState<string | null>(initialTarget ?? null);
   const [data, setData] = useState<Loaded | null>(null);
@@ -66,7 +82,7 @@ export function ReviewWorkspace({ api, role, initialTarget }: { api: ReviewApi; 
 
   const loadTarget = useCallback(async (ref: string, l: VersionList) => {
     const details = await api.target(ref);
-    const hasBase = l.versions.length > 0;
+    const hasBase = l.versions.length > 0 && !(details.state.kind === 'version' && details.state.base === null);
     const validation = details.state.status === 'approved' ? null : await api.validation(ref);
     let diff: DiffResult | null = null;
     let impact: ImpactResult | null = null;
@@ -97,13 +113,16 @@ export function ReviewWorkspace({ api, role, initialTarget }: { api: ReviewApi; 
   }, []);
 
   const act = async (fn: () => Promise<unknown>, next?: string): Promise<void> => {
+    let ok = true;
     try {
       setError(null);
       await fn();
     } catch (e) {
+      ok = false;
       setError((e as Error).message);
     }
     await refresh(next);
+    if (ok) onChanged?.(next);
   };
 
   const anchors = useMemo(() => anchorsFrom(data?.impact ?? null, data?.diff ?? null), [data]);
@@ -111,18 +130,32 @@ export function ReviewWorkspace({ api, role, initialTarget }: { api: ReviewApi; 
   if (error !== null && list === null) return <p className="ws-alert" role="alert">{R.workspace.error(error)}</p>;
   if (list === null || target === null) return <p className="ws-loading" role="status">{R.workspace.loading}</p>;
 
-  const options = [list.main, ...list.drafts.filter((d) => d.status !== 'approved')];
+  const options = [list.main, ...list.drafts.filter((d) => d.status !== 'approved'), ...[...list.versions].reverse().map((v) => ({ ref: v.version, kind: 'version' as const, title: `${v.version} · ${v.title}`, status: 'approved' }))];
   return (
     <div className="ws-model-view ws-review-workspace">
       {error !== null && <p className="ws-alert" role="alert">{error}</p>}
       <label className="ws-label">
         {R.workspace.target}
-        <select className="ws-input" value={target} onChange={(e) => void refresh(e.target.value)}>
+        <select className="ws-input" value={target} onChange={(e) => { if (onTarget !== undefined) onTarget(e.target.value); else void refresh(e.target.value); }}>
           {options.map((o) => <option key={o.ref} value={o.ref}>{o.kind === 'main' ? R.versions.main : o.title} · {R.status[o.status]}</option>)}
         </select>
       </label>
       {data === null ? <p className="ws-loading" role="status">{R.workspace.loading}</p> : (
         <>
+          {list.versions.length === 0 && <p className="ws-note">{R.workspace.firstVersion}</p>}
+          {role !== 'reviewer' && data.details.state.status !== 'approved' && data.details.state.hash !== null && (
+            <div className="ws-row">
+              {data.details.state.status === 'draft'
+                ? <button type="button" className="ws-button ws-primary" onClick={() => void act(() => api.setStatus(target, 'under-review'))}>{R.workspace.submit}</button>
+                : <button type="button" className="ws-button" onClick={() => void act(() => api.setStatus(target, 'draft'))}>{R.workspace.withdraw}</button>}
+            </div>
+          )}
+          {role !== 'reviewer' && mergeable(list) !== null && (
+            <div className="ws-row ws-note">
+              <span>{R.workspace.mergeHint(mergeable(list)!)}</span>
+              <button type="button" className="ws-button" onClick={() => void act(() => api.merge(mergeable(list)!), 'main')}>{R.workspace.merge(mergeable(list)!)}</button>
+            </div>
+          )}
           <ApprovalPanel
             state={data.details.state}
             validation={data.validation === null ? (data.details.state.status === 'approved' ? { errors: 0, warnings: 0 } : null) : data.validation.summary}
@@ -139,6 +172,7 @@ export function ReviewWorkspace({ api, role, initialTarget }: { api: ReviewApi; 
           {tab === 'impact' && data.impact !== null && <ImpactList impact={data.impact} />}
           {tab === 'regress' && data.regress !== null && <RegressionResults report={data.regress} />}
           {(tab === 'compare' || tab === 'impact' || tab === 'regress') && data.diff === null && <p className="ws-note">{R.versions.none}</p>}
+          {tab === 'compare' && data.diff !== null && data.diff.changes.length === 0 && data.details.state.status === 'approved' && <p className="ws-muted">{R.workspace.identical}</p>}
           {tab === 'comments' && (
             <CommentsPanel
               comments={data.details.comments}
@@ -151,7 +185,7 @@ export function ReviewWorkspace({ api, role, initialTarget }: { api: ReviewApi; 
               <ApprovalHistory approvals={data.details.approvals} />
               <VersionHistory
                 list={list}
-                onOpen={(ref) => void refresh(ref)}
+                onOpen={(ref) => { if (onTarget !== undefined) onTarget(ref); else void refresh(ref); }}
                 {...(role === 'reviewer' ? {} : { onCreateDraft: (v: string) => void act(() => api.createDraft(v)), onRestore: (v: string) => void act(() => api.restore(v), 'main') })}
               />
             </>

@@ -27,12 +27,13 @@ const SPEC: GraphSpec = {
 };
 
 describe('Graph (React Flow)', () => {
-  it('draws every node and edge label, and keeps React Flow\'s attribution visible', async () => {
+  it('draws every node and edge label (conditions as chips); the attribution is hidden (credited in THIRD_PARTY_LICENSES.md)', async () => {
     m = await mount(<Graph spec={SPEC} label="Flow" />);
     await settle(20);
     const text = m.host.textContent ?? '';
     for (const label of ['Order received', 'Take order', 'Check dealer', 'Done', 'Approved']) expect(text).toContain(label);
-    expect(m.host.querySelector('.react-flow__attribution')?.textContent).toContain('React Flow');
+    expect(m.host.querySelector('.react-flow__attribution')).toBeNull();
+    expect(m.host.querySelector('.ws-edge-chip')?.textContent).toBe('Approved');
     // The business view shows no ids.
     expect(text).not.toContain('bpmn:userTask');
   });
@@ -61,5 +62,27 @@ describe('Graph (React Flow)', () => {
     await settle(20);
     await click(m.host.querySelector('.ws-node-open'));
     expect(onOpenCall).toHaveBeenCalledWith('Process_Auth');
+  });
+});
+
+describe('swimlanes', () => {
+  it('a top-to-bottom flow with lanes draws a header per lane, puts each step in its lane and marks outside calls', async () => {
+    const spec: GraphSpec = {
+      direction: 'TB',
+      lanes: [{ id: 'module-a', label: 'Sales' }, { id: 'module-b', label: 'Auth' }],
+      nodes: [
+        { id: 'S', kind: 'start', label: 'Start', lane: 'module-a' },
+        { id: 'T', kind: 'task', label: 'Send email', lane: 'module-a', badges: ['external'] },
+        { id: 'C', kind: 'call', label: 'Check user', calls: 'P', lane: 'module-b' },
+        { id: 'E', kind: 'end', label: 'Done', lane: 'module-a' },
+      ],
+      edges: [{ id: 'a', source: 'S', target: 'T' }, { id: 'b', source: 'T', target: 'C' }, { id: 'c', source: 'C', target: 'E', dashed: true }],
+    };
+    m = await mount(<Graph spec={spec} label="Flow" onOpenCall={() => {}} />);
+    await settle(20);
+    expect([...m.host.querySelectorAll('.ws-lane-label')].map((l) => l.textContent)).toEqual(['Sales', 'Auth']);
+    expect(m.host.querySelector('.react-flow__node[data-id="C"] .ws-node')?.getAttribute('data-lane')).toBe('1');
+    expect(m.host.querySelector('.react-flow__node[data-id="T"] .ws-node-badge')?.getAttribute('data-badge')).toBe('external');
+    expect(m.host.querySelector('.react-flow__node[data-id="E"] .ws-node-pill')).not.toBeNull();
   });
 });

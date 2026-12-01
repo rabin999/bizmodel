@@ -1,10 +1,9 @@
 /**
- * The assistant's AI provider: any OpenAI-compatible chat endpoint (OpenAI, OpenRouter, Ollama,
- * LM Studio, vLLM…). The settings, the key included, are kept only in this browser's
- * `localStorage`; nothing is sent anywhere except to the provider the user typed, when they chat.
- *
- * This is a plain chat call. The assistant cannot read or change the model yet: its tools are
- * Phase 3 agent work (`docs/platform/PLAN.md`).
+ * The assistant's AI provider settings: any OpenAI-compatible chat endpoint (OpenAI, OpenRouter,
+ * Ollama, LM Studio, vLLM…). The settings, the key included, are kept only in this browser's
+ * `localStorage`; nothing is sent anywhere except to the provider the user typed, when they ask.
+ * The assistant itself calls it through `@bizmodel/agent`'s `OpenAICompatibleProvider` (tools);
+ * `chat` below is a plain completion kept for simple callers.
  */
 export interface ProviderSettings {
   readonly baseUrl: string;

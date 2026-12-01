@@ -12,3 +12,5 @@ export * from './regress.js';
 export * from './merge.js';
 export * from './review.js';
 export * from './records.js';
+export * from './storage.js';
+export * from './repository.js';

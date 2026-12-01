@@ -88,6 +88,9 @@ export default defineConfig({
   // `apps/web`, los `examples/` que importa la demo y el `dist` del motor—; todo lo demás
   // responde 403 en el dev server. Solo aplica a `vite dev`; `vite build` no lo mira.
   server: {
+    // `npm run dev:team` (tools/dev-team.mjs): the collaboration server behind the same origin, so
+    // its SameSite=Strict session cookie works and the app finds it at `/api`.
+    ...(process.env.BIZMODEL_SERVER === undefined ? {} : { proxy: { '/api': { target: process.env.BIZMODEL_SERVER, changeOrigin: false } } }),
     fs: {
       allow: [
         fileURLToPath(new URL('.', import.meta.url)),
@@ -96,6 +99,9 @@ export default defineConfig({
         // The business engine (ADR-0005) and its model package, served from their `dist`.
         fileURLToPath(new URL('../../packages/exec', import.meta.url)),
         fileURLToPath(new URL('../../packages/model', import.meta.url)),
+        // The agent's command layer and the collab repository (versions, review) run in the browser too.
+        fileURLToPath(new URL('../../packages/agent', import.meta.url)),
+        fileURLToPath(new URL('../../packages/collab', import.meta.url)),
         // #225: bpmn-js referencia sus fuentes (`bpmn.woff2`, …) desde el CSS por `url()`, y esas
         // peticiones salen como `/@fs/<raíz>/node_modules/...`; sin esta entrada Vite las
         // rechaza con 403 y los iconos de la paleta se ven vacíos.

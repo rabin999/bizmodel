@@ -92,11 +92,12 @@ The new workspace shell (`apps/web/src/workspace/`, ADR-0005) draws every diagra
 and lays it out with dagre. Versions and licences read from `node_modules/<package>/package.json`
 on 1 Dec 2026.
 
-**Attribution notice — React Flow.** React Flow shows a small "React Flow" attribution link in the
-corner of each diagram. The workspace leaves it visible (it does not pass
-`proOptions.hideAttribution`); keep it that way unless the project holds a React Flow Pro
-subscription. The bpmn.io watermark rule above applies wherever bpmn-js is still rendered (the
-Advanced route).
+**Attribution — React Flow.** React Flow (MIT, © webkid GmbH / xyflow) draws every workspace
+diagram; dagre (MIT) lays them out. At the owner's request (1 Dec 2026) the small in-canvas
+"React Flow" link is hidden with `proOptions={{ hideAttribution: true }}`, which the MIT licence
+allows; React Flow is credited here and on the workspace's welcome screen instead. The bpmn.io
+watermark rule above is unchanged and applies wherever bpmn-js is still rendered (the Advanced
+route): it stays visible.
 
 | Package | Installed version | License | Link |
 |---|---|---|---|

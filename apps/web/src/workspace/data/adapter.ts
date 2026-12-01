@@ -10,7 +10,7 @@
  */
 import { parseBpmn, validateBpmnModel } from '@lila-modeler/engine/bpmn';
 import { editBpmn, EditError, type EditOperation } from '@lila-modeler/engine/edit';
-import { flowGraph, type GraphNodeKind, type GraphSpec } from '../graph/build';
+import { flowGraph, type FlowDecor, type GraphNodeKind, type GraphSpec } from '../graph/build';
 import { processesOf, repositoryManifestOf, withProcesses } from '@lila-modeler/engine/project';
 import { MANIFEST, v3Manifest, v3Of } from '../../projectV3';
 import type { ProjectDocument } from '../../store/ProjectStore';
@@ -45,7 +45,8 @@ export function businessFilesOf(doc: ProjectDocument): Readonly<Record<string, s
   const extra = v3Of(doc.id);
   const files: Record<string, string> = {};
   const repository = withProcesses(doc, processesOf(doc), { repository: true });
-  files[MANIFEST] = JSON.stringify(extra === undefined ? repositoryManifestOf(repository) : v3Manifest(doc, extra), null, 2);
+  // With the final newline, as the CLI, the agent and a saved `.lila` write it: the same bytes, the same content hash.
+  files[MANIFEST] = `${JSON.stringify(extra === undefined ? repositoryManifestOf(repository) : v3Manifest(doc, extra), null, 2)}\n`;
   for (const p of processesOf(doc)) files[`processes/${p.slug}/${p.model.name}`] = p.model.xml;
   if (extra !== undefined) Object.assign(files, extra.catalog);
   return files;
@@ -118,6 +119,21 @@ export async function structuralIssues(doc: ProjectDocument, locale: 'en' | 'es'
   return all;
 }
 
+/** The same structural checks over processes given as BPMN text (a business project's files). */
+export async function processIssues(processes: readonly ProcessItem[], locale: 'en' | 'es'): Promise<Issue[]> {
+  const all: Issue[] = [];
+  for (const p of processes) {
+    try {
+      const report = await validateBpmnModel(p.xml, { locale, scenarios: [] });
+      for (const e of report.errors) all.push({ code: e.code, severity: 'error', locationIds: [e.id], message: e.message, processId: p.id, source: 'structural' });
+      for (const w of report.warnings) all.push({ code: w.code, severity: 'warning', locationIds: [w.id], message: w.message, processId: p.id, source: 'structural' });
+    } catch (error) {
+      all.push({ code: 'E-READ', severity: 'error', locationIds: [], message: error instanceof Error ? error.message : String(error), processId: p.id, source: 'structural' });
+    }
+  }
+  return all;
+}
+
 /**
  * The business engine's report (structural checks included, plus the bounded exploration), when
  * there is an engine and a model; `null` otherwise, and the shell shows `structuralIssues`.
@@ -156,9 +172,9 @@ function decodeXml(text: string): string {
  * The business flow of a process, from the engine's own parse of its BPMN (the IR the simulator
  * runs). The business and the technical view both draw this one graph.
  */
-export async function processGraph(xml: string, unnamed: (kind: GraphNodeKind) => string): Promise<GraphSpec> {
+export async function processGraph(xml: string, unnamed: (kind: GraphNodeKind) => string, decor: FlowDecor = {}): Promise<GraphSpec> {
   const { ir } = await parseBpmn(xml);
-  return flowGraph(ir, xml, unnamed);
+  return flowGraph(ir, xml, unnamed, decor);
 }
 
 export type { EditOperation };

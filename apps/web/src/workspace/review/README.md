@@ -1,7 +1,8 @@
 # Review pieces (Phase 4)
 
-UI for EXT-09, EXT-10 and EXT-11, built outside the shell's existing files so it can be merged
-without conflicts. Nothing here is mounted yet.
+UI for EXT-09, EXT-10 and EXT-11. Mounted in the shell's Review mode (ADR-0009): `Workspace.tsx`
+passes the open project's `ReviewApi` — the local repository (`model/backend.ts` `LocalBackend`) or
+the server (`ServerBackend`) — with `onTarget` / `onChanged` so the revision bar follows.
 
 | Export | Shows | Props |
 |---|---|---|
