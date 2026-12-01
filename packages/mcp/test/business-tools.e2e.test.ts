@@ -334,6 +334,18 @@ describe('bad input', () => {
   });
 });
 
+test('validation gap 2: a long operator chain is refused with E-EXPR-LIMIT, as in the CLI', async () => {
+  const expression = `case.quantity > 0 and ${Array.from({ length: 1981 }, () => '1').join('+')} > 0`;
+  const proposed = await answer<{ accepted: boolean; introduced?: { code: string }[]; problems?: { code?: string; message: string }[] }>('propose_model_change', {
+    project: shop,
+    operations: [{ op: 'update', id: 'rule-quantity-positive', set: { expression } }],
+    explore: false,
+  });
+  expect(proposed.accepted).toBe(false);
+  expect(JSON.stringify(proposed)).toMatch(/E-EXPR-LIMIT/);
+  expect(JSON.stringify(proposed)).not.toMatch(/call stack/i);
+});
+
 test('over the real stdio server: get_feature_slice from `lila mcp`', async () => {
   const stdio = new Client({ name: 'business-stdio', version: '0' });
   await stdio.connect(new StdioClientTransport({ command: process.execPath, args: [join(repo, 'packages/engine/bin/lila.js'), 'mcp'], cwd: repo }));

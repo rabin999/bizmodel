@@ -4,6 +4,8 @@ import {
   evaluate,
   evaluateRule,
   ExpressionError,
+  MAX_RULE_DEPTH,
+  MAX_TREE_DEPTH,
   ModelCatalog,
   objectValue,
   parseExpression,
@@ -158,8 +160,27 @@ describe('hostile input', () => {
   });
 
   it('limits work: repeated concatenation and long chains stay bounded', () => {
-    // 900 terms of 2-character text each: within the limits, deterministic.
-    expect((value(Array.from({ length: 900 }, () => '1').join('+')) as Decimal).toString()).toBe('900');
+    // A chain at the tree-depth limit evaluates, deterministic.
+    expect((value(Array.from({ length: MAX_TREE_DEPTH }, () => '1').join('+')) as Decimal).toString()).toBe(String(MAX_TREE_DEPTH));
+  });
+
+  it('refuses a long operator chain under the length limit with E-EXPR-LIMIT, not a stack overflow (validation gap 2)', () => {
+    // The validator's rule: 1,981 terms, 3,987 characters, under MAX_EXPRESSION_LENGTH.
+    const src = `case.quantity > 0 and ${Array.from({ length: 1981 }, () => '1').join('+')} > 0`;
+    expect(src.length).toBeLessThan(4000);
+    expect(code(() => parseExpression(src))).toBe('E-EXPR-LIMIT');
+    expect(code(() => evaluate(src, caseOf({ quantity: d('1') }), host()))).toBe('E-EXPR-LIMIT');
+    const h = host([ruleObj('rule-long', src)]);
+    expect(code(() => evaluateRule('rule-long', caseOf({ quantity: d('1') }), h))).toBe('E-EXPR-LIMIT');
+    expect(code(() => parseExpression(Array.from({ length: MAX_TREE_DEPTH + 1 }, () => '1').join('+')))).toBe('E-EXPR-LIMIT');
+    expect(code(() => parseExpression(Array.from({ length: 600 }, () => 'x').join(' and ')))).toBe('E-EXPR-LIMIT');
+  });
+
+  it('evaluates the deepest allowed chains through the deepest allowed rule nesting without overflowing', () => {
+    const chain = Array.from({ length: MAX_TREE_DEPTH - 2 }, () => '1').join('+');
+    const rules = Array.from({ length: MAX_RULE_DEPTH }, (_, i) =>
+      ruleObj(`rule-n${i}`, i === MAX_RULE_DEPTH - 1 ? `${chain} > 0` : `@rule-n${i + 1} and ${chain} > 0`));
+    expect(evaluateRule('rule-n0', new Map(), host(rules)).value).toBe(true);
   });
 
   it('cannot reach JavaScript: no eval, no prototype, no globals', () => {

@@ -18,6 +18,14 @@ import { Decimal, DecimalError } from '../decimal.js';
 import { FORBIDDEN_KEYS, MAX_EXPRESSION_LENGTH } from '../schema.js';
 
 export const MAX_DEPTH = 48;
+/**
+ * The deepest the syntax tree may be, counting every operator (validation finding, Dec 2026): a
+ * chain like `1+1+…+1` is parsed by a loop, so `MAX_DEPTH` never sees it, but every later walk
+ * (evaluation, explanations, static checks) recurses once per operator, and a chain of ~2,000
+ * terms overflowed the call stack. Refusing deep trees here bounds every walker the same way in
+ * the CLI, MCP, agent and browser.
+ */
+export const MAX_TREE_DEPTH = 128;
 export const MAX_STRING_LITERAL = 2000;
 
 export type ExprErrorCode =
@@ -395,7 +403,47 @@ export function parseExpression(src: string): Ast {
     throw new ExpressionError('E-EXPR-LIMIT', `expression longer than ${MAX_EXPRESSION_LENGTH} characters`);
   }
   if (src.trim().length === 0) throw new ExpressionError('E-EXPR-SYNTAX', 'empty expression');
-  return new Parser(lex(src)).parseAll();
+  const ast = new Parser(lex(src)).parseAll();
+  const deepest = treeDepth(ast);
+  if (deepest !== undefined) {
+    throw new ExpressionError(
+      'E-EXPR-LIMIT',
+      `expression has more than ${MAX_TREE_DEPTH} operators in one chain or nesting (at ${deepest}); split it into named rules`,
+      deepest,
+    );
+  }
+  return ast;
+}
+
+function children(n: Ast): readonly Ast[] {
+  switch (n.t) {
+    case 'member':
+      return [n.object];
+    case 'call':
+      return n.args;
+    case 'list':
+      return n.items;
+    case 'not':
+    case 'neg':
+      return [n.operand];
+    case 'binary':
+      return [n.left, n.right];
+    case 'if':
+      return [n.cond, n.then, n.else];
+    default:
+      return [];
+  }
+}
+
+/** Walks the tree without recursion; returns the offset of a node deeper than the limit, if any. */
+function treeDepth(ast: Ast): number | undefined {
+  const stack: Array<readonly [Ast, number]> = [[ast, 1]];
+  while (stack.length > 0) {
+    const [n, d] = stack.pop()!;
+    if (d > MAX_TREE_DEPTH) return n.start;
+    for (const c of children(n)) stack.push([c, d + 1]);
+  }
+  return undefined;
 }
 
 /** What an expression mentions, for static checks. */

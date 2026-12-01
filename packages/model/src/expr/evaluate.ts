@@ -421,7 +421,16 @@ class Evaluator {
   }
 
   run(ast: Ast, vars: ReadonlyMap<string, Value>): Value {
-    return this.evalValue(ast, vars, this.rootSource);
+    try {
+      return this.evalValue(ast, vars, this.rootSource);
+    } catch (e) {
+      // Last line of defence (validation finding, Dec 2026): the parser bounds tree depth, but rule
+      // references nest walks too. A host stack overflow becomes an expression error, never a crash.
+      if (e instanceof RangeError && /call stack/i.test(e.message)) {
+        throw new ExpressionError('E-EXPR-LIMIT', 'expression too complex to evaluate (rules and operators nested too deeply)', ast.start);
+      }
+      throw e;
+    }
   }
 }
 

@@ -134,7 +134,7 @@ class Checker {
       ast = parseExpression(source);
     } catch (e) {
       if (!(e instanceof ExpressionError)) throw e;
-      this.add(e.code, 'error', { object: from.id, path }, `expression ${JSON.stringify(source)} is invalid: ${e.message}`, `the expression cannot be evaluated; the step using it fails`, `open catalog/${from.type}/${from.id}.json, field ${path}`, 'correct the expression (see ADR-0004 for the grammar)');
+      this.add(e.code, 'error', { object: from.id, path }, `expression ${JSON.stringify(source.length > 120 ? `${source.slice(0, 117)}...` : source)} is invalid: ${e.message}`, `the expression cannot be evaluated; the step using it fails`, `open catalog/${from.type}/${from.id}.json, field ${path}`, 'correct the expression (see ADR-0004 for the grammar)');
       return undefined;
     }
     const refs = expressionRefs(ast);

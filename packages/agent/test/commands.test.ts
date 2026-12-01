@@ -56,6 +56,9 @@ describe('modules, entities, machines, rules', () => {
     await refused(runCommand(ws, 'upsert_entity', { id: 'module-auth', module: 'module-auth', name: 'X', fields: [{ key: 'a', type: 'text' }] }), 'E-INPUT', /entity-/);
     await refused(runCommand(ws, 'upsert_rule', { id: 'rule-x', module: 'module-auth', name: 'X', kind: 'condition', expression: 'case.a ==' }), 'E-INPUT', /E-EXPR/);
     await refused(runCommand(ws, 'upsert_rule', { id: 'rule-x', module: 'module-auth', name: 'X', kind: 'condition', expression: '@rule-nope' }), 'E-INPUT', /@rule-nope does not exist/);
+    // Validation gap 2: a long operator chain is an expression limit, not a stack overflow.
+    const chain = `${Array.from({ length: 1981 }, () => '1').join('+')} > 0`;
+    await refused(runCommand(ws, 'upsert_rule', { id: 'rule-x', module: 'module-auth', name: 'X', kind: 'condition', expression: chain }), 'E-INPUT', /E-EXPR-LIMIT.*more than 128 operators/);
     await refused(runCommand(ws, 'upsert_rule', { id: 'rule-x', module: 'module-auth', name: 'X', kind: 'condition', expression: '@module-auth' }), 'E-INPUT', /expressions name rules and entities/);
     await refused(runCommand(ws, 'upsert_rule', { id: 'rule-x', module: 'module-auth', name: 'X', kind: 'condition', expression: 'true', checkOnSave: true }), 'E-INPUT', /checkOnSave/);
     await refused(runCommand(ws, 'upsert_state_machine', { id: 'state-machine-user', module: 'module-auth', entity: 'entity-user', name: 'L', initial: 'a', states: ['b'] }), 'E-INPUT', /state a/);
