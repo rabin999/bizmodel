@@ -1,7 +1,8 @@
 # Implementation plan
 
 Working name: **Bizmodel** (independent of the Lila brand; final name open). Status: Phase 0 done
-(1 Dec 2026); Phase 1 not started.
+(1 Dec 2026); Phases 1–2 in progress on another branch; Phase 3 item 3 (workspace shell, ADR-0005) built on
+`work/ui` against the engine's planned API, waiting for the engine merge.
 
 Each phase ends with a usable, tested increment and a commit. A requirement is marked done in
 `TRACEABILITY.md` only after its behaviour is verified by tests and by running it.
