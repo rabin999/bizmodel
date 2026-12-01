@@ -19,8 +19,9 @@ An agent-native, executable business modeling platform, forked from Lila Modeler
   rules, bindings, scenarios), expression evaluator, virtual store. Pure, no I/O.
 - `packages/exec` (new, Phase 2): deterministic single-case execution engine and semantic
   validation. Depends on `engine` (parse/IR) and `model`; never on the UI.
-- `packages/mcp` (upstream, extended Phase 5), `apps/web` (new shell Phase 3), optional server
-  (Phase 4).
+- `packages/collab` (Phase 4, ADR-0006): versions (content hash), drafts, diff, impact, regression,
+  merge, reviews; the `bizmodel` CLI. `packages/server`: the optional server over it (Node built-ins).
+- `packages/mcp` (upstream, extended Phase 5), `apps/web` (new shell Phase 3).
 - One command layer mutates drafts; UI, CLI, MCP and the AI agent all go through it. The agent
   proposes; deterministic code executes and validates.
 
