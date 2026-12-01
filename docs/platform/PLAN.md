@@ -78,6 +78,13 @@ New package `packages/exec`:
    inventory implementation that passes and a broken one that fails.
 - Exit: POC steps 11–12; then start the Consultant Trade Rewards model as the first real case.
 
+## Remaining work (owner, 1–2 Dec 2026), in this order
+
+1. Final UI pass (branch work/uifinal): assistant that edits the model, Review screens, minimal editing of rules/entities/scenarios, cross-module exploration; Stripe-style React Flow diagrams without the attribution watermark; then 5 screenshots in `docs/screenshots/` added to the README and pushed.
+2. Engine: the BPMN elements the case engine does not run yet: timers on a simulated clock, loop and multi-instance markers, message flows between processes, event-based gateways, compensation.
+3. Consultant Trade Rewards model (first real-world case): dealer submits a sale, sale validated, consultant account verified, consultant confirms, reward points calculated, wallet updated; a redemption above the wallet balance is rejected. Anything the prompt does not state is recorded as an open decision or assumption.
+4. Independent validation: an agent that did not build the work checks EXT-01 to EXT-15 and the 12 proof-of-concept demonstrations against the original prompt, runs them for real (CLI, MCP, browser), and reports passed / partial / failed with evidence; fix what fails.
+
 ## Proof-of-concept checklist (the 12 demonstrations)
 | # | Demonstration | Phase |
 |---|---|---|
