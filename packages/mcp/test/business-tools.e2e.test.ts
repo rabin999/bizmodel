@@ -346,6 +346,22 @@ test('validation gap 2: a long operator chain is refused with E-EXPR-LIMIT, as i
   expect(JSON.stringify(proposed)).not.toMatch(/call stack/i);
 });
 
+test('BIZMODEL_MCP_ROOT confines business projects to one folder (validation gap 10); unset, nothing changes', async () => {
+  const saved = process.env['BIZMODEL_MCP_ROOT'];
+  try {
+    process.env['BIZMODEL_MCP_ROOT'] = join(repo, 'examples');
+    expect((await call('get_model_structure', { project: shop })).isError).toBe(false);
+    const outside = await call('get_model_structure', { project: join(repo, 'packages') });
+    expect(outside).toMatchObject({ isError: true, text: expect.stringMatching(/outside the allowed project root/) });
+    const escape = await call('get_model_structure', { project: join(repo, 'examples', '..', '..') });
+    expect(escape).toMatchObject({ isError: true, text: expect.stringMatching(/outside the allowed project root/) });
+  } finally {
+    if (saved === undefined) delete process.env['BIZMODEL_MCP_ROOT'];
+    else process.env['BIZMODEL_MCP_ROOT'] = saved;
+  }
+  expect((await call('get_model_structure', { project: shop })).isError).toBe(false);
+});
+
 test('over the real stdio server: get_feature_slice from `lila mcp`', async () => {
   const stdio = new Client({ name: 'business-stdio', version: '0' });
   await stdio.connect(new StdioClientTransport({ command: process.execPath, args: [join(repo, 'packages/engine/bin/lila.js'), 'mcp'], cwd: repo }));

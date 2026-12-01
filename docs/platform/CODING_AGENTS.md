@@ -108,6 +108,11 @@ Agents edit with the role `editor` (`createServer({ actor })`, or the default fr
 An editor can change drafts but cannot approve them. There is no approve tool: approving is a
 person's job (`bizmodel version approve`, or the review UI).
 
+Project folders: by default the business tools open any folder the server process can read
+(fine for a local stdio server). Set `BIZMODEL_MCP_ROOT=/path/to/projects` to confine them to one
+folder: a project outside it (symbolic links resolved) is refused with "outside the allowed
+project root". The upstream `.bpmn` / `.lila` tools are not confined by it.
+
 `diff_model_versions` and `get_change_impact` show what a draft changes compared with its approved
 base. With `regression: true`, the approved scenarios are run again on the draft.
 

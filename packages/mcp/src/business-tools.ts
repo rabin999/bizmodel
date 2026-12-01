@@ -11,8 +11,8 @@
  * `apply_model_change` writes through `Repository.writeDraftFile`, which refuses the main model
  * and approved versions (`E-IMMUTABLE`) and drafts under review (`E-STATE`).
  */
-import { stat } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { realpath, stat } from 'node:fs/promises';
+import { isAbsolute, relative, resolve } from 'node:path';
 
 import {
   buildContract,
@@ -79,7 +79,22 @@ async function folder(path: string): Promise<string> {
     throw new Error(`no project folder at ${dir}`);
   }
   if (!s.isDirectory()) throw new Error(`${dir} is not a folder: these tools read a version 3 project folder (lila-project.json, processes/, catalog/), not a .lila file`);
+  await insideRoot(dir);
   return dir;
+}
+
+/**
+ * Optional confinement (validation finding, Dec 2026): with `BIZMODEL_MCP_ROOT` set, business
+ * projects must lie inside that folder (symbolic links resolved). Unset, any folder the server
+ * process can read is allowed, as before; that suits a local stdio server.
+ */
+async function insideRoot(dir: string): Promise<void> {
+  const root = process.env['BIZMODEL_MCP_ROOT'];
+  if (root === undefined || root.trim() === '') return;
+  const [realRoot, realDir] = await Promise.all([realpath(resolve(root)), realpath(dir)]);
+  const rel = relative(realRoot, realDir);
+  if (rel === '' || (!rel.startsWith('..') && !isAbsolute(rel))) return;
+  throw new Error(`${dir} is outside the allowed project root (BIZMODEL_MCP_ROOT=${realRoot})`);
 }
 
 async function repository(path: string): Promise<Repository> {
