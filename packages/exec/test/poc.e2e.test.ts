@@ -5,7 +5,10 @@
  * `pretest` builds it).
  */
 import { execFileSync, spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { pathToFileURL } from 'node:url';
+import { build } from 'esbuild';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -134,6 +137,23 @@ describe('validation', () => {
     expect(issue.location).toMatchObject({ object: 'rule-stock-never-negative', process: 'process-reserve-stock', element: 'reserve' });
     expect(issue.reproduce).toContain('bizmodel exec examples/poc-business/broken-inventory scenario-reserve-two, with inputs.quantity = 4');
     expect(issue.message).toContain('bounded exploration');
+  });
+});
+
+describe('browser build', () => {
+  it('bundles the main entry for the browser (no node:*) and runs the POC from files', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'bizmodel-browser-'));
+    try {
+      const outfile = join(dir, 'exec.mjs');
+      await build({ entryPoints: [fileURLToPath(new URL('../dist/index.js', import.meta.url))], bundle: true, platform: 'browser', format: 'esm', outfile, logLevel: 'silent' });
+      const bundled = (await import(pathToFileURL(outfile).href)) as typeof import('../src/index.js');
+      const model = await bundled.loadBusinessProject(await readProjectFiles(shopDir));
+      const r = bundled.createRun(model, 'scenario-create-product-suspended').runToEnd();
+      expect(`${JSON.stringify(r, null, 2)}\n`).toBe(readFileSync(join(shopDir, 'golden', 'scenario-create-product-suspended.json'), 'utf8'));
+      expect(bundled.validateProject(model).errors).toBe(0);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

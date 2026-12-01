@@ -8,7 +8,6 @@
   "visited": [
     "StartEvent",
     "suspend",
-    "EndEvent_suspend",
     "EndEvent_suspend"
   ],
   "case": {

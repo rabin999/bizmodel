@@ -443,7 +443,7 @@ class Interpreter implements Run {
       ...(draft.failure === undefined ? {} : { failure: draft.failure }),
       ...(violations.length === 0 ? {} : { invariantViolations: violations }),
     };
-    this.visited.push(draft.element);
+    if (!draft.bookkeeping) this.visited.push(draft.element);
     this.trace.push(step);
     if (violations.length > 0) this.violations = violations;
     if (violations.length > 0 && this.outcome !== 'failed') {
@@ -615,6 +615,7 @@ class Interpreter implements Run {
     return this.draft(callerFrame, caller.element, 'return', `Returned from ${quote(frame.process.name, frame.process.id)} to ${quote(node.name, caller.element)}.`, {
       explanation,
       caseBefore: before,
+      closing: true,
     });
   }
 
@@ -905,6 +906,7 @@ class Interpreter implements Run {
       external: extra.external ?? [],
       human: extra.human ?? [],
       failure: extra.failure,
+      bookkeeping: extra.closing === true,
     };
   }
 
@@ -964,6 +966,8 @@ interface Draft {
   external: SimulatedExternalCall[];
   human: SimulatedHumanInput[];
   failure: Failure | undefined;
+  /** A completion or return step: it executes no element, so it is not in `visited`. */
+  bookkeeping: boolean;
 }
 
 /** The scenario's run input. */

@@ -13,8 +13,6 @@
     "loadUser",
     "checkSeller",
     "EndEvent_checkSeller",
-    "authorize",
-    "EndEvent_authorize",
     "EndEvent_authorize"
   ],
   "case": {

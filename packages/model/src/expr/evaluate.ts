@@ -84,7 +84,7 @@ class Evaluator {
   }
 
   evalValue(n: Ast, vars: ReadonlyMap<string, Value>, source: string): Value {
-    const v = this.eval(n, vars, source);
+    const v = this.walk(n, vars, source);
     if (isEntityRef(v)) {
       throw new ExpressionError('E-EXPR-TYPE', `@${v.id} is an entity, not a value; use it inside lookup, count, sum, all, any or find`, n.start);
     }
@@ -118,7 +118,7 @@ class Evaluator {
     }
   }
 
-  eval(n: Ast, vars: ReadonlyMap<string, Value>, source: string): Inner {
+  walk(n: Ast, vars: ReadonlyMap<string, Value>, source: string): Inner {
     this.tick(n.start);
     switch (n.t) {
       case 'num':
@@ -285,7 +285,7 @@ class Evaluator {
 
   /** The items a collection function iterates over: an entity's records or a list. */
   private items(n: Ast, vars: ReadonlyMap<string, Value>, source: string, fn: string): readonly Value[] {
-    const v = this.eval(n, vars, source);
+    const v = this.walk(n, vars, source);
     if (isEntityRef(v)) return this.host.records(v.id);
     if (Array.isArray(v)) return v;
     throw new ExpressionError('E-EXPR-TYPE', `${fn} needs an @entity or a list, got ${typeName(v as Value)}`, n.start);
@@ -316,7 +316,7 @@ class Evaluator {
       }
       case 'lookup': {
         this.arity(n, 2, 2);
-        const e = this.eval(a[0]!, vars, source);
+        const e = this.walk(a[0]!, vars, source);
         if (!isEntityRef(e)) throw new ExpressionError('E-EXPR-TYPE', 'lookup needs an @entity as its first argument', a[0]!.start);
         const id = this.evalValue(a[1]!, vars, source);
         if (typeof id !== 'string') throw new ExpressionError('E-EXPR-TYPE', `lookup needs a text id, got ${typeName(id)} ${formatValue(id)}`, a[1]!.start);

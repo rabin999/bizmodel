@@ -18,7 +18,6 @@
     "loadUser",
     "checkSeller",
     "EndEvent_checkSeller",
-    "authorize",
     "checkOwner",
     "publish"
   ],

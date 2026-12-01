@@ -12,7 +12,6 @@
     "sendVerification",
     "confirm",
     "verified",
-    "EndEvent_verified",
     "EndEvent_verified"
   ],
   "case": {

@@ -24,7 +24,6 @@
     "loadUser",
     "checkSeller",
     "EndEvent_checkSeller",
-    "authorize",
     "checkOwner"
   ],
   "case": {

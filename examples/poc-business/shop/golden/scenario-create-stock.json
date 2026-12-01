@@ -9,7 +9,6 @@
     "StartEvent",
     "checkProduct",
     "createStock",
-    "EndEvent_createStock",
     "EndEvent_createStock"
   ],
   "case": {

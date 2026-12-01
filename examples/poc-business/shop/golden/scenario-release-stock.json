@@ -9,7 +9,6 @@
     "StartEvent",
     "loadReservation",
     "release",
-    "EndEvent_release",
     "EndEvent_release"
   ],
   "case": {

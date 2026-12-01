@@ -12,10 +12,8 @@
     "loadUser",
     "checkSeller",
     "EndEvent_checkSeller",
-    "authorize",
     "checkOwner",
     "publish",
-    "EndEvent_publish",
     "EndEvent_publish"
   ],
   "case": {
