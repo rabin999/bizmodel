@@ -1,0 +1,18 @@
+{
+  "type": "decision",
+  "id": "decision-wallet-lifecycle",
+  "name": "When is a wallet opened, frozen or closed, and by whom?",
+  "revision": 1,
+  "modelFormat": 1,
+  "question": "When is a wallet opened, frozen or closed, and by whom?",
+  "options": [
+    "opened with the consultant account",
+    "opened at the first award"
+  ],
+  "status": "open",
+  "about": [],
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "rule",
+  "id": "rule-consultant-verified",
+  "name": "Consultant account is verified",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-accounts",
+  "kind": "condition",
+  "expression": "if exists(lookup(@entity-consultant, case.consultantId)) then lookup(@entity-consultant, case.consultantId).state == \"verified\" else false",
+  "explanation": "The consultant exists and the account is verified.",
+  "rationale": "Requirement: the consultant account is verified.",
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

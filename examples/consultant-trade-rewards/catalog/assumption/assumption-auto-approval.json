@@ -1,0 +1,17 @@
+{
+  "type": "assumption",
+  "id": "assumption-auto-approval",
+  "name": "A redemption within the balance is approved automatically and its points deducte",
+  "revision": 1,
+  "modelFormat": 1,
+  "statement": "A redemption within the balance is approved automatically and its points deducted at once, before the payout (decision-redemption-approval is open).",
+  "status": "open",
+  "about": [
+    "process-request-redemption"
+  ],
+  "module": "module-redemption",
+  "provenance": {
+    "by": "assistant",
+    "request": "Now the processes: submitting a sale, awarding points, and redeeming points. Two redemptions can arrive at the same time."
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "rule",
+  "id": "rule-sale-data-valid",
+  "name": "Sale data is valid",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-sales",
+  "kind": "condition",
+  "expression": "case.amount > 0 and case.quantity > 0 and len(trim(case.product)) > 0",
+  "explanation": "Amount and quantity are above zero and a product is named.",
+  "rationale": "Requirement: sale data is validated. Which checks exactly is open (decision-sale-data-rules); these three are placeholders.",
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

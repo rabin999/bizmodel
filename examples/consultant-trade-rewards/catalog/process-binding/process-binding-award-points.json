@@ -1,0 +1,121 @@
+{
+  "type": "process-binding",
+  "id": "process-binding-award-points",
+  "name": "Award points",
+  "revision": 2,
+  "modelFormat": 1,
+  "module": "module-rewards",
+  "process": "process-award-points",
+  "contract": {
+    "inputs": [
+      {
+        "name": "saleId",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "consultantId",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "amount",
+        "type": "decimal",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "name": "points",
+        "type": "number",
+        "required": true
+      }
+    ]
+  },
+  "elements": {
+    "StartEvent": {
+      "actions": [],
+      "message": {
+        "name": "sale confirmed"
+      },
+      "transaction": false
+    },
+    "checkSale": {
+      "actions": [
+        {
+          "kind": "validate",
+          "rule": "rule-sale-is-confirmed"
+        },
+        {
+          "kind": "calculate",
+          "expression": "find(@entity-wallet, it.consultantId == case.consultantId)",
+          "as": "wallet"
+        },
+        {
+          "kind": "validate",
+          "rule": "rule-consultant-has-wallet"
+        }
+      ],
+      "transaction": false
+    },
+    "calculatePoints": {
+      "actions": [
+        {
+          "kind": "calculate",
+          "rule": "rule-reward-points",
+          "as": "points"
+        }
+      ],
+      "transaction": false
+    },
+    "recordReward": {
+      "actions": [
+        {
+          "kind": "create",
+          "entity": "entity-reward",
+          "values": {
+            "rewardId": "\"reward-\" + case.saleId",
+            "saleId": "case.saleId",
+            "walletId": "case.wallet.walletId",
+            "points": "case.points"
+          }
+        }
+      ],
+      "transaction": false
+    },
+    "updateWallet": {
+      "actions": [
+        {
+          "kind": "update",
+          "entity": "entity-wallet",
+          "id": "case.wallet.walletId",
+          "values": {
+            "balance": "record.balance + case.points"
+          }
+        }
+      ],
+      "transaction": false
+    },
+    "notifyConsultant": {
+      "actions": [
+        {
+          "kind": "externalCall",
+          "key": "consultantNotification",
+          "system": "Notification service",
+          "operation": "notify consultant: points awarded",
+          "request": {
+            "consultantId": "case.consultantId",
+            "points": "case.points"
+          }
+        }
+      ],
+      "transaction": false
+    }
+  },
+  "flows": {},
+  "provenance": {
+    "by": "assistant",
+    "request": "Now the processes: submitting a sale, awarding points, and redeeming points. Two redemptions can arrive at the same time."
+  },
+  "transaction": true
+}

@@ -1,0 +1,42 @@
+{
+  "type": "entity",
+  "id": "entity-wallet",
+  "name": "Wallet",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-rewards",
+  "fields": [
+    {
+      "key": "walletId",
+      "name": "Wallet id",
+      "type": "text",
+      "required": true,
+      "unique": true
+    },
+    {
+      "key": "consultantId",
+      "name": "Consultant",
+      "type": "reference",
+      "required": true,
+      "unique": true,
+      "reference": {
+        "entity": "entity-consultant",
+        "onDelete": "restrict"
+      }
+    },
+    {
+      "key": "balance",
+      "name": "Balance (points)",
+      "type": "number",
+      "required": true,
+      "unique": false,
+      "default": 0
+    }
+  ],
+  "validations": [],
+  "businessId": "walletId",
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

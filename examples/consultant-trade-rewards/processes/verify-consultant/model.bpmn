@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="https://lila-modeler.org/bpmn" exporter="Lila Modeler" exporterVersion="1.0.2">
+  <bpmn:process id="Process_VerifyConsultant" name="Verify consultant account" isExecutable="false">
+    <bpmn:startEvent id="StartEvent">
+      <bpmn:outgoing>Flow_StartEvent_checkAccount</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:businessRuleTask id="checkAccount" name="Check consultant account">
+      <bpmn:incoming>Flow_StartEvent_checkAccount</bpmn:incoming>
+      <bpmn:outgoing>Flow_checkAccount_EndEvent_checkAccount</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:endEvent id="EndEvent_checkAccount">
+      <bpmn:incoming>Flow_checkAccount_EndEvent_checkAccount</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_StartEvent_checkAccount" sourceRef="StartEvent" targetRef="checkAccount" />
+    <bpmn:sequenceFlow id="Flow_checkAccount_EndEvent_checkAccount" sourceRef="checkAccount" targetRef="EndEvent_checkAccount" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Process_VerifyConsultant">
+    <bpmndi:BPMNPlane id="BPMNPlane_Process_VerifyConsultant" bpmnElement="Process_VerifyConsultant">
+      <bpmndi:BPMNShape id="StartEvent_di" bpmnElement="StartEvent">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="checkAccount_di" bpmnElement="checkAccount">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_checkAccount_di" bpmnElement="EndEvent_checkAccount">
+        <dc:Bounds x="357" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_StartEvent_checkAccount_di" bpmnElement="Flow_StartEvent_checkAccount">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_checkAccount_EndEvent_checkAccount_di" bpmnElement="Flow_checkAccount_EndEvent_checkAccount">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="357" y="70" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

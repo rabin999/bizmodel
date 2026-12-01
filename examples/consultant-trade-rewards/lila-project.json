@@ -1,0 +1,62 @@
+{
+  "version": 3,
+  "id": "consultant-trade-rewards",
+  "name": "Consultant Trade Rewards",
+  "processes": [
+    {
+      "id": "process-verify-consultant",
+      "slug": "verify-consultant",
+      "name": "Verify consultant account",
+      "model": {
+        "id": "Process_VerifyConsultant",
+        "name": "model.bpmn",
+        "revision": 1
+      },
+      "scenarioRevisions": {}
+    },
+    {
+      "id": "process-submit-sale",
+      "slug": "submit-sale",
+      "name": "Submit sale",
+      "model": {
+        "id": "Process_SubmitSale",
+        "name": "model.bpmn",
+        "revision": 1
+      },
+      "scenarioRevisions": {}
+    },
+    {
+      "id": "process-award-points",
+      "slug": "award-points",
+      "name": "Award points",
+      "model": {
+        "id": "Process_AwardPoints",
+        "name": "model.bpmn",
+        "revision": 1
+      },
+      "scenarioRevisions": {}
+    },
+    {
+      "id": "process-request-redemption",
+      "slug": "request-redemption",
+      "name": "Request redemption",
+      "model": {
+        "id": "Process_RequestRedemption",
+        "name": "model.bpmn",
+        "revision": 1
+      },
+      "scenarioRevisions": {}
+    },
+    {
+      "id": "process-redeem-batch",
+      "slug": "redeem-batch",
+      "name": "Handle redemption requests",
+      "model": {
+        "id": "Process_RedeemBatch",
+        "name": "model.bpmn",
+        "revision": 1
+      },
+      "scenarioRevisions": {}
+    }
+  ]
+}

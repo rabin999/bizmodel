@@ -1,0 +1,319 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="https://lila-modeler.org/bpmn" exporter="Lila Modeler" exporterVersion="1.0.2">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_1" name="Submit sale" processRef="Process_SubmitSale" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_SubmitSale" name="Submit sale" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_1" name="Dealer">
+        <bpmn:flowNodeRef>StartEvent</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>recordSale</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_2" name="Sales desk">
+        <bpmn:flowNodeRef>dataValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>markValidated</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>verifyConsultant</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>consultantOk</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>confirmedXor</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>markConfirmed</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>announceConfirmed</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>rejectInvalid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>rejectUnverified</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>rejectByConsultant</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>rejectExpired</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>notifyDealer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_announceConfirmed</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_rejectInvalid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_rejectUnverified</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_notifyDealer</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_3" name="Consultant">
+        <bpmn:flowNodeRef>confirmSale</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>confirmDeadline</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent">
+      <bpmn:outgoing>Flow_StartEvent_recordSale</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="recordSale" name="Submit sale">
+      <bpmn:incoming>Flow_StartEvent_recordSale</bpmn:incoming>
+      <bpmn:outgoing>Flow_recordSale_dataValid</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="dataValid" name="Sale data valid?" default="Flow_dataValid_rejectInvalid">
+      <bpmn:incoming>Flow_recordSale_dataValid</bpmn:incoming>
+      <bpmn:outgoing>Flow_dataValid_markValidated</bpmn:outgoing>
+      <bpmn:outgoing>Flow_dataValid_rejectInvalid</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="markValidated" name="Mark sale validated">
+      <bpmn:incoming>Flow_dataValid_markValidated</bpmn:incoming>
+      <bpmn:outgoing>Flow_markValidated_verifyConsultant</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:callActivity id="verifyConsultant" name="Verify consultant account" calledElement="Process_VerifyConsultant">
+      <bpmn:incoming>Flow_markValidated_verifyConsultant</bpmn:incoming>
+      <bpmn:outgoing>Flow_verifyConsultant_consultantOk</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:exclusiveGateway id="consultantOk" name="Consultant verified?" default="Flow_consultantOk_rejectUnverified">
+      <bpmn:incoming>Flow_verifyConsultant_consultantOk</bpmn:incoming>
+      <bpmn:outgoing>Flow_consultantOk_confirmSale</bpmn:outgoing>
+      <bpmn:outgoing>Flow_consultantOk_rejectUnverified</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="confirmSale" name="Confirm sale">
+      <bpmn:incoming>Flow_consultantOk_confirmSale</bpmn:incoming>
+      <bpmn:outgoing>Flow_confirmSale_confirmedXor</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="confirmedXor" name="Confirmed?" default="Flow_confirmedXor_rejectByConsultant">
+      <bpmn:incoming>Flow_confirmSale_confirmedXor</bpmn:incoming>
+      <bpmn:outgoing>Flow_confirmedXor_markConfirmed</bpmn:outgoing>
+      <bpmn:outgoing>Flow_confirmedXor_rejectByConsultant</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="markConfirmed" name="Mark sale confirmed">
+      <bpmn:incoming>Flow_confirmedXor_markConfirmed</bpmn:incoming>
+      <bpmn:outgoing>Flow_markConfirmed_announceConfirmed</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sendTask id="announceConfirmed" name="Announce confirmed sale">
+      <bpmn:incoming>Flow_markConfirmed_announceConfirmed</bpmn:incoming>
+      <bpmn:outgoing>Flow_announceConfirmed_EndEvent_announceConfirmed</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:task id="rejectInvalid" name="Reject sale: invalid data">
+      <bpmn:incoming>Flow_dataValid_rejectInvalid</bpmn:incoming>
+      <bpmn:outgoing>Flow_rejectInvalid_EndEvent_rejectInvalid</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="rejectUnverified" name="Reject sale: consultant not verified">
+      <bpmn:incoming>Flow_consultantOk_rejectUnverified</bpmn:incoming>
+      <bpmn:outgoing>Flow_rejectUnverified_EndEvent_rejectUnverified</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="rejectByConsultant" name="Reject sale: consultant said no">
+      <bpmn:incoming>Flow_confirmedXor_rejectByConsultant</bpmn:incoming>
+      <bpmn:outgoing>Flow_rejectByConsultant_notifyDealer</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="rejectExpired" name="Reject sale: not confirmed in time">
+      <bpmn:incoming>Flow_confirmDeadline_rejectExpired</bpmn:incoming>
+      <bpmn:outgoing>Flow_rejectExpired_notifyDealer</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:serviceTask id="notifyDealer" name="Notify dealer of rejection">
+      <bpmn:incoming>Flow_rejectByConsultant_notifyDealer</bpmn:incoming>
+      <bpmn:incoming>Flow_rejectExpired_notifyDealer</bpmn:incoming>
+      <bpmn:outgoing>Flow_notifyDealer_EndEvent_notifyDealer</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:boundaryEvent id="confirmDeadline" name="Confirmation deadline" attachedToRef="confirmSale">
+      <bpmn:outgoing>Flow_confirmDeadline_rejectExpired</bpmn:outgoing>
+      <bpmn:timerEventDefinition />
+    </bpmn:boundaryEvent>
+    <bpmn:endEvent id="EndEvent_announceConfirmed">
+      <bpmn:incoming>Flow_announceConfirmed_EndEvent_announceConfirmed</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_rejectInvalid">
+      <bpmn:incoming>Flow_rejectInvalid_EndEvent_rejectInvalid</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_rejectUnverified">
+      <bpmn:incoming>Flow_rejectUnverified_EndEvent_rejectUnverified</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_notifyDealer">
+      <bpmn:incoming>Flow_notifyDealer_EndEvent_notifyDealer</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_StartEvent_recordSale" sourceRef="StartEvent" targetRef="recordSale" />
+    <bpmn:sequenceFlow id="Flow_recordSale_dataValid" sourceRef="recordSale" targetRef="dataValid" />
+    <bpmn:sequenceFlow id="Flow_dataValid_markValidated" name="Yes" sourceRef="dataValid" targetRef="markValidated" />
+    <bpmn:sequenceFlow id="Flow_dataValid_rejectInvalid" name="No" sourceRef="dataValid" targetRef="rejectInvalid" />
+    <bpmn:sequenceFlow id="Flow_markValidated_verifyConsultant" sourceRef="markValidated" targetRef="verifyConsultant" />
+    <bpmn:sequenceFlow id="Flow_verifyConsultant_consultantOk" sourceRef="verifyConsultant" targetRef="consultantOk" />
+    <bpmn:sequenceFlow id="Flow_consultantOk_confirmSale" name="Yes" sourceRef="consultantOk" targetRef="confirmSale" />
+    <bpmn:sequenceFlow id="Flow_consultantOk_rejectUnverified" name="No" sourceRef="consultantOk" targetRef="rejectUnverified" />
+    <bpmn:sequenceFlow id="Flow_confirmSale_confirmedXor" sourceRef="confirmSale" targetRef="confirmedXor" />
+    <bpmn:sequenceFlow id="Flow_confirmDeadline_rejectExpired" name="No answer in time" sourceRef="confirmDeadline" targetRef="rejectExpired" />
+    <bpmn:sequenceFlow id="Flow_confirmedXor_markConfirmed" name="Yes" sourceRef="confirmedXor" targetRef="markConfirmed" />
+    <bpmn:sequenceFlow id="Flow_confirmedXor_rejectByConsultant" name="No" sourceRef="confirmedXor" targetRef="rejectByConsultant" />
+    <bpmn:sequenceFlow id="Flow_markConfirmed_announceConfirmed" sourceRef="markConfirmed" targetRef="announceConfirmed" />
+    <bpmn:sequenceFlow id="Flow_announceConfirmed_EndEvent_announceConfirmed" sourceRef="announceConfirmed" targetRef="EndEvent_announceConfirmed" />
+    <bpmn:sequenceFlow id="Flow_rejectInvalid_EndEvent_rejectInvalid" sourceRef="rejectInvalid" targetRef="EndEvent_rejectInvalid" />
+    <bpmn:sequenceFlow id="Flow_rejectUnverified_EndEvent_rejectUnverified" sourceRef="rejectUnverified" targetRef="EndEvent_rejectUnverified" />
+    <bpmn:sequenceFlow id="Flow_rejectByConsultant_notifyDealer" sourceRef="rejectByConsultant" targetRef="notifyDealer" />
+    <bpmn:sequenceFlow id="Flow_rejectExpired_notifyDealer" sourceRef="rejectExpired" targetRef="notifyDealer" />
+    <bpmn:sequenceFlow id="Flow_notifyDealer_EndEvent_notifyDealer" sourceRef="notifyDealer" targetRef="EndEvent_notifyDealer" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Process_SubmitSale">
+    <bpmndi:BPMNPlane id="BPMNPlane_Process_SubmitSale" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_1_di" bpmnElement="Participant_1" isHorizontal="true">
+        <dc:Bounds x="0" y="0" width="1693" height="700" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1_di" bpmnElement="Lane_1" isHorizontal="true">
+        <dc:Bounds x="30" y="0" width="1663" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_2_di" bpmnElement="Lane_2" isHorizontal="true">
+        <dc:Bounds x="30" y="140" width="1663" height="420" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_3_di" bpmnElement="Lane_3" isHorizontal="true">
+        <dc:Bounds x="30" y="560" width="1663" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_di" bpmnElement="StartEvent">
+        <dc:Bounds x="117" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="recordSale_di" bpmnElement="recordSale">
+        <dc:Bounds x="235" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="dataValid_di" bpmnElement="dataValid" isMarkerVisible="true">
+        <dc:Bounds x="410" y="185" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="markValidated_di" bpmnElement="markValidated">
+        <dc:Bounds x="535" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="verifyConsultant_di" bpmnElement="verifyConsultant">
+        <dc:Bounds x="685" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="consultantOk_di" bpmnElement="consultantOk" isMarkerVisible="true">
+        <dc:Bounds x="860" y="185" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="confirmSale_di" bpmnElement="confirmSale">
+        <dc:Bounds x="985" y="590" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="confirmDeadline_di" bpmnElement="confirmDeadline">
+        <dc:Bounds x="1017" y="652" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="confirmedXor_di" bpmnElement="confirmedXor" isMarkerVisible="true">
+        <dc:Bounds x="1160" y="185" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="markConfirmed_di" bpmnElement="markConfirmed">
+        <dc:Bounds x="1285" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="announceConfirmed_di" bpmnElement="announceConfirmed">
+        <dc:Bounds x="1435" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_announceConfirmed_di" bpmnElement="EndEvent_announceConfirmed">
+        <dc:Bounds x="1617" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="rejectExpired_di" bpmnElement="rejectExpired">
+        <dc:Bounds x="1135" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="rejectByConsultant_di" bpmnElement="rejectByConsultant">
+        <dc:Bounds x="1285" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="notifyDealer_di" bpmnElement="notifyDealer">
+        <dc:Bounds x="1435" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_notifyDealer_di" bpmnElement="EndEvent_notifyDealer">
+        <dc:Bounds x="1617" y="332" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="rejectInvalid_di" bpmnElement="rejectInvalid">
+        <dc:Bounds x="535" y="450" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_rejectInvalid_di" bpmnElement="EndEvent_rejectInvalid">
+        <dc:Bounds x="717" y="472" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="rejectUnverified_di" bpmnElement="rejectUnverified">
+        <dc:Bounds x="1135" y="450" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_rejectUnverified_di" bpmnElement="EndEvent_rejectUnverified">
+        <dc:Bounds x="1317" y="472" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_StartEvent_recordSale_di" bpmnElement="Flow_StartEvent_recordSale">
+        <di:waypoint x="153" y="70" />
+        <di:waypoint x="235" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_recordSale_dataValid_di" bpmnElement="Flow_recordSale_dataValid">
+        <di:waypoint x="335" y="70" />
+        <di:waypoint x="435" y="70" />
+        <di:waypoint x="435" y="185" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_dataValid_markValidated_di" bpmnElement="Flow_dataValid_markValidated">
+        <di:waypoint x="460" y="210" />
+        <di:waypoint x="535" y="210" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="468" y="192" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_dataValid_rejectInvalid_di" bpmnElement="Flow_dataValid_rejectInvalid">
+        <di:waypoint x="435" y="235" />
+        <di:waypoint x="435" y="490" />
+        <di:waypoint x="535" y="490" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="443" y="472" width="16" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_markValidated_verifyConsultant_di" bpmnElement="Flow_markValidated_verifyConsultant">
+        <di:waypoint x="635" y="210" />
+        <di:waypoint x="685" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_verifyConsultant_consultantOk_di" bpmnElement="Flow_verifyConsultant_consultantOk">
+        <di:waypoint x="785" y="210" />
+        <di:waypoint x="860" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_consultantOk_confirmSale_di" bpmnElement="Flow_consultantOk_confirmSale">
+        <di:waypoint x="885" y="235" />
+        <di:waypoint x="885" y="630" />
+        <di:waypoint x="985" y="630" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="893" y="612" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_consultantOk_rejectUnverified_di" bpmnElement="Flow_consultantOk_rejectUnverified">
+        <di:waypoint x="885" y="235" />
+        <di:waypoint x="885" y="490" />
+        <di:waypoint x="1135" y="490" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="893" y="472" width="16" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_confirmSale_confirmedXor_di" bpmnElement="Flow_confirmSale_confirmedXor">
+        <di:waypoint x="1035" y="590" />
+        <di:waypoint x="1035" y="165" />
+        <di:waypoint x="1185" y="165" />
+        <di:waypoint x="1185" y="185" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_confirmDeadline_rejectExpired_di" bpmnElement="Flow_confirmDeadline_rejectExpired">
+        <di:waypoint x="1053" y="670" />
+        <di:waypoint x="1110" y="670" />
+        <di:waypoint x="1110" y="350" />
+        <di:waypoint x="1135" y="350" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1118" y="332" width="111" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_confirmedXor_markConfirmed_di" bpmnElement="Flow_confirmedXor_markConfirmed">
+        <di:waypoint x="1210" y="210" />
+        <di:waypoint x="1285" y="210" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1218" y="192" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_confirmedXor_rejectByConsultant_di" bpmnElement="Flow_confirmedXor_rejectByConsultant">
+        <di:waypoint x="1185" y="235" />
+        <di:waypoint x="1185" y="410" />
+        <di:waypoint x="1335" y="410" />
+        <di:waypoint x="1335" y="390" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1311" y="392" width="16" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_markConfirmed_announceConfirmed_di" bpmnElement="Flow_markConfirmed_announceConfirmed">
+        <di:waypoint x="1385" y="210" />
+        <di:waypoint x="1435" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_announceConfirmed_EndEvent_announceConfirmed_di" bpmnElement="Flow_announceConfirmed_EndEvent_announceConfirmed">
+        <di:waypoint x="1535" y="210" />
+        <di:waypoint x="1617" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rejectExpired_notifyDealer_di" bpmnElement="Flow_rejectExpired_notifyDealer">
+        <di:waypoint x="1185" y="390" />
+        <di:waypoint x="1185" y="410" />
+        <di:waypoint x="1485" y="410" />
+        <di:waypoint x="1485" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rejectByConsultant_notifyDealer_di" bpmnElement="Flow_rejectByConsultant_notifyDealer">
+        <di:waypoint x="1385" y="350" />
+        <di:waypoint x="1435" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_notifyDealer_EndEvent_notifyDealer_di" bpmnElement="Flow_notifyDealer_EndEvent_notifyDealer">
+        <di:waypoint x="1535" y="350" />
+        <di:waypoint x="1617" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rejectInvalid_EndEvent_rejectInvalid_di" bpmnElement="Flow_rejectInvalid_EndEvent_rejectInvalid">
+        <di:waypoint x="635" y="490" />
+        <di:waypoint x="717" y="490" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rejectUnverified_EndEvent_rejectUnverified_di" bpmnElement="Flow_rejectUnverified_EndEvent_rejectUnverified">
+        <di:waypoint x="1235" y="490" />
+        <di:waypoint x="1317" y="490" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

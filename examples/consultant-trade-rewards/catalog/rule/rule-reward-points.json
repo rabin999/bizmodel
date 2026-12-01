@@ -1,0 +1,16 @@
+{
+  "type": "rule",
+  "id": "rule-reward-points",
+  "name": "Reward points for a sale",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-rewards",
+  "kind": "calculation",
+  "expression": "round(case.amount * @rule-points-per-currency-unit, 0)",
+  "explanation": "Sale amount × points per currency unit, rounded to whole points (half to even: placeholder).",
+  "rationale": "Requirement: reward points are calculated. Rate and rounding are open (decision-points-rate, decision-points-rounding).",
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

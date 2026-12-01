@@ -64,6 +64,16 @@ describe('business engine through the adapter', () => {
     expect(report.bounded).toMatch(/^Bounded check, not exhaustive/);
   });
 
+  it('opens Consultant Trade Rewards from the gallery: no issues, every scenario meets its expectation', async () => {
+    const project = (await loadBusiness(businessExample('consultant-trade-rewards')))!;
+    const report = engineReport(engine, project)!;
+    expect(report.issues).toEqual([]);
+    expect(Object.keys(businessExampleFiles('consultant-trade-rewards'))).toContain('catalog/decision/decision-points-rate.json');
+    const run = engine.createRun(project, scenario(project, 'scenario-redeem-concurrent'));
+    while (run.step() !== null);
+    expect(run.done).toBe(true);
+  });
+
   it('finds the invariant defect of broken-inventory, with where, why and how to reproduce', async () => {
     const project = (await loadBusiness(businessExample('broken-inventory')))!;
     const issue = engineReport(engine, project)!.issues.find((i) => i.code === 'E-INVARIANT-VIOLATION')!;

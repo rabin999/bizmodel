@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="https://lila-modeler.org/bpmn" exporter="Lila Modeler" exporterVersion="1.0.2">
+  <bpmn:process id="Process_RedeemBatch" name="Handle redemption requests" isExecutable="false">
+    <bpmn:startEvent id="StartEvent">
+      <bpmn:outgoing>Flow_StartEvent_handleEach</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:callActivity id="handleEach" name="Handle each request" calledElement="Process_RequestRedemption">
+      <bpmn:incoming>Flow_StartEvent_handleEach</bpmn:incoming>
+      <bpmn:outgoing>Flow_handleEach_EndEvent_handleEach</bpmn:outgoing>
+      <bpmn:multiInstanceLoopCharacteristics />
+    </bpmn:callActivity>
+    <bpmn:endEvent id="EndEvent_handleEach">
+      <bpmn:incoming>Flow_handleEach_EndEvent_handleEach</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_StartEvent_handleEach" sourceRef="StartEvent" targetRef="handleEach" />
+    <bpmn:sequenceFlow id="Flow_handleEach_EndEvent_handleEach" sourceRef="handleEach" targetRef="EndEvent_handleEach" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Process_RedeemBatch">
+    <bpmndi:BPMNPlane id="BPMNPlane_Process_RedeemBatch" bpmnElement="Process_RedeemBatch">
+      <bpmndi:BPMNShape id="StartEvent_di" bpmnElement="StartEvent">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="handleEach_di" bpmnElement="handleEach">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_handleEach_di" bpmnElement="EndEvent_handleEach">
+        <dc:Bounds x="357" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_StartEvent_handleEach_di" bpmnElement="Flow_StartEvent_handleEach">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_handleEach_EndEvent_handleEach_di" bpmnElement="Flow_handleEach_EndEvent_handleEach">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="357" y="70" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

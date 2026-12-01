@@ -1,0 +1,16 @@
+{
+  "type": "rule",
+  "id": "rule-redemption-within-balance",
+  "name": "Requested points do not exceed the wallet balance",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-redemption",
+  "kind": "condition",
+  "expression": "case.points > 0 and case.points <= case.wallet.balance and case.wallet.state == \"active\"",
+  "explanation": "The request asks for more than zero points and no more than the available balance, from an active wallet.",
+  "rationale": "Requirement: a redemption request is rejected if the requested points exceed the available wallet balance. \"More than zero\" and \"active wallet\" are assumptions (assumption-positive-redemption, assumption-frozen-wallet).",
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

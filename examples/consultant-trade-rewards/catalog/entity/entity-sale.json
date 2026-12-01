@@ -1,0 +1,73 @@
+{
+  "type": "entity",
+  "id": "entity-sale",
+  "name": "Sale",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-sales",
+  "fields": [
+    {
+      "key": "saleId",
+      "name": "Sale id",
+      "type": "text",
+      "required": true,
+      "unique": true
+    },
+    {
+      "key": "dealerId",
+      "name": "Dealer",
+      "type": "reference",
+      "required": true,
+      "unique": false,
+      "reference": {
+        "entity": "entity-dealer",
+        "onDelete": "restrict"
+      }
+    },
+    {
+      "key": "consultantId",
+      "name": "Consultant",
+      "type": "reference",
+      "required": true,
+      "unique": false,
+      "reference": {
+        "entity": "entity-consultant",
+        "onDelete": "restrict"
+      }
+    },
+    {
+      "key": "product",
+      "name": "Product",
+      "type": "text",
+      "required": false,
+      "unique": false
+    },
+    {
+      "key": "quantity",
+      "name": "Quantity",
+      "type": "number",
+      "required": false,
+      "unique": false
+    },
+    {
+      "key": "amount",
+      "name": "Amount",
+      "type": "decimal",
+      "required": false,
+      "unique": false
+    },
+    {
+      "key": "rejectionReason",
+      "name": "Rejection reason",
+      "type": "text",
+      "required": false,
+      "unique": false
+    }
+  ],
+  "validations": [],
+  "businessId": "saleId",
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

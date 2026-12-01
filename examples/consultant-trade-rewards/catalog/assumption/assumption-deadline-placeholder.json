@@ -1,0 +1,17 @@
+{
+  "type": "assumption",
+  "id": "assumption-deadline-placeholder",
+  "name": "PLACEHOLDER until decision-confirmation-deadline is answered: the consultant has",
+  "revision": 1,
+  "modelFormat": 1,
+  "statement": "PLACEHOLDER until decision-confirmation-deadline is answered: the consultant has 7 days (P7D) to confirm; after that the sale is rejected as expired and the dealer notified.",
+  "status": "open",
+  "about": [
+    "process-submit-sale"
+  ],
+  "module": "module-sales",
+  "provenance": {
+    "by": "assistant",
+    "request": "Now the processes: submitting a sale, awarding points, and redeeming points. Two redemptions can arrive at the same time."
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "type": "entity",
+  "id": "entity-reward",
+  "name": "Reward",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-rewards",
+  "fields": [
+    {
+      "key": "rewardId",
+      "name": "Reward id",
+      "type": "text",
+      "required": true,
+      "unique": true
+    },
+    {
+      "key": "saleId",
+      "name": "Sale",
+      "type": "reference",
+      "required": true,
+      "unique": true,
+      "reference": {
+        "entity": "entity-sale",
+        "onDelete": "restrict"
+      }
+    },
+    {
+      "key": "walletId",
+      "name": "Wallet",
+      "type": "reference",
+      "required": true,
+      "unique": false,
+      "reference": {
+        "entity": "entity-wallet",
+        "onDelete": "restrict"
+      }
+    },
+    {
+      "key": "points",
+      "name": "Points",
+      "type": "number",
+      "required": true,
+      "unique": false
+    }
+  ],
+  "validations": [],
+  "description": "Points awarded for one confirmed sale (one per sale).",
+  "businessId": "rewardId",
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

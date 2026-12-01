@@ -1,0 +1,233 @@
+{
+  "type": "process-binding",
+  "id": "process-binding-submit-sale",
+  "name": "Submit sale",
+  "revision": 2,
+  "modelFormat": 1,
+  "module": "module-sales",
+  "process": "process-submit-sale",
+  "contract": {
+    "inputs": [
+      {
+        "name": "saleId",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "dealerId",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "consultantId",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "product",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "quantity",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "amount",
+        "type": "decimal",
+        "required": true
+      }
+    ],
+    "outputs": []
+  },
+  "elements": {
+    "recordSale": {
+      "actions": [
+        {
+          "kind": "create",
+          "entity": "entity-sale",
+          "values": {
+            "saleId": "case.saleId",
+            "dealerId": "case.dealerId",
+            "consultantId": "case.consultantId",
+            "product": "case.product",
+            "quantity": "case.quantity",
+            "amount": "case.amount"
+          }
+        }
+      ],
+      "transaction": false
+    },
+    "markValidated": {
+      "actions": [
+        {
+          "kind": "transition",
+          "machine": "state-machine-sale",
+          "transition": "validate",
+          "id": "case.saleId"
+        }
+      ],
+      "transaction": false
+    },
+    "verifyConsultant": {
+      "actions": [],
+      "call": {
+        "process": "process-verify-consultant",
+        "inputs": {
+          "consultantId": "case.consultantId"
+        },
+        "outputs": {
+          "consultantVerified": "result.verified"
+        }
+      },
+      "transaction": false
+    },
+    "confirmSale": {
+      "actions": [
+        {
+          "kind": "humanInput",
+          "key": "consultantConfirmation",
+          "prompt": "Do you confirm this sale?",
+          "fields": [
+            {
+              "name": "confirmed",
+              "type": "boolean",
+              "required": true
+            }
+          ]
+        }
+      ],
+      "transaction": false
+    },
+    "confirmDeadline": {
+      "actions": [],
+      "timer": {
+        "duration": "P7D"
+      },
+      "transaction": false
+    },
+    "markConfirmed": {
+      "actions": [
+        {
+          "kind": "transition",
+          "machine": "state-machine-sale",
+          "transition": "confirm",
+          "id": "case.saleId"
+        }
+      ],
+      "transaction": false
+    },
+    "announceConfirmed": {
+      "actions": [],
+      "message": {
+        "name": "sale confirmed",
+        "correlation": "case.saleId",
+        "payload": {
+          "saleId": "case.saleId",
+          "consultantId": "case.consultantId",
+          "amount": "case.amount"
+        }
+      },
+      "transaction": false
+    },
+    "rejectInvalid": {
+      "actions": [
+        {
+          "kind": "calculate",
+          "expression": "\"invalid sale data\"",
+          "as": "rejectionReason"
+        },
+        {
+          "kind": "transition",
+          "machine": "state-machine-sale",
+          "transition": "reject",
+          "id": "case.saleId"
+        }
+      ],
+      "transaction": false
+    },
+    "rejectUnverified": {
+      "actions": [
+        {
+          "kind": "calculate",
+          "expression": "\"consultant account not verified\"",
+          "as": "rejectionReason"
+        },
+        {
+          "kind": "transition",
+          "machine": "state-machine-sale",
+          "transition": "reject",
+          "id": "case.saleId"
+        }
+      ],
+      "transaction": false
+    },
+    "rejectByConsultant": {
+      "actions": [
+        {
+          "kind": "calculate",
+          "expression": "\"rejected by the consultant\"",
+          "as": "rejectionReason"
+        },
+        {
+          "kind": "transition",
+          "machine": "state-machine-sale",
+          "transition": "reject",
+          "id": "case.saleId"
+        }
+      ],
+      "transaction": false
+    },
+    "rejectExpired": {
+      "actions": [
+        {
+          "kind": "calculate",
+          "expression": "\"not confirmed before the deadline\"",
+          "as": "rejectionReason"
+        },
+        {
+          "kind": "transition",
+          "machine": "state-machine-sale",
+          "transition": "reject",
+          "id": "case.saleId"
+        }
+      ],
+      "transaction": false
+    },
+    "notifyDealer": {
+      "actions": [
+        {
+          "kind": "externalCall",
+          "key": "dealerNotification",
+          "system": "Notification service",
+          "operation": "notify dealer: sale rejected",
+          "request": {
+            "dealerId": "case.dealerId",
+            "saleId": "case.saleId",
+            "reason": "case.rejectionReason"
+          }
+        }
+      ],
+      "transaction": false
+    }
+  },
+  "flows": {
+    "Flow_dataValid_markValidated": {
+      "condition": "rule-sale-data-valid",
+      "negate": false
+    },
+    "Flow_consultantOk_confirmSale": {
+      "condition": "rule-consultant-verified",
+      "negate": false
+    },
+    "Flow_confirmedXor_markConfirmed": {
+      "condition": "rule-consultant-confirmed",
+      "negate": false
+    }
+  },
+  "provenance": {
+    "by": "assistant",
+    "request": "Now the processes: submitting a sale, awarding points, and redeeming points. Two redemptions can arrive at the same time."
+  }
+}

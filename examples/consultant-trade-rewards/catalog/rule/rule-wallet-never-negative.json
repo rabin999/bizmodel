@@ -1,0 +1,16 @@
+{
+  "type": "rule",
+  "id": "rule-wallet-never-negative",
+  "name": "Wallet never negative",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-rewards",
+  "kind": "invariant",
+  "expression": "record.balance >= 0",
+  "entity": "entity-wallet",
+  "explanation": "A wallet balance can never go below zero.",
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

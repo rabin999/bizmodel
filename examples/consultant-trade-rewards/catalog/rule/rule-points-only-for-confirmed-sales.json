@@ -1,0 +1,16 @@
+{
+  "type": "rule",
+  "id": "rule-points-only-for-confirmed-sales",
+  "name": "Points only for confirmed sales",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-rewards",
+  "kind": "invariant",
+  "expression": "if exists(lookup(@entity-sale, record.saleId)) then lookup(@entity-sale, record.saleId).state == \"confirmed\" else false",
+  "entity": "entity-reward",
+  "explanation": "Every reward belongs to a confirmed sale.",
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

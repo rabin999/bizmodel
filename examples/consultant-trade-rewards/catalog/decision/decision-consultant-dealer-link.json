@@ -1,0 +1,18 @@
+{
+  "type": "decision",
+  "id": "decision-consultant-dealer-link",
+  "name": "Must the consultant of a sale belong to the dealer that submits it?",
+  "revision": 1,
+  "modelFormat": 1,
+  "question": "Must the consultant of a sale belong to the dealer that submits it?",
+  "options": [
+    "yes",
+    "no"
+  ],
+  "status": "open",
+  "about": [],
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

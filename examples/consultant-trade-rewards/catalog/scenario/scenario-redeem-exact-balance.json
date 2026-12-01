@@ -1,0 +1,74 @@
+{
+  "type": "scenario",
+  "id": "scenario-redeem-exact-balance",
+  "name": "Redemption of exactly the balance: approved, wallet at zero",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-redemption",
+  "process": "process-request-redemption",
+  "initialStore": {
+    "entity-dealer": [
+      {
+        "dealerId": "d-1",
+        "name": "Northside Motors"
+      }
+    ],
+    "entity-consultant": [
+      {
+        "consultantId": "c-1",
+        "name": "Asha",
+        "dealerId": "d-1",
+        "state": "verified"
+      },
+      {
+        "consultantId": "c-2",
+        "name": "Bikash",
+        "dealerId": "d-1",
+        "state": "registered"
+      }
+    ],
+    "entity-wallet": [
+      {
+        "walletId": "w-1",
+        "consultantId": "c-1",
+        "balance": 1000,
+        "state": "active"
+      }
+    ]
+  },
+  "inputs": {
+    "redemptionId": "r-1",
+    "consultantId": "c-1",
+    "points": 1000
+  },
+  "externalResponses": {
+    "payout": [
+      {
+        "payoutId": "p-1",
+        "accepted": true
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "completed",
+    "case": {
+      "outcome": "paid"
+    },
+    "store": {
+      "entity-redemption": {
+        "r-1": {
+          "state": "paid"
+        }
+      },
+      "entity-wallet": {
+        "w-1": {
+          "balance": "0"
+        }
+      }
+    }
+  },
+  "provenance": {
+    "by": "assistant",
+    "request": "Add scenarios for every outcome, including the failures."
+  }
+}

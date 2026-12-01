@@ -1,0 +1,59 @@
+{
+  "type": "state-machine",
+  "id": "state-machine-sale",
+  "name": "Sale lifecycle",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-sales",
+  "entity": "entity-sale",
+  "initial": "submitted",
+  "states": [
+    "submitted",
+    "validated",
+    "confirmed",
+    "rejected"
+  ],
+  "terminal": [
+    "confirmed",
+    "rejected"
+  ],
+  "transitions": [
+    {
+      "id": "validate",
+      "name": "Validate",
+      "from": [
+        "submitted"
+      ],
+      "to": "validated",
+      "actions": []
+    },
+    {
+      "id": "confirm",
+      "name": "Confirm",
+      "from": [
+        "validated"
+      ],
+      "to": "confirmed",
+      "actions": []
+    },
+    {
+      "id": "reject",
+      "name": "Reject",
+      "from": [
+        "submitted",
+        "validated"
+      ],
+      "to": "rejected",
+      "actions": [
+        {
+          "set": "rejectionReason",
+          "value": "case.rejectionReason"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

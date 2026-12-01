@@ -1,0 +1,100 @@
+{
+  "type": "scenario",
+  "id": "scenario-sale-confirmed",
+  "name": "Sale confirmed: points awarded and wallet updated",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-rewards",
+  "process": "process-submit-sale",
+  "initialStore": {
+    "entity-dealer": [
+      {
+        "dealerId": "d-1",
+        "name": "Northside Motors"
+      }
+    ],
+    "entity-consultant": [
+      {
+        "consultantId": "c-1",
+        "name": "Asha",
+        "dealerId": "d-1",
+        "state": "verified"
+      },
+      {
+        "consultantId": "c-2",
+        "name": "Bikash",
+        "dealerId": "d-1",
+        "state": "registered"
+      }
+    ],
+    "entity-wallet": [
+      {
+        "walletId": "w-1",
+        "consultantId": "c-1",
+        "balance": 100,
+        "state": "active"
+      }
+    ]
+  },
+  "inputs": {
+    "saleId": "s-100",
+    "dealerId": "d-1",
+    "consultantId": "c-1",
+    "product": "Service plan",
+    "quantity": 5,
+    "amount": "25000.00"
+  },
+  "humanResponses": {
+    "consultantConfirmation": [
+      {
+        "confirmed": true
+      }
+    ]
+  },
+  "externalResponses": {
+    "consultantNotification": [
+      {
+        "notificationId": "n-1",
+        "accepted": true
+      }
+    ]
+  },
+  "startAt": "2026-12-01T09:00:00Z",
+  "durations": {
+    "confirmSale": [
+      "P2D"
+    ]
+  },
+  "expected": {
+    "outcome": "completed",
+    "visited": [
+      "markValidated",
+      "confirmSale",
+      "markConfirmed",
+      "announceConfirmed",
+      "calculatePoints",
+      "updateWallet"
+    ],
+    "store": {
+      "entity-sale": {
+        "s-100": {
+          "state": "confirmed"
+        }
+      },
+      "entity-reward": {
+        "reward-s-100": {
+          "points": "250"
+        }
+      },
+      "entity-wallet": {
+        "w-1": {
+          "balance": "350"
+        }
+      }
+    }
+  },
+  "provenance": {
+    "by": "assistant",
+    "request": "Add scenarios for every outcome, including the failures."
+  }
+}

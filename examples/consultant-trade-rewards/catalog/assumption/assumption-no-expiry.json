@@ -1,0 +1,18 @@
+{
+  "type": "assumption",
+  "id": "assumption-no-expiry",
+  "name": "Points do not expire in this model (decision-points-expiry is open; nothing abou",
+  "revision": 1,
+  "modelFormat": 1,
+  "statement": "Points do not expire in this model (decision-points-expiry is open; nothing about expiry is modelled).",
+  "status": "open",
+  "about": [
+    "entity-reward",
+    "entity-wallet"
+  ],
+  "module": "module-rewards",
+  "provenance": {
+    "by": "assistant",
+    "request": "Now the processes: submitting a sale, awarding points, and redeeming points. Two redemptions can arrive at the same time."
+  }
+}

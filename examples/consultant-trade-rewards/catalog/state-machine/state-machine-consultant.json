@@ -1,0 +1,32 @@
+{
+  "type": "state-machine",
+  "id": "state-machine-consultant",
+  "name": "Consultant account",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-accounts",
+  "entity": "entity-consultant",
+  "initial": "registered",
+  "states": [
+    "registered",
+    "verified"
+  ],
+  "terminal": [
+    "verified"
+  ],
+  "transitions": [
+    {
+      "id": "verify",
+      "name": "Verify account",
+      "from": [
+        "registered"
+      ],
+      "to": "verified",
+      "actions": []
+    }
+  ],
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

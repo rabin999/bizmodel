@@ -1,0 +1,19 @@
+{
+  "type": "decision",
+  "id": "decision-points-rate",
+  "name": "How many reward points does a confirmed sale earn?",
+  "revision": 1,
+  "modelFormat": 1,
+  "question": "How many reward points does a confirmed sale earn?",
+  "options": [
+    "a fixed number of points per currency unit of the sale amount",
+    "points per unit sold (quantity)",
+    "points set per product"
+  ],
+  "status": "open",
+  "about": [],
+  "provenance": {
+    "by": "assistant",
+    "request": "Consultant Trade Rewards: a dealer submits a sale; sale data is validated; the consultant account is verified; the consultant confirms the sale; reward points are calculated; the wallet balance is updated. A redemption request is rejected if the requested points exceed the available wallet balance."
+  }
+}

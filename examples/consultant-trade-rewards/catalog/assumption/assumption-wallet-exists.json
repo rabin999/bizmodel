@@ -1,0 +1,18 @@
+{
+  "type": "assumption",
+  "id": "assumption-wallet-exists",
+  "name": "Every consultant already has exactly one wallet, opened outside this model (deci",
+  "revision": 1,
+  "modelFormat": 1,
+  "statement": "Every consultant already has exactly one wallet, opened outside this model (decision-wallet-lifecycle is open). Wallet states active / frozen are placeholders; only an active wallet may redeem.",
+  "status": "open",
+  "about": [
+    "entity-wallet",
+    "state-machine-wallet"
+  ],
+  "module": "module-rewards",
+  "provenance": {
+    "by": "assistant",
+    "request": "Now the processes: submitting a sale, awarding points, and redeeming points. Two redemptions can arrive at the same time."
+  }
+}

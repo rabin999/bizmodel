@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="https://lila-modeler.org/bpmn" exporter="Lila Modeler" exporterVersion="1.0.2">
+  <bpmn:process id="Process_RequestRedemption" name="Request redemption" isExecutable="false">
+    <bpmn:startEvent id="StartEvent">
+      <bpmn:outgoing>Flow_StartEvent_findWallet</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="findWallet" name="Find wallet">
+      <bpmn:incoming>Flow_StartEvent_findWallet</bpmn:incoming>
+      <bpmn:outgoing>Flow_findWallet_recordRequest</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:userTask id="recordRequest" name="Record redemption request">
+      <bpmn:incoming>Flow_findWallet_recordRequest</bpmn:incoming>
+      <bpmn:outgoing>Flow_recordRequest_enoughPoints</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="enoughPoints" name="Enough points?" default="Flow_enoughPoints_reject">
+      <bpmn:incoming>Flow_recordRequest_enoughPoints</bpmn:incoming>
+      <bpmn:outgoing>Flow_enoughPoints_approve</bpmn:outgoing>
+      <bpmn:outgoing>Flow_enoughPoints_reject</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="approve" name="Approve and deduct points">
+      <bpmn:incoming>Flow_enoughPoints_approve</bpmn:incoming>
+      <bpmn:outgoing>Flow_approve_payOut</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:serviceTask id="payOut" name="Pay out">
+      <bpmn:incoming>Flow_approve_payOut</bpmn:incoming>
+      <bpmn:outgoing>Flow_payOut_markPaid</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:task id="markPaid" name="Mark paid">
+      <bpmn:incoming>Flow_payOut_markPaid</bpmn:incoming>
+      <bpmn:outgoing>Flow_markPaid_EndEvent_markPaid</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="reject" name="Reject redemption">
+      <bpmn:incoming>Flow_enoughPoints_reject</bpmn:incoming>
+      <bpmn:outgoing>Flow_reject_EndEvent_reject</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_markPaid">
+      <bpmn:incoming>Flow_markPaid_EndEvent_markPaid</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_reject">
+      <bpmn:incoming>Flow_reject_EndEvent_reject</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_StartEvent_findWallet" sourceRef="StartEvent" targetRef="findWallet" />
+    <bpmn:sequenceFlow id="Flow_findWallet_recordRequest" sourceRef="findWallet" targetRef="recordRequest" />
+    <bpmn:sequenceFlow id="Flow_recordRequest_enoughPoints" sourceRef="recordRequest" targetRef="enoughPoints" />
+    <bpmn:sequenceFlow id="Flow_enoughPoints_approve" name="Yes" sourceRef="enoughPoints" targetRef="approve" />
+    <bpmn:sequenceFlow id="Flow_enoughPoints_reject" name="No" sourceRef="enoughPoints" targetRef="reject" />
+    <bpmn:sequenceFlow id="Flow_approve_payOut" sourceRef="approve" targetRef="payOut" />
+    <bpmn:sequenceFlow id="Flow_payOut_markPaid" sourceRef="payOut" targetRef="markPaid" />
+    <bpmn:sequenceFlow id="Flow_markPaid_EndEvent_markPaid" sourceRef="markPaid" targetRef="EndEvent_markPaid" />
+    <bpmn:sequenceFlow id="Flow_reject_EndEvent_reject" sourceRef="reject" targetRef="EndEvent_reject" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Process_RequestRedemption">
+    <bpmndi:BPMNPlane id="BPMNPlane_Process_RequestRedemption" bpmnElement="Process_RequestRedemption">
+      <bpmndi:BPMNShape id="StartEvent_di" bpmnElement="StartEvent">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="findWallet_di" bpmnElement="findWallet">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="recordRequest_di" bpmnElement="recordRequest">
+        <dc:Bounds x="325" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="enoughPoints_di" bpmnElement="enoughPoints" isMarkerVisible="true">
+        <dc:Bounds x="500" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="approve_di" bpmnElement="approve">
+        <dc:Bounds x="625" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="payOut_di" bpmnElement="payOut">
+        <dc:Bounds x="775" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="markPaid_di" bpmnElement="markPaid">
+        <dc:Bounds x="925" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_markPaid_di" bpmnElement="EndEvent_markPaid">
+        <dc:Bounds x="1107" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="reject_di" bpmnElement="reject">
+        <dc:Bounds x="625" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_reject_di" bpmnElement="EndEvent_reject">
+        <dc:Bounds x="807" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_StartEvent_findWallet_di" bpmnElement="Flow_StartEvent_findWallet">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_findWallet_recordRequest_di" bpmnElement="Flow_findWallet_recordRequest">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="325" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_recordRequest_enoughPoints_di" bpmnElement="Flow_recordRequest_enoughPoints">
+        <di:waypoint x="425" y="70" />
+        <di:waypoint x="500" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_enoughPoints_approve_di" bpmnElement="Flow_enoughPoints_approve">
+        <di:waypoint x="550" y="70" />
+        <di:waypoint x="625" y="70" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="558" y="52" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_enoughPoints_reject_di" bpmnElement="Flow_enoughPoints_reject">
+        <di:waypoint x="525" y="95" />
+        <di:waypoint x="525" y="210" />
+        <di:waypoint x="625" y="210" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="533" y="192" width="16" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_approve_payOut_di" bpmnElement="Flow_approve_payOut">
+        <di:waypoint x="725" y="70" />
+        <di:waypoint x="775" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_payOut_markPaid_di" bpmnElement="Flow_payOut_markPaid">
+        <di:waypoint x="875" y="70" />
+        <di:waypoint x="925" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_markPaid_EndEvent_markPaid_di" bpmnElement="Flow_markPaid_EndEvent_markPaid">
+        <di:waypoint x="1025" y="70" />
+        <di:waypoint x="1107" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_reject_EndEvent_reject_di" bpmnElement="Flow_reject_EndEvent_reject">
+        <di:waypoint x="725" y="210" />
+        <di:waypoint x="807" y="210" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

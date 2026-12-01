@@ -1,0 +1,30 @@
+{
+  "type": "entity",
+  "id": "entity-dealer",
+  "name": "Dealer",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-accounts",
+  "fields": [
+    {
+      "key": "dealerId",
+      "name": "Dealer id",
+      "type": "text",
+      "required": true,
+      "unique": true
+    },
+    {
+      "key": "name",
+      "name": "Name",
+      "type": "text",
+      "required": true,
+      "unique": false
+    }
+  ],
+  "validations": [],
+  "businessId": "dealerId",
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

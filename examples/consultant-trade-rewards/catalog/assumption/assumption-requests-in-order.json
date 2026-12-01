@@ -1,0 +1,17 @@
+{
+  "type": "assumption",
+  "id": "assumption-requests-in-order",
+  "name": "Redemption requests that arrive at the same time are handled one at a time in ar",
+  "revision": 1,
+  "modelFormat": 1,
+  "statement": "Redemption requests that arrive at the same time are handled one at a time in arrival order, so a later one sees the balance the earlier one left.",
+  "status": "open",
+  "about": [
+    "process-redeem-batch"
+  ],
+  "module": "module-redemption",
+  "provenance": {
+    "by": "assistant",
+    "request": "Now the processes: submitting a sale, awarding points, and redeeming points. Two redemptions can arrive at the same time."
+  }
+}

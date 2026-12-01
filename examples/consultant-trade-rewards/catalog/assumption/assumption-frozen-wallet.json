@@ -1,0 +1,17 @@
+{
+  "type": "assumption",
+  "id": "assumption-frozen-wallet",
+  "name": "A frozen wallet cannot redeem (placeholder; who freezes wallets is open).",
+  "revision": 1,
+  "modelFormat": 1,
+  "statement": "A frozen wallet cannot redeem (placeholder; who freezes wallets is open).",
+  "status": "open",
+  "about": [
+    "rule-redemption-within-balance"
+  ],
+  "module": "module-redemption",
+  "provenance": {
+    "by": "assistant",
+    "request": "Now the processes: submitting a sale, awarding points, and redeeming points. Two redemptions can arrive at the same time."
+  }
+}

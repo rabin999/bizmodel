@@ -1,0 +1,17 @@
+{
+  "type": "assumption",
+  "id": "assumption-rounding-placeholder",
+  "name": "PLACEHOLDER until decision-points-rounding is answered: points are rounded half ",
+  "revision": 1,
+  "modelFormat": 1,
+  "statement": "PLACEHOLDER until decision-points-rounding is answered: points are rounded half to even to whole points.",
+  "status": "open",
+  "about": [
+    "rule-reward-points"
+  ],
+  "module": "module-rewards",
+  "provenance": {
+    "by": "assistant",
+    "request": "Now the processes: submitting a sale, awarding points, and redeeming points. Two redemptions can arrive at the same time."
+  }
+}

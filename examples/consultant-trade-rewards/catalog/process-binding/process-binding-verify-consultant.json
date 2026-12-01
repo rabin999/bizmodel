@@ -1,0 +1,42 @@
+{
+  "type": "process-binding",
+  "id": "process-binding-verify-consultant",
+  "name": "Verify consultant account",
+  "revision": 2,
+  "modelFormat": 1,
+  "module": "module-accounts",
+  "process": "process-verify-consultant",
+  "contract": {
+    "inputs": [
+      {
+        "name": "consultantId",
+        "type": "text",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "name": "verified",
+        "type": "boolean",
+        "required": true
+      }
+    ]
+  },
+  "elements": {
+    "checkAccount": {
+      "actions": [
+        {
+          "kind": "calculate",
+          "expression": "@rule-consultant-verified",
+          "as": "verified"
+        }
+      ],
+      "transaction": false
+    }
+  },
+  "flows": {},
+  "provenance": {
+    "by": "assistant",
+    "request": "Now the processes: submitting a sale, awarding points, and redeeming points. Two redemptions can arrive at the same time."
+  }
+}

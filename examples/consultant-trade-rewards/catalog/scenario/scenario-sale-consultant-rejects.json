@@ -1,0 +1,89 @@
+{
+  "type": "scenario",
+  "id": "scenario-sale-consultant-rejects",
+  "name": "Consultant rejects the sale: dealer notified, no points",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-rewards",
+  "process": "process-submit-sale",
+  "initialStore": {
+    "entity-dealer": [
+      {
+        "dealerId": "d-1",
+        "name": "Northside Motors"
+      }
+    ],
+    "entity-consultant": [
+      {
+        "consultantId": "c-1",
+        "name": "Asha",
+        "dealerId": "d-1",
+        "state": "verified"
+      },
+      {
+        "consultantId": "c-2",
+        "name": "Bikash",
+        "dealerId": "d-1",
+        "state": "registered"
+      }
+    ],
+    "entity-wallet": [
+      {
+        "walletId": "w-1",
+        "consultantId": "c-1",
+        "balance": 100,
+        "state": "active"
+      }
+    ]
+  },
+  "inputs": {
+    "saleId": "s-100",
+    "dealerId": "d-1",
+    "consultantId": "c-1",
+    "product": "Service plan",
+    "quantity": 5,
+    "amount": "25000.00"
+  },
+  "humanResponses": {
+    "consultantConfirmation": [
+      {
+        "confirmed": false
+      }
+    ]
+  },
+  "externalResponses": {
+    "dealerNotification": [
+      {
+        "notificationId": "n-1",
+        "accepted": true
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "completed",
+    "visited": [
+      "rejectByConsultant",
+      "notifyDealer"
+    ],
+    "store": {
+      "entity-sale": {
+        "s-100": {
+          "state": "rejected",
+          "rejectionReason": "rejected by the consultant"
+        }
+      },
+      "entity-reward": {
+        "reward-s-100": null
+      },
+      "entity-wallet": {
+        "w-1": {
+          "balance": "100"
+        }
+      }
+    }
+  },
+  "provenance": {
+    "by": "assistant",
+    "request": "Add scenarios for every outcome, including the failures."
+  }
+}

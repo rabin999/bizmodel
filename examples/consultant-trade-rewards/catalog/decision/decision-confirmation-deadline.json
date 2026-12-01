@@ -1,0 +1,19 @@
+{
+  "type": "decision",
+  "id": "decision-confirmation-deadline",
+  "name": "How long does the consultant have to confirm a sale, and what happens when they ",
+  "revision": 1,
+  "modelFormat": 1,
+  "question": "How long does the consultant have to confirm a sale, and what happens when they do not answer?",
+  "options": [
+    "no deadline",
+    "a deadline, then the sale is rejected as expired",
+    "a deadline, then a reminder and a second deadline"
+  ],
+  "status": "open",
+  "about": [],
+  "provenance": {
+    "by": "assistant",
+    "request": "Consultant Trade Rewards: a dealer submits a sale; sale data is validated; the consultant account is verified; the consultant confirms the sale; reward points are calculated; the wallet balance is updated. A redemption request is rejected if the requested points exceed the available wallet balance."
+  }
+}

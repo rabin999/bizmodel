@@ -1,0 +1,148 @@
+{
+  "type": "process-binding",
+  "id": "process-binding-request-redemption",
+  "name": "Request redemption",
+  "revision": 2,
+  "modelFormat": 1,
+  "module": "module-redemption",
+  "process": "process-request-redemption",
+  "contract": {
+    "inputs": [
+      {
+        "name": "redemptionId",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "consultantId",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "points",
+        "type": "number",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "name": "outcome",
+        "type": "text",
+        "required": true
+      }
+    ]
+  },
+  "elements": {
+    "findWallet": {
+      "actions": [
+        {
+          "kind": "calculate",
+          "expression": "find(@entity-wallet, it.consultantId == case.consultantId)",
+          "as": "wallet"
+        },
+        {
+          "kind": "validate",
+          "rule": "rule-consultant-has-wallet"
+        }
+      ],
+      "transaction": false
+    },
+    "recordRequest": {
+      "actions": [
+        {
+          "kind": "create",
+          "entity": "entity-redemption",
+          "values": {
+            "redemptionId": "case.redemptionId",
+            "walletId": "case.wallet.walletId",
+            "points": "case.points"
+          }
+        }
+      ],
+      "transaction": false
+    },
+    "approve": {
+      "actions": [
+        {
+          "kind": "transition",
+          "machine": "state-machine-redemption",
+          "transition": "approve",
+          "id": "case.redemptionId"
+        },
+        {
+          "kind": "update",
+          "entity": "entity-wallet",
+          "id": "case.wallet.walletId",
+          "values": {
+            "balance": "record.balance - case.points"
+          }
+        }
+      ],
+      "transaction": false
+    },
+    "payOut": {
+      "actions": [
+        {
+          "kind": "externalCall",
+          "key": "payout",
+          "system": "Payout provider",
+          "operation": "pay out redeemed points",
+          "request": {
+            "redemptionId": "case.redemptionId",
+            "consultantId": "case.consultantId",
+            "points": "case.points"
+          },
+          "as": "payoutReceipt"
+        }
+      ],
+      "transaction": false
+    },
+    "markPaid": {
+      "actions": [
+        {
+          "kind": "transition",
+          "machine": "state-machine-redemption",
+          "transition": "pay",
+          "id": "case.redemptionId"
+        },
+        {
+          "kind": "calculate",
+          "expression": "\"paid\"",
+          "as": "outcome"
+        }
+      ],
+      "transaction": false
+    },
+    "reject": {
+      "actions": [
+        {
+          "kind": "calculate",
+          "expression": "\"requested points exceed the available wallet balance\"",
+          "as": "rejectionReason"
+        },
+        {
+          "kind": "transition",
+          "machine": "state-machine-redemption",
+          "transition": "reject",
+          "id": "case.redemptionId"
+        },
+        {
+          "kind": "calculate",
+          "expression": "\"rejected\"",
+          "as": "outcome"
+        }
+      ],
+      "transaction": false
+    }
+  },
+  "flows": {
+    "Flow_enoughPoints_approve": {
+      "condition": "rule-redemption-within-balance",
+      "negate": false
+    }
+  },
+  "provenance": {
+    "by": "assistant",
+    "request": "Now the processes: submitting a sale, awarding points, and redeeming points. Two redemptions can arrive at the same time."
+  }
+}

@@ -2285,6 +2285,7 @@ export const en = {
       business: {
         shop: { title: 'Online shop', hint: 'Users, products and inventory: three modules with entities, rules and scenarios' },
         'broken-inventory': { title: 'Inventory with a defect', hint: 'A reservation that can make stock negative: the validation finds it' },
+        'consultant-trade-rewards': { title: 'Consultant Trade Rewards', hint: 'Dealers submit sales, consultants confirm and earn points, wallets and redemptions; open decisions kept for the client' },
       },
     },
     tree: {

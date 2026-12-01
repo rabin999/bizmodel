@@ -1,0 +1,17 @@
+{
+  "type": "assumption",
+  "id": "assumption-positive-redemption",
+  "name": "A redemption must ask for more than zero points.",
+  "revision": 1,
+  "modelFormat": 1,
+  "statement": "A redemption must ask for more than zero points.",
+  "status": "open",
+  "about": [
+    "rule-redemption-within-balance"
+  ],
+  "module": "module-redemption",
+  "provenance": {
+    "by": "assistant",
+    "request": "Now the processes: submitting a sale, awarding points, and redeeming points. Two redemptions can arrive at the same time."
+  }
+}

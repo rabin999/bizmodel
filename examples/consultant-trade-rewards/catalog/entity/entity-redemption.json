@@ -1,0 +1,48 @@
+{
+  "type": "entity",
+  "id": "entity-redemption",
+  "name": "Redemption",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-redemption",
+  "fields": [
+    {
+      "key": "redemptionId",
+      "name": "Redemption id",
+      "type": "text",
+      "required": true,
+      "unique": true
+    },
+    {
+      "key": "walletId",
+      "name": "Wallet",
+      "type": "reference",
+      "required": true,
+      "unique": false,
+      "reference": {
+        "entity": "entity-wallet",
+        "onDelete": "restrict"
+      }
+    },
+    {
+      "key": "points",
+      "name": "Points requested",
+      "type": "number",
+      "required": true,
+      "unique": false
+    },
+    {
+      "key": "rejectionReason",
+      "name": "Rejection reason",
+      "type": "text",
+      "required": false,
+      "unique": false
+    }
+  ],
+  "validations": [],
+  "businessId": "redemptionId",
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

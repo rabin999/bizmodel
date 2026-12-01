@@ -1,0 +1,13 @@
+{
+  "type": "module",
+  "id": "module-accounts",
+  "name": "Accounts",
+  "revision": 1,
+  "modelFormat": 1,
+  "dependencies": [],
+  "description": "Dealers and consultant accounts, and whether a consultant is verified.",
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

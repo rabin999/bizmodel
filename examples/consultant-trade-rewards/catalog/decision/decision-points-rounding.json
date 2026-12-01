@@ -1,0 +1,20 @@
+{
+  "type": "decision",
+  "id": "decision-points-rounding",
+  "name": "How are fractional points rounded?",
+  "revision": 1,
+  "modelFormat": 1,
+  "question": "How are fractional points rounded?",
+  "options": [
+    "always down to whole points",
+    "half up to whole points",
+    "half to even to whole points",
+    "keep decimal points"
+  ],
+  "status": "open",
+  "about": [],
+  "provenance": {
+    "by": "assistant",
+    "request": "Consultant Trade Rewards: a dealer submits a sale; sale data is validated; the consultant account is verified; the consultant confirms the sale; reward points are calculated; the wallet balance is updated. A redemption request is rejected if the requested points exceed the available wallet balance."
+  }
+}

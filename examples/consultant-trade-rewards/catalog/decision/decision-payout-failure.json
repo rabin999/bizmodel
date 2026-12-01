@@ -1,0 +1,19 @@
+{
+  "type": "decision",
+  "id": "decision-payout-failure",
+  "name": "What happens when the payout of an approved redemption fails?",
+  "revision": 1,
+  "modelFormat": 1,
+  "question": "What happens when the payout of an approved redemption fails?",
+  "options": [
+    "points go back to the wallet",
+    "the payout is retried",
+    "a person handles it"
+  ],
+  "status": "open",
+  "about": [],
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

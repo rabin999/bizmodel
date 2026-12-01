@@ -1,0 +1,41 @@
+{
+  "type": "entity",
+  "id": "entity-consultant",
+  "name": "Consultant",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-accounts",
+  "fields": [
+    {
+      "key": "consultantId",
+      "name": "Consultant id",
+      "type": "text",
+      "required": true,
+      "unique": true
+    },
+    {
+      "key": "name",
+      "name": "Name",
+      "type": "text",
+      "required": true,
+      "unique": false
+    },
+    {
+      "key": "dealerId",
+      "name": "Dealer",
+      "type": "reference",
+      "required": true,
+      "unique": false,
+      "reference": {
+        "entity": "entity-dealer",
+        "onDelete": "restrict"
+      }
+    }
+  ],
+  "validations": [],
+  "businessId": "consultantId",
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "rule",
+  "id": "rule-sale-is-confirmed",
+  "name": "The sale is confirmed",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-rewards",
+  "kind": "validation",
+  "expression": "if exists(lookup(@entity-sale, case.saleId)) then lookup(@entity-sale, case.saleId).state == \"confirmed\" else false",
+  "explanation": "Points are only awarded for a confirmed sale.",
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

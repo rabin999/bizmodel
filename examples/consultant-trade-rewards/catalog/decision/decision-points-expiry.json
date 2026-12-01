@@ -1,0 +1,19 @@
+{
+  "type": "decision",
+  "id": "decision-points-expiry",
+  "name": "Do reward points expire?",
+  "revision": 1,
+  "modelFormat": 1,
+  "question": "Do reward points expire?",
+  "options": [
+    "never",
+    "after a fixed time from the award",
+    "at the end of a programme year"
+  ],
+  "status": "open",
+  "about": [],
+  "provenance": {
+    "by": "assistant",
+    "request": "Consultant Trade Rewards: a dealer submits a sale; sale data is validated; the consultant account is verified; the consultant confirms the sale; reward points are calculated; the wallet balance is updated. A redemption request is rejected if the requested points exceed the available wallet balance."
+  }
+}

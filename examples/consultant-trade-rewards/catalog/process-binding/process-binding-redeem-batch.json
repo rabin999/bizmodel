@@ -1,0 +1,49 @@
+{
+  "type": "process-binding",
+  "id": "process-binding-redeem-batch",
+  "name": "Handle redemption requests",
+  "revision": 2,
+  "modelFormat": 1,
+  "module": "module-redemption",
+  "process": "process-redeem-batch",
+  "contract": {
+    "inputs": [
+      {
+        "name": "requests",
+        "type": "any",
+        "required": true
+      }
+    ],
+    "outputs": []
+  },
+  "elements": {
+    "handleEach": {
+      "actions": [],
+      "multiInstance": {
+        "collection": "case.requests",
+        "as": "request",
+        "output": {
+          "as": "outcomes",
+          "value": "case.lastOutcome"
+        }
+      },
+      "call": {
+        "process": "process-request-redemption",
+        "inputs": {
+          "redemptionId": "case.request.redemptionId",
+          "consultantId": "case.request.consultantId",
+          "points": "case.request.points"
+        },
+        "outputs": {
+          "lastOutcome": "result.outcome"
+        }
+      },
+      "transaction": false
+    }
+  },
+  "flows": {},
+  "provenance": {
+    "by": "assistant",
+    "request": "Now the processes: submitting a sale, awarding points, and redeeming points. Two redemptions can arrive at the same time."
+  }
+}

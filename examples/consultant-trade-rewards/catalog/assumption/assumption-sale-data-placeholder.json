@@ -1,0 +1,17 @@
+{
+  "type": "assumption",
+  "id": "assumption-sale-data-placeholder",
+  "name": "PLACEHOLDER until decision-sale-data-rules is answered: a sale is valid when amo",
+  "revision": 1,
+  "modelFormat": 1,
+  "statement": "PLACEHOLDER until decision-sale-data-rules is answered: a sale is valid when amount > 0, quantity > 0 and a product is named; invalid sales are recorded and rejected.",
+  "status": "open",
+  "about": [
+    "rule-sale-data-valid"
+  ],
+  "module": "module-sales",
+  "provenance": {
+    "by": "assistant",
+    "request": "Now the processes: submitting a sale, awarding points, and redeeming points. Two redemptions can arrive at the same time."
+  }
+}

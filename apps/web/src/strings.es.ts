@@ -2230,6 +2230,7 @@ export const es: Strings = {
       business: {
         shop: { title: 'Tienda en línea', hint: 'Usuarios, productos e inventario: tres módulos con entidades, reglas y escenarios' },
         'broken-inventory': { title: 'Inventario con un defecto', hint: 'Una reserva que puede dejar el stock en negativo: la validación lo encuentra' },
+        'consultant-trade-rewards': { title: 'Consultant Trade Rewards', hint: 'Los concesionarios registran ventas, los consultores confirman y ganan puntos, billeteras y canjes; decisiones abiertas para el cliente' },
       },
     },
     tree: {

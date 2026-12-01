@@ -1,0 +1,15 @@
+{
+  "type": "module",
+  "id": "module-sales",
+  "name": "Sales",
+  "revision": 1,
+  "modelFormat": 1,
+  "dependencies": [
+    "module-accounts"
+  ],
+  "description": "Sales submitted by dealers: validation, consultant verification and confirmation.",
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

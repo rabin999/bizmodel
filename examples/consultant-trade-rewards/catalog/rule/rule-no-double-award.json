@@ -1,0 +1,16 @@
+{
+  "type": "rule",
+  "id": "rule-no-double-award",
+  "name": "No double award",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-rewards",
+  "kind": "invariant",
+  "expression": "count(@entity-reward, it.saleId == record.saleId) == 1",
+  "entity": "entity-reward",
+  "explanation": "A sale earns points at most once.",
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

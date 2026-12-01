@@ -1,0 +1,16 @@
+{
+  "type": "rule",
+  "id": "rule-points-per-currency-unit",
+  "name": "Points per currency unit (placeholder)",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-rewards",
+  "kind": "calculation",
+  "expression": "0.01",
+  "explanation": "PLACEHOLDER: 1 point per 100 currency units of the sale amount, only so scenarios can run.",
+  "rationale": "Not stated in the requirement: decision-points-rate is open (assumption-points-rate-placeholder).",
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

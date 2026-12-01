@@ -1,0 +1,15 @@
+{
+  "type": "rule",
+  "id": "rule-consultant-has-wallet",
+  "name": "The consultant has a wallet",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-rewards",
+  "kind": "validation",
+  "expression": "exists(case.wallet)",
+  "explanation": "Every consultant needs a wallet to receive points (assumption-wallet-exists).",
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

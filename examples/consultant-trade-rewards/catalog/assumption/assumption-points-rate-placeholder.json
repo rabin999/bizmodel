@@ -1,0 +1,18 @@
+{
+  "type": "assumption",
+  "id": "assumption-points-rate-placeholder",
+  "name": "PLACEHOLDER until decision-points-rate is answered: 1 point per 100 currency uni",
+  "revision": 1,
+  "modelFormat": 1,
+  "statement": "PLACEHOLDER until decision-points-rate is answered: 1 point per 100 currency units of the sale amount (rule-points-per-currency-unit = 0.01).",
+  "status": "open",
+  "about": [
+    "rule-points-per-currency-unit",
+    "rule-reward-points"
+  ],
+  "module": "module-rewards",
+  "provenance": {
+    "by": "assistant",
+    "request": "Now the processes: submitting a sale, awarding points, and redeeming points. Two redemptions can arrive at the same time."
+  }
+}

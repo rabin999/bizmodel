@@ -1,0 +1,39 @@
+{
+  "type": "state-machine",
+  "id": "state-machine-wallet",
+  "name": "Wallet status",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-rewards",
+  "entity": "entity-wallet",
+  "initial": "active",
+  "states": [
+    "active",
+    "frozen"
+  ],
+  "terminal": [],
+  "transitions": [
+    {
+      "id": "freeze",
+      "name": "Freeze",
+      "from": [
+        "active"
+      ],
+      "to": "frozen",
+      "actions": []
+    },
+    {
+      "id": "unfreeze",
+      "name": "Unfreeze",
+      "from": [
+        "frozen"
+      ],
+      "to": "active",
+      "actions": []
+    }
+  ],
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "module",
+  "id": "module-rewards",
+  "name": "Rewards and wallet",
+  "revision": 1,
+  "modelFormat": 1,
+  "dependencies": [
+    "module-accounts",
+    "module-sales"
+  ],
+  "description": "Reward points for confirmed sales and the consultant wallet balance.",
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

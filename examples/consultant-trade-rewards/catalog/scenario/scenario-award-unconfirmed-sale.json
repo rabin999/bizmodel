@@ -1,0 +1,73 @@
+{
+  "type": "scenario",
+  "id": "scenario-award-unconfirmed-sale",
+  "name": "No points for a sale that is not confirmed",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-rewards",
+  "process": "process-award-points",
+  "initialStore": {
+    "entity-dealer": [
+      {
+        "dealerId": "d-1",
+        "name": "Northside Motors"
+      }
+    ],
+    "entity-consultant": [
+      {
+        "consultantId": "c-1",
+        "name": "Asha",
+        "dealerId": "d-1",
+        "state": "verified"
+      },
+      {
+        "consultantId": "c-2",
+        "name": "Bikash",
+        "dealerId": "d-1",
+        "state": "registered"
+      }
+    ],
+    "entity-wallet": [
+      {
+        "walletId": "w-1",
+        "consultantId": "c-1",
+        "balance": 100,
+        "state": "active"
+      }
+    ],
+    "entity-sale": [
+      {
+        "saleId": "s-100",
+        "dealerId": "d-1",
+        "consultantId": "c-1",
+        "product": "Service plan",
+        "quantity": 5,
+        "amount": "25000.00",
+        "state": "validated"
+      }
+    ]
+  },
+  "inputs": {
+    "saleId": "s-100",
+    "consultantId": "c-1",
+    "amount": "25000.00"
+  },
+  "expected": {
+    "outcome": "failed",
+    "failureCode": "E-VALIDATION-FAILED",
+    "store": {
+      "entity-reward": {
+        "reward-s-100": null
+      },
+      "entity-wallet": {
+        "w-1": {
+          "balance": "100"
+        }
+      }
+    }
+  },
+  "provenance": {
+    "by": "assistant",
+    "request": "Add scenarios for every outcome, including the failures."
+  }
+}

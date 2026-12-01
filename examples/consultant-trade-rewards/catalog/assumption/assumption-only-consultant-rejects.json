@@ -1,0 +1,18 @@
+{
+  "type": "assumption",
+  "id": "assumption-only-consultant-rejects",
+  "name": "Only the consultant rejects a validated sale (by answering no); invalid data and",
+  "revision": 1,
+  "modelFormat": 1,
+  "statement": "Only the consultant rejects a validated sale (by answering no); invalid data and unverified consultants reject automatically (decision-who-can-reject is open).",
+  "status": "open",
+  "about": [
+    "process-submit-sale",
+    "state-machine-sale"
+  ],
+  "module": "module-sales",
+  "provenance": {
+    "by": "assistant",
+    "request": "Now the processes: submitting a sale, awarding points, and redeeming points. Two redemptions can arrive at the same time."
+  }
+}

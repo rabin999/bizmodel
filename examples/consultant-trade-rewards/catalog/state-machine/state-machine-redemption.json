@@ -1,0 +1,58 @@
+{
+  "type": "state-machine",
+  "id": "state-machine-redemption",
+  "name": "Redemption lifecycle",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-redemption",
+  "entity": "entity-redemption",
+  "initial": "requested",
+  "states": [
+    "requested",
+    "approved",
+    "rejected",
+    "paid"
+  ],
+  "terminal": [
+    "rejected",
+    "paid"
+  ],
+  "transitions": [
+    {
+      "id": "approve",
+      "name": "Approve",
+      "from": [
+        "requested"
+      ],
+      "to": "approved",
+      "actions": []
+    },
+    {
+      "id": "reject",
+      "name": "Reject",
+      "from": [
+        "requested"
+      ],
+      "to": "rejected",
+      "actions": [
+        {
+          "set": "rejectionReason",
+          "value": "case.rejectionReason"
+        }
+      ]
+    },
+    {
+      "id": "pay",
+      "name": "Pay out",
+      "from": [
+        "approved"
+      ],
+      "to": "paid",
+      "actions": []
+    }
+  ],
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

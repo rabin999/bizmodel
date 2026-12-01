@@ -1,0 +1,18 @@
+{
+  "type": "decision",
+  "id": "decision-sale-data-rules",
+  "name": "Which sale data is required, and what makes it valid?",
+  "revision": 1,
+  "modelFormat": 1,
+  "question": "Which sale data is required, and what makes it valid?",
+  "options": [
+    "amount, quantity and product as modelled",
+    "more fields (invoice, date, VIN…)"
+  ],
+  "status": "open",
+  "about": [],
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

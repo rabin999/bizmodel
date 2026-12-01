@@ -298,6 +298,9 @@ export const EXEC_ENGINE: BusinessEngine = {
         humanResponses: stored.humanResponses,
         externalResponses: stored.externalResponses,
         ...(stored.maxSteps === undefined ? {} : { maxSteps: stored.maxSteps }),
+        ...(stored.startAt === undefined ? {} : { startAt: stored.startAt }),
+        ...(stored.durations === undefined ? {} : { durations: stored.durations }),
+        ...(stored.messages === undefined ? {} : { messages: stored.messages }),
       }),
     }));
   },

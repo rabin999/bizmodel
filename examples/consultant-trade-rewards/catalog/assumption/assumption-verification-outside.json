@@ -1,0 +1,17 @@
+{
+  "type": "assumption",
+  "id": "assumption-verification-outside",
+  "name": "How a consultant account gets verified (documents, checks, who does it) is outsi",
+  "revision": 1,
+  "modelFormat": 1,
+  "statement": "How a consultant account gets verified (documents, checks, who does it) is outside this model; the model only reads whether it is verified.",
+  "status": "open",
+  "about": [
+    "state-machine-consultant"
+  ],
+  "module": "module-accounts",
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

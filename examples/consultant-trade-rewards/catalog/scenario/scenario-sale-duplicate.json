@@ -1,0 +1,86 @@
+{
+  "type": "scenario",
+  "id": "scenario-sale-duplicate",
+  "name": "Duplicate sale refused: the first sale and its points stay",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-rewards",
+  "process": "process-submit-sale",
+  "initialStore": {
+    "entity-dealer": [
+      {
+        "dealerId": "d-1",
+        "name": "Northside Motors"
+      }
+    ],
+    "entity-consultant": [
+      {
+        "consultantId": "c-1",
+        "name": "Asha",
+        "dealerId": "d-1",
+        "state": "verified"
+      },
+      {
+        "consultantId": "c-2",
+        "name": "Bikash",
+        "dealerId": "d-1",
+        "state": "registered"
+      }
+    ],
+    "entity-wallet": [
+      {
+        "walletId": "w-1",
+        "consultantId": "c-1",
+        "balance": 350,
+        "state": "active"
+      }
+    ],
+    "entity-sale": [
+      {
+        "saleId": "s-100",
+        "dealerId": "d-1",
+        "consultantId": "c-1",
+        "product": "Service plan",
+        "quantity": 5,
+        "amount": "25000.00",
+        "state": "confirmed"
+      }
+    ],
+    "entity-reward": [
+      {
+        "rewardId": "reward-s-100",
+        "saleId": "s-100",
+        "walletId": "w-1",
+        "points": 250
+      }
+    ]
+  },
+  "inputs": {
+    "saleId": "s-100",
+    "dealerId": "d-1",
+    "consultantId": "c-1",
+    "product": "Service plan",
+    "quantity": 5,
+    "amount": "25000.00"
+  },
+  "expected": {
+    "outcome": "failed",
+    "failureCode": "E-STORE-EXISTS",
+    "store": {
+      "entity-sale": {
+        "s-100": {
+          "state": "confirmed"
+        }
+      },
+      "entity-wallet": {
+        "w-1": {
+          "balance": "350"
+        }
+      }
+    }
+  },
+  "provenance": {
+    "by": "assistant",
+    "request": "Add scenarios for every outcome, including the failures."
+  }
+}

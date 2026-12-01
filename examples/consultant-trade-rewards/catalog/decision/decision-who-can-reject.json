@@ -1,0 +1,19 @@
+{
+  "type": "decision",
+  "id": "decision-who-can-reject",
+  "name": "Who may reject a submitted sale besides the consultant?",
+  "revision": 1,
+  "modelFormat": 1,
+  "question": "Who may reject a submitted sale besides the consultant?",
+  "options": [
+    "only the consultant",
+    "the dealer too",
+    "a programme administrator too"
+  ],
+  "status": "open",
+  "about": [],
+  "provenance": {
+    "by": "assistant",
+    "request": "Consultant Trade Rewards: a dealer submits a sale; sale data is validated; the consultant account is verified; the consultant confirms the sale; reward points are calculated; the wallet balance is updated. A redemption request is rejected if the requested points exceed the available wallet balance."
+  }
+}

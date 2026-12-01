@@ -1,0 +1,18 @@
+{
+  "type": "decision",
+  "id": "decision-redemption-approval",
+  "name": "Is a redemption within the balance approved automatically, or by a person?",
+  "revision": 1,
+  "modelFormat": 1,
+  "question": "Is a redemption within the balance approved automatically, or by a person?",
+  "options": [
+    "automatically when the balance allows it",
+    "by a programme administrator"
+  ],
+  "status": "open",
+  "about": [],
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

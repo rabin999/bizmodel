@@ -1,0 +1,18 @@
+{
+  "type": "assumption",
+  "id": "assumption-points-on-confirmation",
+  "name": "Points are awarded as soon as the sale is confirmed (the Sales process announces",
+  "revision": 1,
+  "modelFormat": 1,
+  "statement": "Points are awarded as soon as the sale is confirmed (the Sales process announces it; Rewards awards in its own transaction).",
+  "status": "open",
+  "about": [
+    "process-award-points",
+    "process-submit-sale"
+  ],
+  "module": "module-rewards",
+  "provenance": {
+    "by": "assistant",
+    "request": "Now the processes: submitting a sale, awarding points, and redeeming points. Two redemptions can arrive at the same time."
+  }
+}

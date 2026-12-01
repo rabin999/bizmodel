@@ -1,0 +1,16 @@
+{
+  "type": "module",
+  "id": "module-redemption",
+  "name": "Redemption",
+  "revision": 1,
+  "modelFormat": 1,
+  "dependencies": [
+    "module-accounts",
+    "module-rewards"
+  ],
+  "description": "Consultants redeem wallet points; requests above the balance are rejected.",
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}

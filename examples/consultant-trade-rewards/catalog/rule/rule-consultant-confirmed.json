@@ -1,0 +1,16 @@
+{
+  "type": "rule",
+  "id": "rule-consultant-confirmed",
+  "name": "Consultant confirmed the sale",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-sales",
+  "kind": "condition",
+  "expression": "case.confirmed == true",
+  "explanation": "The consultant answered yes.",
+  "rationale": "Requirement: the consultant confirms the sale.",
+  "provenance": {
+    "by": "assistant",
+    "request": "Keep them open for the client. Build it with placeholders and label every placeholder."
+  }
+}
