@@ -21,6 +21,8 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i < 0 ? fallback : process.argv[i + 1]; };
 const url = arg('--url', 'http://localhost:5197/');
 const shots = arg('--shots', null);
+/** README pictures (light, 1440×900): flow, simulation mid-run, validation, impact / regression, the explanation. */
+const readme = arg('--readme', null);
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
 const turns = JSON.parse(execFileSync('npx', ['tsx', 'tools/e2e-turns.ts'], { cwd: root, encoding: 'utf8' }));
 
@@ -61,6 +63,14 @@ async function shot(page, name) {
 
 async function turnsShown(page) {
   return page.locator('.ws-entry[data-kind="turn"], .ws-entry[data-kind="note"]').count();
+}
+
+async function readmeShot(page, name) {
+  if (readme === null) return;
+  mkdirSync(readme, { recursive: true });
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: join(readme, `${name}.png`) });
+  log(`  readme ${name}`);
 }
 
 async function say(page, text, steps, { wait = true } = {}) {
@@ -160,6 +170,7 @@ const before = await turnsShown(page);
 await page.locator('.ws-option').first().click();
 await page.locator('dialog.ws-dialog').waitFor({ timeout: 120_000 });
 await shot(page, 'desktop-light-explain-before-apply');
+await readmeShot(page, 'assistant-explains-change');
 await answerDialog(page, 'Apply');
 await waitTurn(page, before);
 log('applied to the draft');
@@ -170,8 +181,10 @@ await page.getByRole('tab', { name: 'Compare' }).waitFor();
 await shot(page, 'desktop-light-review-compare');
 await page.getByRole('tab', { name: 'Impact' }).click();
 await shot(page, 'desktop-light-review-impact');
+await readmeShot(page, 'review-impact-v1-v2');
 await page.getByRole('tab', { name: 'Scenarios' }).click();
 await shot(page, 'desktop-light-review-regression');
+await readmeShot(page, 'review-regression-v1-v2');
 await page.getByRole('button', { name: 'Submit for review' }).click();
 await page.getByRole('button', { name: 'Approve this revision' }).waitFor();
 await approveWhenReady(page);
@@ -188,6 +201,30 @@ await page.getByRole('radio', { name: 'Build' }).click();
 await page.getByRole('tab', { name: 'Rules' }).click();
 assert.equal(await page.getByRole('button', { name: 'Edit', exact: true }).count(), 0, 'an approved version has no editors');
 await page.locator('.ws-target-select').selectOption('main');
+
+// ── README pictures on the POC shop and the broken inventory ───────────────────────────────────
+if (readme !== null) {
+  const p = await newPage(1440, 900, 'light');
+  await p.goto(url);
+  await p.getByText('Online shop').click();
+  await p.locator('.ws-target-bar').waitFor();
+  await p.locator('.ws-tree-item', { hasText: 'Create product' }).first().click();
+  await p.locator('.ws-graph .react-flow__node').first().waitFor();
+  await readmeShot(p, 'business-flow');
+  await p.getByRole('radio', { name: 'Simulate' }).click();
+  await p.locator('.ws-sim select').first().selectOption('scenario-create-product-suspended');
+  for (let i = 0; i < 4; i++) await p.getByRole('button', { name: 'Step', exact: true }).first().click();
+  await readmeShot(p, 'simulation-suspended-user');
+  await p.goto(url);
+  await p.getByText('Inventory with a defect').click();
+  await p.locator('.ws-target-bar').waitFor();
+  await p.getByRole('radio', { name: 'Review' }).click();
+  await p.getByRole('tab', { name: 'Validation' }).click();
+  await p.locator('.ws-issue', { hasText: 'Stock never negative' }).first().waitFor({ timeout: 60_000 });
+  await p.locator('.ws-issue', { hasText: 'Stock never negative' }).first().scrollIntoViewIfNeeded();
+  await readmeShot(p, 'validation-stock-invariant');
+  await p.context().close();
+}
 
 // ── Other sizes and the dark theme (the same flows, read-only views) ───────────────────────────
 await page.context().close();
