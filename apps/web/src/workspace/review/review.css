@@ -1,0 +1,19 @@
+/* Review pieces. Uses only the shell's tokens (workspace.css), so light and dark both work. */
+.ws-review { display: flex; flex-direction: column; gap: var(--ws-space-2); min-width: 0; }
+.ws-review-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--ws-space-2); }
+.ws-review-row { display: flex; flex-direction: column; gap: var(--ws-space-1); padding: var(--ws-space-2) var(--ws-space-3); border: 1px solid var(--ws-border); border-radius: var(--ws-radius-sm); background: var(--ws-surface); min-width: 0; }
+.ws-review-row-main { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ws-space-2); min-width: 0; }
+.ws-review-meta { display: flex; flex-wrap: wrap; gap: var(--ws-space-1) var(--ws-space-3); font-size: var(--ws-text-xs); }
+.ws-review-via { overflow-wrap: anywhere; }
+.ws-review-subtitle { margin: var(--ws-space-3) 0 var(--ws-space-1); font-size: var(--ws-text-sm); font-weight: 600; color: var(--ws-text-2); }
+.ws-review-group { display: flex; flex-direction: column; }
+.ws-review-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ws-review-warn { color: var(--ws-warn); }
+.ws-review-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--ws-space-2); font-size: var(--ws-text-sm); }
+.ws-review-outcome { display: flex; flex-direction: column; }
+.ws-review-outcome [data-passed='false'] { color: var(--ws-danger); }
+.ws-review-form { display: flex; flex-direction: column; gap: var(--ws-space-2); }
+.ws-review-status[data-status='approved'], .ws-review-mark[data-mark='same'], .ws-review-change[data-change='added'] { background: var(--ws-ok-soft); color: var(--ws-ok); }
+.ws-review-status[data-status='under-review'], .ws-review-mark[data-mark='changed'], .ws-review-change[data-change='modified'], .ws-review-reach[data-reach='direct'] { background: var(--ws-warn-soft); color: var(--ws-warn); }
+.ws-review-mark[data-mark='regression'], .ws-review-change[data-change='removed'] { background: var(--ws-danger-soft); color: var(--ws-danger); }
+.ws-review-reach[data-reach='changed'], .ws-review-mark[data-mark='added'] { background: var(--ws-accent-soft); color: var(--ws-accent-strong); }
