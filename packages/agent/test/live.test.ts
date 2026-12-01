@@ -9,11 +9,11 @@ const settings = settingsFromEnv(process.env);
 const live = process.env['LIVE'] === '1' && settings !== null;
 
 describe.skipIf(!live)('live provider', () => {
-  it('creates a module and an entity through the commands', { timeout: 300_000 }, async () => {
+  it('creates a module and an entity through the commands', { timeout: 1_800_000 }, async () => {
     const ws = workingWorkspace();
-    const s = new AgentSession(ws, new OpenAICompatibleProvider(settings!), { maxRounds: 8 });
+    const s = new AgentSession(ws, new OpenAICompatibleProvider(settings!, { timeoutMs: 600_000 }), { maxRounds: 8 });
     const t = await s.send('Create a module with id module-auth named "Authentication & Users", and in it an entity with id entity-user named User, businessId userId, with fields userId (text, required, unique) and email (text, required, unique). Use the tools; do not ask questions.');
-    expect(['answer', 'limit']).toContain(t.kind);
+    expect(['answer', 'limit'], t.text).toContain(t.kind);
     const model = await ws.model();
     expect(model.catalog.modules.has('module-auth')).toBe(true);
     expect(model.catalog.entities.get('entity-user')?.fields.find((f) => f.key === 'email')?.unique).toBe(true);

@@ -5,7 +5,8 @@ Working name: **Bizmodel** (independent of the Lila brand; final name open). Sta
 (workspace shell, ADR-0005) merged; engine-to-UI integration in progress. Phase 4 built on `work/collab`
 (`packages/collab`, `packages/server`, ADR-0006; Review UI pieces in `apps/web/src/workspace/review/`, not yet
 mounted). Phase 5 core (coding-agent MCP tools, portable export, conformance) built on `work/agentapi`
-(`docs/platform/CODING_AGENTS.md`); UI deferred.
+(`docs/platform/CODING_AGENTS.md`); UI deferred. Phase 3 items 1–2 core (command layer, business agent, Q&A;
+`packages/agent`, ADR-0008) built on `work/agent`; chat panel wiring deferred.
 
 Each phase ends with a usable, tested increment and a commit. A requirement is marked done in
 `TRACEABILITY.md` only after its behaviour is verified by tests and by running it.

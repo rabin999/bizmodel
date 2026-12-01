@@ -21,6 +21,8 @@ An agent-native, executable business modeling platform, forked from Lila Modeler
   validation. Depends on `engine` (parse/IR) and `model`; never on the UI.
 - `packages/collab` (Phase 4, ADR-0006): versions (content hash), drafts, diff, impact, regression,
   merge, reviews; the `bizmodel` CLI. `packages/server`: the optional server over it (Node built-ins).
+- `packages/agent` (Phase 3, ADR-0008): the command layer over drafts, the conversational agent
+  (OpenAI-compatible tool calling, scripted `FakeProvider` for tests) and model Q&A; `bizmodel ask|chat`.
 - `packages/mcp` (upstream, extended Phase 5), `apps/web` (new shell Phase 3).
 - One command layer mutates drafts; UI, CLI, MCP and the AI agent all go through it. The agent
   proposes; deterministic code executes and validates.
