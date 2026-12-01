@@ -9,8 +9,11 @@ ADR-0006) mounted in Review mode, local single-user (history saved inside the pr
 (`docs/platform/CODING_AGENTS.md`). Final UI pass (`work/uifinal`): Build editors through the command layer,
 exploration (navigation, lifecycle, why-this-rule, approved replay, version switcher), swimlane diagram style,
 Chromium e2e of the POC (`tools/e2e-workspace.mjs`). Engine events (ADR-0010) and the Consultant
-Trade Rewards case done (2 Dec 2026). Open: Spanish for the new UI words, desktop app still opens
-the old editor, a live in-browser run with a local model.
+Trade Rewards case done (2 Dec 2026). Independent validation done and its gaps fixed (2 Dec 2026,
+`VALIDATION.md` § Fixes after validation). Open (deferred by the owner): Spanish for the new UI
+words, desktop app still opens the old editor, a live run of the assistant building a model with a
+local model; the upstream landing page `site/index.html` still describes Lila Modeler (not part of
+the product; replace or drop before publishing Pages).
 
 Each phase ends with a usable, tested increment and a commit. A requirement is marked done in
 `TRACEABILITY.md` only after its behaviour is verified by tests and by running it.
@@ -87,7 +90,7 @@ New package `packages/exec`:
 1. Final UI pass (branch work/uifinal): assistant that edits the model, Review screens, minimal editing of rules/entities/scenarios, cross-module exploration; Stripe-style React Flow diagrams without the attribution watermark; then 5 screenshots in `docs/screenshots/` added to the README and pushed.
 2. ✅ Engine (2 Dec 2026, ADR-0010): the case engine runs timers on a simulated clock (intermediate, boundary interrupting / non-interrupting, scenario `startAt`, task `durations`, timed `messages`), event-based gateways, standard loops and multi-instance (sequential / parallel), messages between processes by name and correlation key (message start events, mailbox, bounded "never arrives"), and compensation (throw, or a failing transaction, in reverse order); validation reports misuse of each; POC golden traces unchanged (`packages/exec/test/events.test.ts`).
 3. ✅ Consultant Trade Rewards model (2 Dec 2026, `examples/consultant-trade-rewards/`): dealer submits a sale, sale validated, consultant account verified, consultant confirms (7-day placeholder deadline), reward points calculated (decimal rule, placeholder rate), wallet updated; a redemption above the wallet balance is rejected, exactly the balance is paid, two at once → the second rejected. Built through the agent's command layer; `bizmodel check` 0 errors, 0 warnings (bounded), 12/12 scenarios meet their expectation; 10 open decisions and 15 assumptions recorded for the client; in the web gallery.
-4. Independent validation: an agent that did not build the work checks EXT-01 to EXT-15 and the 12 proof-of-concept demonstrations against the original prompt, runs them for real (CLI, MCP, browser), and reports passed / partial / failed with evidence; fix what fails.
+4. ✅ Independent validation (2 Dec 2026, `VALIDATION.md`): an agent that did not build the work checked EXT-01 to EXT-15 and the 12 proof-of-concept demonstrations for real (CLI, MCP, browser). Fixed after it (branch work/fixes): Bizmodel branding in the product (no Lila name or dog), expression tree depth bounded (`E-EXPR-LIMIT` instead of a stack overflow), a clear message for a `.lila` archive, a bounded check for rules that can never hold (alone or together), small UI / CLI / server wording defects, an optional MCP project root (`BIZMODEL_MCP_ROOT`). Still open: Spanish for the new UI words, the desktop app opening the new shell, a live local-model build (deferred by the owner).
 
 ## Proof-of-concept checklist (the 12 demonstrations)
 | # | Demonstration | Phase |

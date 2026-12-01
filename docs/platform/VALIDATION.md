@@ -391,3 +391,21 @@ orchestrat, scaffold, codegen → 0 files each. The server has three fixed roles
   `packages/mcp/test/business-tools.e2e.test.ts`, `apps/web/src/workspace`): **38 files,
   365 passed**, 2 skipped (the `LIVE=1` language-model tests), 0 failed.
 - Chromium e2e `tools/e2e-workspace.mjs` against this checkout: exit 0, 0 page errors.
+
+## Fixes after validation
+
+Added by the builders on 2 Dec 2026 (branch `work/fixes`); the findings above are unchanged.
+
+| Gap | What changed | Regression test |
+|---|---|---|
+| 1 Lila branding | Product name and mark are Bizmodel: Advanced header and logo, welcome, About (upstream credit kept as text), favicon and app icons from a new geometric mark (`docs/design/branding/bizmodel-mark.svg`, exported by `tools/generate-icons.mjs`), PWA manifest (`Bizmodel`, theme `#1e3a8a`), desktop `productName`, installer names, window and page titles, theme names (`Lilac Light/Dark`), BPMN `exporter`, document footers. Lila web exports removed from `web/`. Internal package names `@lila-modeler/*`, the `lila` engine CLI, the `.lila` extension and theme ids stay (ADR-0003). bpmn.io watermark kept. Checked in Chromium (welcome, workspace, Advanced: no "Lila" text, only `branding/mark.svg`) | `pwa.test.ts`, `channel.test.ts`, `About.test.tsx`, `installer.test.ts`, `iconos.test.ts` (icons are not the Lila exports), engine `ids.test.ts` |
+| 2 Stack overflow | The parser refuses syntax trees deeper than 128 (`MAX_TREE_DEPTH`) with `E-EXPR-LIMIT`, so the CLI, MCP, agent and browser refuse the same expression; the evaluator also turns a host stack overflow into `E-EXPR-LIMIT`. The validator's 1,981-term rule now gives `ERROR E-EXPR-LIMIT … more than 128 operators in one chain or nesting`, exit 1 | `expressions.test.ts`, `validation-fixes.e2e.test.ts` (CLI), `business-tools.e2e.test.ts` (MCP `accepted: false`), `commands.test.ts` (agent) |
+| 4 `.lila` archive | `bizmodel check/exec/version/impact/ask` on a `.lila` file: "… is a .lila archive; bizmodel reads a version 3 project folder …"; a missing path: "no project folder at …" | `validation-fixes.e2e.test.ts` |
+| 5 Contradictory rules | `bizmodel check` (with exploration) tries each condition, validation and invariant rule that reads plain `case.`/`record.` fields on a bounded grid of boundary values: `W-RULE-NEVER-TRUE` (never true) and `W-RULES-CONTRADICT` (an entity's validations / invariants, or one step's `validate` actions, each true somewhere but never together). Labelled bounded; rules that read stored records are not tried. Shop and Consultant Trade Rewards stay at 0 warnings | `validation.test.ts` (contradictory rules) |
+| 6 Small defects | Review keeps the Comments tab after adding a comment; "an editor may not approve"; `bizmodel chat` prints staged / refused lines as they happen (before the prompt); `bizmodel exec` text shows field values (`update entity-stock/s1: available: "3" → "1", reserved: "0" → "2"`) | `Workspace.review.test.tsx`, `server.test.ts`, agent `cli.test.ts`, exec `poc.e2e.test.ts` |
+| 8 Traceability | EXT-05 marked done with the change-tracing evidence; EXT-04, EXT-08, EXT-15 rows updated | — |
+| 10 MCP paths | Optional `BIZMODEL_MCP_ROOT` confines business project folders (default unchanged) | `business-tools.e2e.test.ts` |
+
+Still open (deferred by the owner): gap 3 (a live local model building a model), gap 7 (desktop
+app opening the new shell; Spanish for the new UI words). Gap 9 (timing-sensitive upstream tests
+under load) is unchanged.
