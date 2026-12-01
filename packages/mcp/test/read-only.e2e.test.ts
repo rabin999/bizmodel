@@ -120,12 +120,25 @@ test('#645: the tools that only read declare readOnlyHint, and the rest do not',
   const readOnly = tools.filter((tool) => tool.annotations?.readOnlyHint === true).map((tool) => tool.name).sort();
   expect(readOnly).toEqual([
     'describe_process',
+    'get_business_scenarios',
+    'get_entities',
+    'get_executable_process',
+    'get_feature_slice',
+    'get_model_structure',
+    'get_module',
+    'get_module_dependencies',
     'get_process_bpmn',
+    'get_process_contracts',
     'get_process_outline',
     'get_project',
     'get_raci_matrix',
+    'get_rules',
     'get_scenario',
+    'get_state_machines',
+    'propose_model_change',
+    'simulate_business_case',
     'validate_bpmn',
+    'validate_model',
   ]);
   // #645: compare_scenarios describes its own summary, not run_simulation's.
   const detail = (name: string): string =>

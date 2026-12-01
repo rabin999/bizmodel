@@ -3,7 +3,7 @@
 > Read this in: [Español](es/MCP.md)
 
 `packages/mcp` (`@lila-modeler/mcp`) provides a stdio [MCP](https://modelcontextprotocol.io) server
-backed by `@lila-modeler/engine`. Its twenty-five tools reuse the CLI validation and simulation pipeline — see
+backed by `@lila-modeler/engine`. Its twenty-five process tools reuse the CLI validation and simulation pipeline (fourteen more read and change the business model: [Business model tools](#business-model-tools-bizmodel)) — see
 [`docs/CLI.md`](CLI.md) for the same pipeline driven from a terminal instead of an MCP client.
 
 For the whole flow an agent follows — interview, outline, scenario, run, document, and seeing the
@@ -144,6 +144,106 @@ Supported operations are `add`, `replace`, `remove` and `test`, with RFC 6901 po
 `/resources/cajero/capacity`. `move` and `copy` are unsupported. Invalid operations, out-of-range
 probabilities, nonpositive capacity, unknown resources and unknown BPMN IDs return
 `isError: true` without writing anything. Both modes validate the final candidate before writing.
+
+## Business model tools (Bizmodel)
+
+Fourteen more tools read and change the **business model** of a version 3 project folder
+(`lila-project.json`, `processes/<slug>/model.bpmn`, `catalog/<type>/<id>.json`) through
+`@bizmodel/exec`. `project` is the folder path (relative to the server's working directory), not a
+`.lila` file. Unknown ids are errors that list the known ids. How a coding agent uses them, the
+portable export and conformance: [`docs/platform/CODING_AGENTS.md`](platform/CODING_AGENTS.md).
+
+- **`get_model_structure({ project, locale? })`** name, modules with their declared dependencies, processes
+  (id, slug, name, module, binding), object counts and load problems.
+- **`get_module({ project, module, locale? })`** the module, its processes, the ids of the objects it owns,
+  and its declared and actual cross-module dependencies.
+- **`get_executable_process({ project, process, locale? })`** every step with its BPMN type, lane and binding
+  (actions, call, fail, transaction), the outgoing flows with their condition rules, the decisions
+  with their options, the contract and the called processes.
+- **`get_entities({ project, module?, entity?, locale? })`** entities and their relationships (reference
+  fields, `onDelete`), each with its state machine.
+- **`get_state_machines({ project, module?, entity?, locale? })`** states, initial, terminal, transitions
+  with guards and actions.
+- **`get_rules({ project, module?, kind?, locale? })`** rules with the ids of the objects that use them.
+- **`get_process_contracts({ project, process?, locale? })`** inputs and outputs of each process and the call
+  activities that call it, with their mappings.
+- **`get_module_dependencies({ project, locale? })`** per module: declared, actually used (each reference),
+  used by; plus every undeclared use.
+- **`get_business_scenarios({ project, process?, module?, scenario?, acceptance?, locale? })`** stored
+  scenarios with their expected outcomes; `acceptance: true` adds the derived acceptance cases.
+- **`validate_model({ project, explore?, locale? })`** the semantic validation with the bounded exploration
+  (never exhaustive).
+- **`get_feature_slice({ project, id, locale? })`** one process (or entity, state machine, rule, process
+  binding) plus exactly its transitive dependencies — called processes, bindings, contracts,
+  entities, machines, rules — and nothing else, with the reason each object is in it.
+- **`simulate_business_case({ project, scenario?, process?, inputs?, initialStore?, humanResponses?, externalResponses?, maxSteps?, trace?, locale? })`**
+  runs a stored scenario (compared with its expectation) or an ad-hoc case and returns the result
+  with its trace. Simulated external calls are never performed.
+- **`propose_model_change({ project, operations, explore?, locale? })`** applies `create`, `replace`,
+  `update` and `delete` operations on catalog objects in memory, all or none, and validates them:
+  each object before and after, the issues introduced and resolved, `accepted`. Writes nothing.
+- **`apply_model_change({ project, operations, explore?, locale? })`** the same, then writes an accepted
+  change to the draft folder. Approved versions never change: a folder inside
+  `versions/approved/`, a read-only file, or anything an extra approval check refuses is listed in
+  `refusedBy` and nothing is written.
+
+```json
+{ "name": "get_model_structure", "arguments": { "project": "examples/poc-business/shop" } }
+```
+
+```json
+{ "name": "get_module", "arguments": { "project": "examples/poc-business/shop", "module": "module-inventory" } }
+```
+
+```json
+{ "name": "get_executable_process", "arguments": { "project": "examples/poc-business/shop", "process": "process-reserve-stock" } }
+```
+
+```json
+{ "name": "get_entities", "arguments": { "project": "examples/poc-business/shop", "module": "module-inventory" } }
+```
+
+```json
+{ "name": "get_state_machines", "arguments": { "project": "examples/poc-business/shop", "entity": "entity-reservation" } }
+```
+
+```json
+{ "name": "get_rules", "arguments": { "project": "examples/poc-business/shop", "kind": "invariant" } }
+```
+
+```json
+{ "name": "get_process_contracts", "arguments": { "project": "examples/poc-business/shop", "process": "process-authorize-seller" } }
+```
+
+```json
+{ "name": "get_module_dependencies", "arguments": { "project": "examples/poc-business/shop" } }
+```
+
+```json
+{ "name": "get_business_scenarios", "arguments": { "project": "examples/poc-business/shop", "process": "process-reserve-stock", "acceptance": true } }
+```
+
+```json
+{ "name": "validate_model", "arguments": { "project": "examples/poc-business/broken-inventory" } }
+```
+
+```json
+{ "name": "get_feature_slice", "arguments": { "project": "examples/poc-business/shop", "id": "process-reserve-stock" } }
+```
+
+```json
+{ "name": "simulate_business_case", "arguments": { "project": "examples/poc-business/shop", "scenario": "scenario-reserve-above-stock", "trace": false } }
+```
+
+```json
+{ "name": "propose_model_change", "arguments": { "project": "drafts/shop", "operations": [
+  { "op": "update", "id": "rule-quantity-positive", "set": { "expression": "case.quantity > 0 and case.quantity <= 100" }, "baseRevision": 1 }] } }
+```
+
+```json
+{ "name": "apply_model_change", "arguments": { "project": "drafts/shop", "operations": [
+  { "op": "update", "id": "rule-quantity-positive", "set": { "explanation": "Between 1 and 100 units." }, "baseRevision": 1 }] } }
+```
 
 ## A `.lila` as input
 

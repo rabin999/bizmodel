@@ -48,10 +48,11 @@ afterAll(async () => {
   rmSync(temp, { recursive: true, force: true });
 });
 
-test('`lila mcp` sirve sus tools por stdio', async () => {
+test('`lila mcp` sirve sus tools por stdio (25 de procesos + 14 del modelo de negocio, Bizmodel EXT-12)', async () => {
   const { tools } = await client.listTools();
   expect(tools.map((tool) => tool.name).sort()).toEqual([
     'annotate_element',
+    'apply_model_change',
     'compare_scenarios',
     'create_process',
     'create_project',
@@ -64,18 +65,31 @@ test('`lila mcp` sirve sus tools por stdio', async () => {
     'export_document',
     'export_results',
     'export_scenario_template',
+    'get_business_scenarios',
+    'get_entities',
+    'get_executable_process',
+    'get_feature_slice',
+    'get_model_structure',
+    'get_module',
+    'get_module_dependencies',
     'get_process_bpmn',
+    'get_process_contracts',
     'get_process_outline',
     'get_project',
     'get_raci_matrix',
+    'get_rules',
     'get_scenario',
+    'get_state_machines',
     'import_scenario_sheet',
     'patch_scenario',
+    'propose_model_change',
     'put_process_bpmn',
     'rename_process',
     'rename_scenario',
     'run_simulation',
+    'simulate_business_case',
     'validate_bpmn',
+    'validate_model',
   ]);
 }, 120_000);
 

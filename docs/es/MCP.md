@@ -3,7 +3,7 @@
 > Leer en: [English](../MCP.md)
 
 `packages/mcp` (`@lila-modeler/mcp`) es un servidor [MCP](https://modelcontextprotocol.io) por stdio sobre
-`@lila-modeler/engine`, sin lógica propia: veinticinco tools, sobre el mismo pipeline de validación y
+`@lila-modeler/engine`, sin lógica propia: veinticinco tools de procesos (y catorce más del modelo de negocio: [Tools del modelo de negocio](#tools-del-modelo-de-negocio-bizmodel)), sobre el mismo pipeline de validación y
 simulación que la CLI — ver [`docs/es/CLI.md`](CLI.md) para ese mismo pipeline manejado desde una
 terminal en vez de un cliente MCP.
 
@@ -175,6 +175,108 @@ siguientes en [Herramientas de modelado para agentes](#herramientas-de-modelado-
 
 Toda tool que recibe un modelo acepta también un proyecto `.lila`: ver
 [Un `.lila` como entrada](#un-lila-como-entrada).
+
+## Tools del modelo de negocio (Bizmodel)
+
+Catorce tools más leen y cambian el **modelo de negocio** de una carpeta de proyecto versión 3
+(`lila-project.json`, `processes/<slug>/model.bpmn`, `catalog/<tipo>/<id>.json`) con
+`@bizmodel/exec`. `project` es la ruta de la carpeta (relativa al directorio de trabajo del
+servidor), no un `.lila`. Un id desconocido es un error que lista los ids conocidos. Cómo las usa un
+agente de código, la exportación portable y la conformidad:
+[`docs/platform/CODING_AGENTS.md`](../platform/CODING_AGENTS.md) (en inglés).
+
+- **`get_model_structure({ project, locale? })`** nombre, módulos con sus dependencias declaradas, procesos
+  (id, slug, nombre, módulo, binding), cantidades de objetos y problemas de carga.
+- **`get_module({ project, module, locale? })`** el módulo, sus procesos, los ids de sus objetos y sus
+  dependencias entre módulos declaradas y reales.
+- **`get_executable_process({ project, process, locale? })`** cada paso con su tipo BPMN, carril y binding
+  (acciones, llamada, fallo, transacción), los flujos de salida con sus reglas de condición, las
+  decisiones con sus opciones, el contrato y los procesos que llama.
+- **`get_entities({ project, module?, entity?, locale? })`** entidades y sus relaciones (campos de
+  referencia, `onDelete`), cada una con su máquina de estados.
+- **`get_state_machines({ project, module?, entity?, locale? })`** estados, inicial, finales, transiciones
+  con guardas y acciones.
+- **`get_rules({ project, module?, kind?, locale? })`** reglas con los ids de los objetos que las usan.
+- **`get_process_contracts({ project, process?, locale? })`** entradas y salidas de cada proceso y las
+  actividades de llamada que lo llaman, con sus mapeos.
+- **`get_module_dependencies({ project, locale? })`** por módulo: declaradas, usadas de verdad (cada
+  referencia), usado por; y cada uso no declarado.
+- **`get_business_scenarios({ project, process?, module?, scenario?, acceptance?, locale? })`** escenarios
+  guardados con sus resultados esperados; `acceptance: true` agrega los casos de aceptación
+  derivados.
+- **`validate_model({ project, explore?, locale? })`** la validación semántica con la exploración acotada
+  (nunca exhaustiva).
+- **`get_feature_slice({ project, id, locale? })`** un proceso (o entidad, máquina, regla, binding) y
+  exactamente sus dependencias transitivas —procesos llamados, bindings, contratos, entidades,
+  máquinas, reglas— y nada más, con el motivo de cada objeto.
+- **`simulate_business_case({ project, scenario?, process?, inputs?, initialStore?, humanResponses?, externalResponses?, maxSteps?, trace?, locale? })`**
+  corre un escenario guardado (comparado con lo esperado) o un caso suelto y devuelve el resultado
+  con su traza. Las llamadas externas simuladas nunca se ejecutan.
+- **`propose_model_change({ project, operations, explore?, locale? })`** aplica operaciones `create`,
+  `replace`, `update` y `delete` sobre objetos del catálogo en memoria, todas o ninguna, y las
+  valida: cada objeto antes y después, los problemas que agrega y quita, `accepted`. No escribe.
+- **`apply_model_change({ project, operations, explore?, locale? })`** lo mismo y, si se acepta, lo escribe
+  en la carpeta del borrador. Una versión aprobada nunca cambia: una carpeta dentro de
+  `versions/approved/`, un archivo de solo lectura o lo que rechace un control de aprobación extra
+  queda en `refusedBy` y no se escribe nada.
+
+```json
+{ "name": "get_model_structure", "arguments": { "project": "examples/poc-business/shop" } }
+```
+
+```json
+{ "name": "get_module", "arguments": { "project": "examples/poc-business/shop", "module": "module-inventory" } }
+```
+
+```json
+{ "name": "get_executable_process", "arguments": { "project": "examples/poc-business/shop", "process": "process-reserve-stock" } }
+```
+
+```json
+{ "name": "get_entities", "arguments": { "project": "examples/poc-business/shop", "module": "module-inventory" } }
+```
+
+```json
+{ "name": "get_state_machines", "arguments": { "project": "examples/poc-business/shop", "entity": "entity-reservation" } }
+```
+
+```json
+{ "name": "get_rules", "arguments": { "project": "examples/poc-business/shop", "kind": "invariant" } }
+```
+
+```json
+{ "name": "get_process_contracts", "arguments": { "project": "examples/poc-business/shop", "process": "process-authorize-seller" } }
+```
+
+```json
+{ "name": "get_module_dependencies", "arguments": { "project": "examples/poc-business/shop" } }
+```
+
+```json
+{ "name": "get_business_scenarios", "arguments": { "project": "examples/poc-business/shop", "process": "process-reserve-stock", "acceptance": true } }
+```
+
+```json
+{ "name": "validate_model", "arguments": { "project": "examples/poc-business/broken-inventory" } }
+```
+
+```json
+{ "name": "get_feature_slice", "arguments": { "project": "examples/poc-business/shop", "id": "process-reserve-stock" } }
+```
+
+```json
+{ "name": "simulate_business_case", "arguments": { "project": "examples/poc-business/shop", "scenario": "scenario-reserve-above-stock", "trace": false } }
+```
+
+```json
+{ "name": "propose_model_change", "arguments": { "project": "borradores/shop", "operations": [
+  { "op": "update", "id": "rule-quantity-positive", "set": { "expression": "case.quantity > 0 and case.quantity <= 100" }, "baseRevision": 1 }] } }
+```
+
+```json
+{ "name": "apply_model_change", "arguments": { "project": "borradores/shop", "operations": [
+  { "op": "update", "id": "rule-quantity-positive", "set": { "explanation": "Entre 1 y 100 unidades." }, "baseRevision": 1 }] } }
+```
 
 ## Un `.lila` como entrada
 
