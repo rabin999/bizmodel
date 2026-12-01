@@ -128,7 +128,7 @@ describe('docs/CLI.md examples run as documented', () => {
 
 describe('README', () => {
   test('links docs/CLI.md', () => {
-    const readme = readFileSync(join(repoRoot, 'README.md'), 'utf8');
+    const readme = readFileSync(join(repoRoot, 'docs/upstream/README.lila.md'), 'utf8');
     expect(readme).toContain('docs/CLI.md');
   });
 });

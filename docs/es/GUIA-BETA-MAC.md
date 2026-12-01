@@ -3,7 +3,7 @@
 > Leer en: [English](../BETA-MAC-GUIDE.md)
 
 ¿Usas Windows? Mira la [guía para probar en Windows](GUIA-PROBADOR-WINDOWS.md). El estado por
-plataforma está en el [README](../../README.es.md#app-de-escritorio).
+plataforma está en el [README](../upstream/README.lila.es.md#app-de-escritorio).
 
 Esta guía describe la app de escritorio (1.0.2); parte de la beta verificada sobre el SHA `358353d` (2026-09-07),
 con el branding y la instalación actualizados el 2026-09-14: `DesktopStore` ya está conectado en `main.tsx`

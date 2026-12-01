@@ -8,7 +8,7 @@ const walk = (dir) =>
     const p = join(dir, n);
     return statSync(p).isDirectory() ? walk(p) : p.endsWith('.md') ? [p] : [];
   });
-const files = ['README.md', 'README.es.md', ...walk('docs')];
+const files = ['README.md', ...walk('docs')];
 let checked = 0;
 const broken = [];
 for (const file of files) {

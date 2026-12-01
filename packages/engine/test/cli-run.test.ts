@@ -510,7 +510,7 @@ describe('README · el ejemplo de `lila run` (LILA-188)', () => {
     'el escenario documentado sí produce las extras que el texto promete',
     async () => {
       const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
-      const readme = readFileSync(join(repositoryRoot, 'README.md'), 'utf8');
+      const readme = readFileSync(join(repositoryRoot, 'docs/upstream/README.lila.md'), 'utf8');
       // El único bloque `npx lila run` del README; el texto que lo precede promete tablas
       // Bizagi *más* las extras de Lila (cuellos de botella, costo por caso), así que el
       // ejemplo tiene que correr sobre un escenario con recursos y costos, no de nivel 1–2.

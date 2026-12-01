@@ -11,7 +11,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/Licencia-Apache--2.0-1a7f37" alt="Licencia: Apache-2.0"></a>
 </p>
 
-Leer en: [English](README.md)
+Leer en: [English](../../README.md)
 
 ## Qué es Lila Modeler
 
@@ -24,10 +24,10 @@ públicos documentados; no es un sustituto directo (ver
 
 El núcleo del motor no tiene dependencias y corre igual en Node, en un Web Worker del navegador y
 detrás de un servidor MCP. Los contratos —el IR del proceso, el formato de escenario y el de
-resultados— están documentados en [`docs/`](docs/) antes que el código, y son la parte del
+resultados— están documentados en [`docs/`](../../docs/) antes que el código, y son la parte del
 proyecto que se mantiene estable.
 
-![Modo Modelar: editor bpmn-js con paleta agrupada, minimapa y marcadores de validación](docs/design/en/model.png)
+![Modo Modelar: editor bpmn-js con paleta agrupada, minimapa y marcadores de validación](../../docs/design/en/model.png)
 
 ## Funciones
 
@@ -92,16 +92,16 @@ archivo `SHA256SUMS` para verificarlos. Cómo está cada plataforma:
   **Ajustes del Sistema ▸ Privacidad y seguridad** y pulsa **Abrir de todos modos** junto al mensaje
   que nombra la app, luego confirma **Abrir**. En macOS más antiguo, Control-clic sobre la app ▸
   **Abrir** ▸ **Abrir** funciona directamente. No desactives Gatekeeper para evitar esto.
-  [`docs/es/GUIA-BETA-MAC.md`](docs/es/GUIA-BETA-MAC.md) explica el flujo completo, incluida la
+  [`docs/es/GUIA-BETA-MAC.md`](../../docs/es/GUIA-BETA-MAC.md) explica el flujo completo, incluida la
   verificación del checksum.
 - **Windows** — el canal principal es la **app web instalada desde Chrome o Edge**
-  ([ADR-031](docs/es/DECISIONS.md)): abre <https://alambritodito.github.io/lila-modeler/app/> y luego
+  ([ADR-031](../../docs/es/DECISIONS.md)): abre <https://alambritodito.github.io/lila-modeler/app/> y luego
   **Instalar Lila Modeler** (el icono de instalar a la derecha de la barra de direcciones en Chrome;
   **⋯ ▸ Aplicaciones ▸ Instalar este sitio como una aplicación** en Edge). Tiene su propia ventana y
   su entrada en el menú Inicio, abre archivos `.lila` con doble clic, guarda sobre el mismo archivo y
   funciona sin conexión una vez abierta. Sin instalador, sin permisos de administrador, sin aviso de
   SmartScreen. Todavía no se ha probado en una máquina Windows real:
-  [`docs/es/GUIA-PROBADOR-WINDOWS-PWA.md`](docs/es/GUIA-PROBADOR-WINDOWS-PWA.md) guía paso a paso a
+  [`docs/es/GUIA-PROBADOR-WINDOWS-PWA.md`](../../docs/es/GUIA-PROBADOR-WINDOWS-PWA.md) guía paso a paso a
   quien no es desarrollador y termina con una plantilla de reporte.
 - **Instalador de Windows (x64, secundario)** — `Lila-Modeler-1.0.2-win-x64.exe`, el instalador NSIS construido por CI.
   **No está firmado** y **todavía no se ha probado en una máquina Windows real**: nadie lo ha
@@ -109,7 +109,7 @@ archivo `SHA256SUMS` para verificarlos. Cómo está cada plataforma:
   «Windows protegió su PC»; **Más información ▸ Ejecutar de todas formas** permite continuar.
   SignPath Foundation rechazó firmar el instalador hasta que el proyecto tenga usuarios, así que no
   hay un build firmado de Windows que prometer. ¿Quieres ser quien lo pruebe primero?
-  [`docs/es/GUIA-PROBADOR-WINDOWS.md`](docs/es/GUIA-PROBADOR-WINDOWS.md) está escrita para quien no es
+  [`docs/es/GUIA-PROBADOR-WINDOWS.md`](../../docs/es/GUIA-PROBADOR-WINDOWS.md) está escrita para quien no es
   desarrollador y termina con una plantilla de reporte.
 - **Linux** — CI construye un AppImage, sin probar y no adjunto al release.
 - **Web** — funciona en el navegador; Chrome es el que se ha probado. La aceptación en Safari está
@@ -184,9 +184,9 @@ Task_TomarPedido  Take order  Average time (waiting for resource)  0.234564     
 `--json` y `--xlsx` funcionan en `run` y en `compare`; `--csv` solo en `run`; `--all` muestra
 todas las métricas en `compare`. `--lang en|es` (en cualquier posición) elige el idioma de la
 salida; `--help` en cualquier subcomando lista las opciones. Formatos:
-[`docs/es/SCENARIO_FORMAT.md`](docs/es/SCENARIO_FORMAT.md),
-[`docs/es/RESULTS_FORMAT.md`](docs/es/RESULTS_FORMAT.md). Referencia completa, códigos de salida
-y una sección «para agentes»: [`docs/es/CLI.md`](docs/es/CLI.md).
+[`docs/es/SCENARIO_FORMAT.md`](../../docs/es/SCENARIO_FORMAT.md),
+[`docs/es/RESULTS_FORMAT.md`](../../docs/es/RESULTS_FORMAT.md). Referencia completa, códigos de salida
+y una sección «para agentes»: [`docs/es/CLI.md`](../../docs/es/CLI.md).
 
 ### MCP
 
@@ -204,18 +204,18 @@ claude mcp add lila -- npx -y @lila-modeler/mcp
 Los demás clientes llevan `"command": "npx"` y `"args": ["-y", "@lila-modeler/mcp"]`. Desde un clon,
 `lila mcp` arranca el mismo servidor, y el repo trae un `.mcp.json` de proyecto, así que abrir Claude
 Code en la raíz del repo lo registra solo. Contratos de cada tool y límites conocidos (sin cancelación; todo I/O contra el
-disco del servidor) en [`docs/es/MCP.md`](docs/es/MCP.md), con la configuración para Claude Desktop,
-Codex y Hermes Agent. La [guía para agentes](docs/es/GUIA-AGENTES.md) recorre el flujo completo de un
+disco del servidor) en [`docs/es/MCP.md`](../../docs/es/MCP.md), con la configuración para Claude Desktop,
+Codex y Hermes Agent. La [guía para agentes](../../docs/es/GUIA-AGENTES.md) recorre el flujo completo de un
 agente: entrevista, esquema, escenario, corrida, documento y la app abierta que se recarga sola.
 
 ## Cómo se compara con Bizagi Modeler
 
 Lila reproduce el flujo de simulación de Bizagi y contrasta sus números con los cuatro ejemplos
 que Bizagi publica (niveles 1–4) con una tolerancia de ±5 %
-([test](packages/engine/test/bizagi-parity.test.ts)). Es un criterio interno de validación, no una
+([test](../../packages/engine/test/bizagi-parity.test.ts)). Es un criterio interno de validación, no una
 promesa de paridad: el checklist completo, con cada diferencia documentada y su causa, está en
-[`docs/es/BIZAGI_PARITY.md`](docs/es/BIZAGI_PARITY.md); el mapa pantalla por pantalla para
-usuarios, en [`docs/es/COMING-FROM-BIZAGI.md`](docs/es/COMING-FROM-BIZAGI.md).
+[`docs/es/BIZAGI_PARITY.md`](../../docs/es/BIZAGI_PARITY.md); el mapa pantalla por pantalla para
+usuarios, en [`docs/es/COMING-FROM-BIZAGI.md`](../../docs/es/COMING-FROM-BIZAGI.md).
 
 | Capacidad | Bizagi Modeler | Lila Modeler |
 |---|---|---|
@@ -239,7 +239,7 @@ usuarios, en [`docs/es/COMING-FROM-BIZAGI.md`](docs/es/COMING-FROM-BIZAGI.md).
 - **Perfil BPMN soportado**: start/end (none y terminate), timer intermedio, timer de borde
   (interruptor o no), compuerta basada en eventos con ramas de tiempo o de mensaje, tareas (todas
   las variantes), call activity, tarea o call activity multi-instancia, subproceso embebido, compuertas XOR/OR/AND, lanes y pools. Lo demás es un error de validación explícito, nunca un fallo silencioso
-  ([`docs/es/SEMANTICS.md`](docs/es/SEMANTICS.md) §§ 2–3).
+  ([`docs/es/SEMANTICS.md`](../../docs/es/SEMANTICS.md) §§ 2–3).
 - **Los calendarios conservan el offset UTC de `run.start`**: hay recurrencia semanal, mensual y
   anual y festivos, pero no zona horaria por calendario ni horario de verano (`timezone` es un
   campo reservado).
@@ -262,35 +262,35 @@ usuarios, en [`docs/es/COMING-FROM-BIZAGI.md`](docs/es/COMING-FROM-BIZAGI.md).
 
 El inglés es el idioma base; las versiones en español viven en `docs/es/`.
 
-- [`SEMANTICS.md`](docs/es/SEMANTICS.md) — perfil BPMN soportado y semántica exacta del motor.
-- [`SCENARIO_FORMAT.md`](docs/es/SCENARIO_FORMAT.md) — el escenario JSON.
-- [`RESULTS_FORMAT.md`](docs/es/RESULTS_FORMAT.md) — resultados, CSV y XLSX.
-- [`PROJECT_FORMAT.md`](docs/es/PROJECT_FORMAT.md) — la carpeta de proyecto y el archivo `.lila`.
-- [`BPMN_EXTENSION.md`](docs/es/BPMN_EXTENSION.md) — el namespace `lila:` y la política de ids.
-- [`GUIA-AGENTES.md`](docs/es/GUIA-AGENTES.md) — el flujo de un agente, de una entrevista a un documento.
-- [`CLI.md`](docs/es/CLI.md) — la línea de comandos `lila`: cada subcomando, códigos de salida y
+- [`SEMANTICS.md`](../../docs/es/SEMANTICS.md) — perfil BPMN soportado y semántica exacta del motor.
+- [`SCENARIO_FORMAT.md`](../../docs/es/SCENARIO_FORMAT.md) — el escenario JSON.
+- [`RESULTS_FORMAT.md`](../../docs/es/RESULTS_FORMAT.md) — resultados, CSV y XLSX.
+- [`PROJECT_FORMAT.md`](../../docs/es/PROJECT_FORMAT.md) — la carpeta de proyecto y el archivo `.lila`.
+- [`BPMN_EXTENSION.md`](../../docs/es/BPMN_EXTENSION.md) — el namespace `lila:` y la política de ids.
+- [`GUIA-AGENTES.md`](../../docs/es/GUIA-AGENTES.md) — el flujo de un agente, de una entrevista a un documento.
+- [`CLI.md`](../../docs/es/CLI.md) — la línea de comandos `lila`: cada subcomando, códigos de salida y
   una sección «para agentes».
-- [`MCP.md`](docs/es/MCP.md) — el servidor MCP y sus veinticinco tools.
-- [`THEMES.md`](docs/es/THEMES.md) — el formato de tema.
-- [`DECISIONS.md`](docs/es/DECISIONS.md) — registros de decisiones de arquitectura (ADR-001 …
+- [`MCP.md`](../../docs/es/MCP.md) — el servidor MCP y sus veinticinco tools.
+- [`THEMES.md`](../../docs/es/THEMES.md) — el formato de tema.
+- [`DECISIONS.md`](../../docs/es/DECISIONS.md) — registros de decisiones de arquitectura (ADR-001 …
   ADR-032).
-- [`ROADMAP.md`](docs/es/ROADMAP.md) — el roadmap organizacional: repositorio, catálogo, tablas,
+- [`ROADMAP.md`](../../docs/es/ROADMAP.md) — el roadmap organizacional: repositorio, catálogo, tablas,
   RACI, Insights, mapas, riesgos y gobierno planeados; brechas actuales y aceptación por fases
-  (notas de investigación en [`docs/es/research/`](docs/es/research/README.md)).
-- [`REPOSITORY_CONTRACT.md`](docs/es/REPOSITORY_CONTRACT.md) — el contrato del repositorio (RM-01,
+  (notas de investigación en [`docs/es/research/`](../../docs/es/research/README.md)).
+- [`REPOSITORY_CONTRACT.md`](../../docs/es/REPOSITORY_CONTRACT.md) — el contrato del repositorio (RM-01,
   ADR-032): versión 3 con objetos de catálogo, identidad, adjuntos y almacenamiento por objeto,
   planeada.
-- [`BIZAGI_PARITY.md`](docs/es/BIZAGI_PARITY.md) — checklist de comportamiento de referencia y
+- [`BIZAGI_PARITY.md`](../../docs/es/BIZAGI_PARITY.md) — checklist de comportamiento de referencia y
   diferencias documentadas.
-- [`COMING-FROM-BIZAGI.md`](docs/es/COMING-FROM-BIZAGI.md) — guía pantalla por pantalla para
+- [`COMING-FROM-BIZAGI.md`](../../docs/es/COMING-FROM-BIZAGI.md) — guía pantalla por pantalla para
   usuarios de Bizagi.
-- [`GUIA-BETA-MAC.md`](docs/es/GUIA-BETA-MAC.md) — instalar la app de escritorio sin firma en macOS.
-- [`GUIA-PROBADOR-WINDOWS-PWA.md`](docs/es/GUIA-PROBADOR-WINDOWS-PWA.md) — instalar la app web en Windows desde Chrome o Edge, abrir y guardar archivos `.lila`, y reportar qué pasa.
-- [`GUIA-PROBADOR-WINDOWS.md`](docs/es/GUIA-PROBADOR-WINDOWS.md) — probar el instalador de Windows, sin firmar y sin probar, y reportar qué pasa.
-- [`EXAMPLES_POLICY.md`](docs/es/EXAMPLES_POLICY.md), [`ORACLES.md`](docs/es/ORACLES.md),
-  [`PAGES.md`](docs/PAGES.md) — política de ejemplos, oráculos de test, despliegue de Pages (este
+- [`GUIA-BETA-MAC.md`](../../docs/es/GUIA-BETA-MAC.md) — instalar la app de escritorio sin firma en macOS.
+- [`GUIA-PROBADOR-WINDOWS-PWA.md`](../../docs/es/GUIA-PROBADOR-WINDOWS-PWA.md) — instalar la app web en Windows desde Chrome o Edge, abrir y guardar archivos `.lila`, y reportar qué pasa.
+- [`GUIA-PROBADOR-WINDOWS.md`](../../docs/es/GUIA-PROBADOR-WINDOWS.md) — probar el instalador de Windows, sin firmar y sin probar, y reportar qué pasa.
+- [`EXAMPLES_POLICY.md`](../../docs/es/EXAMPLES_POLICY.md), [`ORACLES.md`](../../docs/es/ORACLES.md),
+  [`PAGES.md`](../../docs/PAGES.md) — política de ejemplos, oráculos de test, despliegue de Pages (este
   último en inglés).
-- [`RELEASING.md`](docs/RELEASING.md) — cortar una versión y publicar `@lila-modeler/engine` en npm (en
+- [`RELEASING.md`](../../docs/RELEASING.md) — cortar una versión y publicar `@lila-modeler/engine` en npm (en
   inglés).
 - `LILA_MODELER_ESTRUCTURA.md` — estructura del proyecto e hitos; `BACKLOG.md` — desglose del
   trabajo (los tickets viven en GitHub Issues).
@@ -309,12 +309,12 @@ El inglés es el idioma base; las versiones en español viven en `docs/es/`.
   eventos).
 - **#497** — el repositorio organizacional al estilo de ADONIS (catálogo, RACI, mapas de procesos,
   riesgos y controles), que empieza tras la épica de agentes #527: ver
-  [`docs/es/ROADMAP.md`](docs/es/ROADMAP.md).
+  [`docs/es/ROADMAP.md`](../../docs/es/ROADMAP.md).
 
 ## Cómo contribuir
 
-Ver [`CONTRIBUTING.md`](CONTRIBUTING.md) (setup, checks, proceso de PR; en inglés) y
-[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md). Antes de tocar el motor, lee `docs/es/SEMANTICS.md`,
+Ver [`CONTRIBUTING.md`](../../CONTRIBUTING.md) (setup, checks, proceso de PR; en inglés) y
+[`CODE_OF_CONDUCT.md`](../../CODE_OF_CONDUCT.md). Antes de tocar el motor, lee `docs/es/SEMANTICS.md`,
 `docs/es/SCENARIO_FORMAT.md` y `docs/es/RESULTS_FORMAT.md`. Reglas del repo (cabecera de `BACKLOG.md`):
 
 1. `packages/engine/src/core/` no importa nada fuera de `core/`.
@@ -327,10 +327,10 @@ Antes de abrir un PR: `npm run typecheck && npm test && npm run check:links`.
 
 ## Licencia y NOTICE
 
-Apache-2.0, ver [`LICENSE`](LICENSE). Copyright 2026 Perfer Process; el nombre Lila y sus logos
-están sujetos a [`NOTICE`](NOTICE). `examples/bizagi-exports/` es CC BY 3.0 del BPMN MIWG (ver
-[su README](examples/bizagi-exports/README.md)). Las dependencias de tiempo de ejecución y sus
-licencias están en [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md); el editor es
+Apache-2.0, ver [`LICENSE`](../../LICENSE). Copyright 2026 Perfer Process; el nombre Lila y sus logos
+están sujetos a [`NOTICE`](../../NOTICE). `examples/bizagi-exports/` es CC BY 3.0 del BPMN MIWG (ver
+[su README](../../examples/bizagi-exports/README.md)). Las dependencias de tiempo de ejecución y sus
+licencias están en [`THIRD_PARTY_LICENSES.md`](../../THIRD_PARTY_LICENSES.md); el editor es
 [bpmn-js](https://github.com/bpmn-io/bpmn-js), cuya licencia exige que la marca «Powered by
 bpmn.io» quede visible en el lienzo.
 
