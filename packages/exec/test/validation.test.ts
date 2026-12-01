@@ -209,6 +209,65 @@ describe('scenarios and invariants', () => {
   });
 });
 
+describe('contradictory rules (validation gap 5, bounded)', () => {
+  const item = (validations: string[]) => ({ ...userEntity, validations });
+  const twoChecks = { id: 'process-p', bpmn: 'P', body: [start, '<bpmn:task id="T" />', end(), flow('S', 'T'), flow('T', 'E')].join('\n') };
+
+  it('a rule that is false for every tried value is reported, labelled bounded', async () => {
+    const m = await project(
+      [twoChecks],
+      [mod('module-a'), rule('rule-never', 'condition', 'case.n > 5 and case.n < 3'), scenario('scenario-n', 'process-p', { inputs: { n: 1 } })],
+    );
+    const report = validateProject(m, { explore: true });
+    const never = find([...report.issues], 'W-RULE-NEVER-TRUE');
+    expect(never.location.object).toBe('rule-never');
+    expect(never.message).toMatch(/was false in every one of the \d+ value combination\(s\) tried \(bounded, not exhaustive: case\.n ∈/);
+    expect(report.bounded.label).toMatch(/Rules that can never hold: \d+ rule\(s\) and \d+ pair\(s\) tried on boundary values/);
+    expect(report.bounded.label).toMatch(/other values were not tried/);
+  });
+
+  it('two validations of one entity that cannot both hold are reported as a pair', async () => {
+    const m = await project([simple], [mod('module-a'), item(['rule-big', 'rule-small']), rule('rule-big', 'validation', 'record.count > 5'), rule('rule-small', 'validation', 'record.count < 3')]);
+    const list = issues(m, true);
+    const pair = find(list, 'W-RULES-CONTRADICT');
+    expect(pair.message).toMatch(/"rule-big" \(rule-big\) and "rule-small" \(rule-small\) must both hold for every record of entity-item/);
+    expect(pair.message).toMatch(/bounded, not exhaustive/);
+    expect(list.filter((i) => i.code === 'W-RULE-NEVER-TRUE')).toEqual([]);
+  });
+
+  it('two validate actions of one step that cannot both hold are reported at that step', async () => {
+    const m = await project(
+      [twoChecks],
+      [
+        mod('module-a'),
+        rule('rule-is-vip', 'validation', 'case.tier == "vip"'),
+        rule('rule-is-basic', 'validation', 'case.tier == "basic"'),
+        binding('process-p', { elements: { T: { actions: [{ kind: 'validate', rule: 'rule-is-vip' }, { kind: 'validate', rule: 'rule-is-basic' }] } } }),
+        scenario('scenario-t', 'process-p', { inputs: { tier: 'vip' } }),
+      ],
+    );
+    const pair = find(issues(m, true), 'W-RULES-CONTRADICT');
+    expect(pair.location).toMatchObject({ process: 'process-p', element: 'T' });
+  });
+
+  it('no false alarm on rules that can hold (decimal gaps, text checks) or that need stored data; nothing without exploration', async () => {
+    const m = await project(
+      [twoChecks],
+      [
+        mod('module-a'),
+        item(['rule-between', 'rule-email']),
+        rule('rule-between', 'validation', 'record.count > 5 and record.count < 6'),
+        rule('rule-email', 'validation', 'contains(record.itemId, "@") and len(record.itemId) >= 3'),
+        rule('rule-stored', 'condition', 'count(@entity-item) > 1 and count(@entity-item) < 0'),
+      ],
+    );
+    const list = issues(m, true);
+    expect(list.filter((i) => i.code === 'W-RULE-NEVER-TRUE' || i.code === 'W-RULES-CONTRADICT')).toEqual([]);
+    const contradiction = await project([simple], [mod('module-a'), item(['rule-big', 'rule-small']), rule('rule-big', 'validation', 'record.count > 5'), rule('rule-small', 'validation', 'record.count < 3')]);
+    expect(issues(contradiction, false).filter((i) => i.code === 'W-RULES-CONTRADICT')).toEqual([]);
+  });
+});
+
 describe('browser safety', () => {
   it('no node:* import outside the folder reader, the CLI and the Node-only parts (*-node.ts, conform/), in model and exec', () => {
     const src = (pkg: string) => fileURLToPath(new URL(`../../${pkg}/src/`, import.meta.url));

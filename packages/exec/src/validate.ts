@@ -21,6 +21,7 @@ import type { BusinessModel, ProcessInfo } from './project.js';
 import { parseDateTime, parseDuration } from './clock.js';
 import { DEFAULT_MAX_STEPS, RunSetupError, createRun, scenarioInput, type RunInput } from './run.js';
 import { checkScenario } from './scenario.js';
+import { findUnsatisfiableRules } from './satisfiable.js';
 
 export type Severity = 'error' | 'warning' | 'info';
 
@@ -889,6 +890,11 @@ export function validateProject(model: BusinessModel, options: ValidateOptions =
   checkCaseGraphs(c, model);
   checkScenarioRefs(c, model);
   const covered = options.explore === false ? { runs: 0, variants: 0, scenarios: 0 } : explore(c, model, options.maxVariants ?? 300);
+  // Rules that can never hold, alone or together (bounded grid of boundary values; satisfiable.ts).
+  const sat = options.explore === false ? undefined : findUnsatisfiableRules(model, options.projectPath ?? '<project>');
+  for (const f of sat?.findings ?? []) {
+    c.add(f.code, 'warning', { object: f.rules[0]!, ...(f.process === undefined ? {} : { process: f.process }), ...(f.element === undefined ? {} : { element: f.element }) }, f.message, f.affected, f.reproduce, f.fix);
+  }
   const order: Record<Severity, number> = { error: 0, warning: 1, info: 2 };
   const issues = c.issues
     .map((issue, i) => ({ issue, i }))
@@ -896,7 +902,10 @@ export function validateProject(model: BusinessModel, options: ValidateOptions =
     .map((x) => x.issue);
   const label =
     `Bounded check, not exhaustive: ${covered.runs} run(s) of ${covered.scenarios} stored scenario(s) and ${covered.variants} generated boundary variant(s), ` +
-    `at most ${DEFAULT_MAX_STEPS} steps each. Inputs and data outside these runs were not tried.`;
+    `at most ${DEFAULT_MAX_STEPS} steps each. Inputs and data outside these runs were not tried.` +
+    (sat === undefined || sat.rulesTried + sat.pairsTried === 0
+      ? ''
+      : ` Rules that can never hold: ${sat.rulesTried} rule(s) and ${sat.pairsTried} pair(s) tried on boundary values (${sat.evaluations} evaluation(s)); other values were not tried.`);
   return {
     issues,
     errors: issues.filter((i) => i.severity === 'error').length,
