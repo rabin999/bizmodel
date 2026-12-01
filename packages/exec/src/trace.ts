@@ -4,7 +4,20 @@
  */
 import type { ChangeEntry, Json, Outcome, StoreSnapshot } from '@bizmodel/model';
 
-export type StepKind = 'start' | 'task' | 'call' | 'return' | 'gateway' | 'join' | 'event' | 'boundary' | 'end';
+export type StepKind =
+  | 'start'
+  | 'task'
+  | 'call'
+  | 'return'
+  | 'gateway'
+  | 'join'
+  | 'event'
+  | 'boundary'
+  | 'end'
+  /** A token starts waiting: a timer, a message, a task that takes simulated time, an event-based gateway. */
+  | 'wait'
+  /** A compensation handler ran. */
+  | 'compensation';
 
 export interface TraceFrame {
   /** 0 for the process the run started, +1 per call activity. */
@@ -16,6 +29,8 @@ export interface TraceFrame {
   readonly module: string | null;
   /** Call activity ids from the top process down to this frame. */
   readonly path: readonly string[];
+  /** Process instances started by a message: 1, 2… (absent for the instance the run started). */
+  readonly instance?: number;
 }
 
 export interface TraceElement {
@@ -71,6 +86,19 @@ export interface Failure {
   readonly propagatedThrough?: readonly string[];
 }
 
+/** A message sent or received in a step (simulated, between processes of the model or from the scenario). */
+export interface TraceMessage {
+  readonly direction: 'sent' | 'received';
+  readonly name: string;
+  /** Correlation key, or null. */
+  readonly key: Json | null;
+  readonly payload: { readonly [key: string]: Json };
+  /** Who sent it: a process id, or `scenario` for a message from outside. */
+  readonly from: string;
+  /** Sent: what happened to it (delivered to a waiting receiver, started a process, kept in the mailbox). */
+  readonly delivery?: string;
+}
+
 export interface InvariantViolation {
   readonly rule: string;
   readonly ruleName: string;
@@ -100,6 +128,12 @@ export interface TraceStep {
   readonly human: readonly SimulatedHumanInput[];
   readonly failure?: Failure;
   readonly invariantViolations?: readonly InvariantViolation[];
+  /** The simulated clock (UTC) when the step happened; present when the run uses time. */
+  readonly at?: string;
+  /** Messages sent or received in this step. */
+  readonly messages?: readonly TraceMessage[];
+  /** Multi-instance: which instance (1-based); standard loop: which iteration. */
+  readonly iteration?: number;
 }
 
 export interface RunResult {
@@ -116,4 +150,8 @@ export interface RunResult {
   readonly case: { readonly [key: string]: Json };
   readonly store: StoreSnapshot;
   readonly trace: readonly TraceStep[];
+  /** The simulated clock at the start and the end; present when the run uses time. */
+  readonly clock?: { readonly start: string; readonly end: string };
+  /** Messages sent that no receiver took (left in the mailbox at the end), when there are any. */
+  readonly undelivered?: readonly { readonly name: string; readonly key: Json | null; readonly from: string }[];
 }

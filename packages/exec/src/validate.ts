@@ -18,6 +18,7 @@ import {
   type ScenarioObject,
 } from '@bizmodel/model';
 import type { BusinessModel, ProcessInfo } from './project.js';
+import { parseDateTime, parseDuration } from './clock.js';
 import { DEFAULT_MAX_STEPS, RunSetupError, createRun, scenarioInput, type RunInput } from './run.js';
 import { checkScenario } from './scenario.js';
 
@@ -75,7 +76,7 @@ export interface ValidateOptions {
   readonly projectPath?: string;
 }
 
-const NAMES_ALLOWED = new Set(['case', 'record', 'it', 'result']);
+const NAMES_ALLOWED = new Set(['case', 'record', 'it', 'result', 'message']);
 
 class Checker {
   readonly issues: Issue[] = [];
@@ -345,7 +346,7 @@ function checkBindings(c: Checker, model: BusinessModel): void {
       c.add('E-REF-MISSING', 'error', { object: b.id, path: 'process' }, `${b.name} binds process ${b.process}, which is not in the project manifest`, 'the binding is never used', `open catalog/process-binding/${b.id}.json`, 'correct the process id (lila-project.json processes[].id)');
       continue;
     }
-    const ir = p.ir;
+    const ir = p.graph;
     if (b.start !== undefined && ir.nodes[b.start]?.type !== 'start') {
       c.add('E-BINDING-ELEMENT', 'error', { object: b.id, process: p.id, element: b.start, path: 'start' }, `start ${b.start} is not a start event of ${p.name}`, 'the process cannot start', `open ${p.file}`, 'name an existing start event');
     }
@@ -367,6 +368,7 @@ function checkBindings(c: Checker, model: BusinessModel): void {
         c.add('W-BINDING-TRANSACTION', 'warning', loc, `transaction is set on ${elementId} without a call`, 'it has no effect (task actions are always atomic)', `open catalog/process-binding/${b.id}.json`, 'remove it, or set transaction on the binding for the whole case');
       }
       eb.actions.forEach((a, i) => checkAction(c, model, b, p, elementId, a, `elements.${elementId}.actions[${i}]`));
+      checkEventBinding(c, b, p, elementId, eb);
       if (eb.call !== undefined) {
         if (!isCall) c.add('E-BINDING-CALL', 'error', loc, `call is bound to ${elementId}, which is not a call activity`, 'nothing is called', `open ${p.file}`, 'make the element a call activity or remove call');
         else checkCall(c, model, b, p, elementId, eb.call);
@@ -378,12 +380,6 @@ function checkBindings(c: Checker, model: BusinessModel): void {
       const eb = Object.prototype.hasOwnProperty.call(b.elements, elementId) ? b.elements[elementId] : undefined;
       if (isCall && eb?.call === undefined) {
         c.add('W-CALL-UNBOUND', 'warning', loc, `call activity ${elementId} (${node.name}) has no called process bound`, 'it runs as a plain step; the called process is not executed', `bizmodel exec on a scenario of ${p.id}`, `add elements.${elementId}.call with the called process id`);
-      }
-      if (node.type === 'eventGateway') {
-        c.add('W-EXEC-UNSUPPORTED', 'warning', loc, `event-based gateway ${elementId} is not supported by the case engine`, 'a case reaching it fails', `open ${p.file}`, 'model the choice with an exclusive gateway and condition rules');
-      }
-      if (node.loop !== undefined || node.multiInstance !== undefined) {
-        c.add('W-EXEC-MARKER', 'warning', loc, `${elementId} has a loop or multi-instance marker`, 'the case engine runs it once', `open ${p.file}`, 'model the repetition with a gateway loop if the count matters');
       }
       if ((node.type === 'xor' || node.type === 'or') && node.outgoing.length > 1) {
         const seenRules = new Map<string, string>();
@@ -518,6 +514,181 @@ function checkCall(c: Checker, model: BusinessModel, b: ModelObject, p: ProcessI
   for (const k of Object.keys(call.inputs)) {
     if (!calleeBinding.contract.inputs.some((i) => i.name === k)) {
       c.add('E-CONTRACT-INPUT', 'error', { ...loc, path: `elements.${elementId}.call.inputs.${k}` }, `call activity ${elementId} passes ${k}, which ${callee.name} does not declare as an input`, 'the value is passed but the contract does not promise to use it', `open catalog/process-binding/${calleeBinding.id}.json, contract.inputs`, `declare ${k} as an input of ${callee.name} or stop passing it`);
+    }
+  }
+}
+
+/** Nodes the case engine can reach: from the start events and the boundary events of reachable activities. */
+function caseReachable(p: ProcessInfo): Set<string> {
+  const g = p.graph;
+  const seen = new Set<string>();
+  const work = Object.keys(g.nodes).filter((id) => g.nodes[id]!.type === 'start' && g.nodes[id]!.incoming.length === 0);
+  while (work.length > 0) {
+    const n = work.pop()!;
+    if (seen.has(n)) continue;
+    seen.add(n);
+    for (const f of g.nodes[n]?.outgoing ?? []) work.push(g.flows[f]!.to);
+    for (const [id, node] of Object.entries(g.nodes)) {
+      if (node.attachedTo !== undefined && (node.attachedTo === n || g.nodes[n]?.subprocessId === node.attachedTo)) work.push(id);
+    }
+  }
+  return seen;
+}
+
+/** Timer, message, loop and multi-instance entries of one element binding (ADR-0010). */
+function checkEventBinding(c: Checker, b: ModelObject, p: ProcessInfo, elementId: string, eb: import('@bizmodel/model').ElementBinding): void {
+  const node = p.graph.nodes[elementId]!;
+  const at = `elements.${elementId}`;
+  const loc = { object: b.id, process: p.id, element: elementId };
+  const open = `open catalog/process-binding/${b.id}.json`;
+  if (eb.timer !== undefined) {
+    if (node.isTimer !== true || node.type === 'start') {
+      c.add('E-BINDING-ELEMENT', 'error', { ...loc, path: `${at}.timer` }, `timer is bound to ${elementId}, which is not an intermediate, boundary or event-gateway timer event`, 'the timer is never used', open, 'bind timer to a timer event');
+    }
+    if (eb.timer.date !== undefined) c.expression(b, eb.timer.date, `${at}.timer.date`);
+  }
+  if (eb.message !== undefined) {
+    const role = node.messageRole;
+    const ok = node.type === 'messageCatch' || role !== undefined;
+    if (!ok) {
+      c.add('E-BINDING-ELEMENT', 'error', { ...loc, path: `${at}.message` }, `message is bound to ${elementId}, a ${node.type} that neither sends nor receives messages`, 'the message is never sent or received', open, 'bind message to a message event, a send task or a receive task');
+    }
+    if (eb.message.correlation !== undefined) c.expression(b, eb.message.correlation, `${at}.message.correlation`);
+    for (const [k, src] of Object.entries(eb.message.payload ?? {})) c.expression(b, src, `${at}.message.payload.${k}`);
+    for (const [k, src] of Object.entries(eb.message.outputs ?? {})) c.expression(b, src, `${at}.message.outputs.${k}`);
+    const receives = node.type === 'messageCatch' || role === 'receive' || role === 'start';
+    if (receives && eb.message.payload !== undefined) {
+      c.add('W-MESSAGE-FIELD', 'warning', { ...loc, path: `${at}.message.payload` }, `${elementId} receives messages, so its payload is ignored`, 'nothing is sent from here', open, 'use outputs to read the received message');
+    }
+    if (!receives && eb.message.outputs !== undefined) {
+      c.add('W-MESSAGE-FIELD', 'warning', { ...loc, path: `${at}.message.outputs` }, `${elementId} sends messages, so its outputs are ignored`, 'nothing is received here', open, 'use payload to say what is sent');
+    }
+  }
+  const isActivity = node.type === 'task';
+  if (eb.loop !== undefined) {
+    if (!isActivity || node.loop === undefined) {
+      c.add('E-LOOP-MARKER', 'error', { ...loc, path: `${at}.loop` }, `loop is bound to ${elementId}, which has no standard loop marker in the BPMN`, 'the loop never runs', `open ${p.file}`, 'add the loop marker to the activity, or remove loop from the binding');
+    }
+    c.ruleOfKind(b, eb.loop.condition, ['condition'], `${at}.loop.condition`);
+  }
+  if (eb.multiInstance !== undefined) {
+    if (!isActivity || node.multiInstance === undefined) {
+      c.add('E-MI-MARKER', 'error', { ...loc, path: `${at}.multiInstance` }, `multiInstance is bound to ${elementId}, which has no multi-instance marker in the BPMN`, 'it runs once', `open ${p.file}`, 'add a sequential or parallel multi-instance marker, or remove multiInstance from the binding');
+    }
+    if (eb.multiInstance.collection !== undefined) c.expression(b, eb.multiInstance.collection, `${at}.multiInstance.collection`);
+    if (eb.multiInstance.output !== undefined) c.expression(b, eb.multiInstance.output.value, `${at}.multiInstance.output.value`);
+  }
+}
+
+/** Timers, messages, event-based gateways, markers and compensation of every process (ADR-0010). */
+function checkCaseGraphs(c: Checker, model: BusinessModel): void {
+  const sent = new Map<string, string>();
+  const received = new Map<string, { process: string; element: string }>();
+  const scenarioMessages = new Set<string>();
+  for (const s of model.catalog.scenarios.values()) for (const m of s.messages ?? []) scenarioMessages.add(m.name);
+  for (const p of model.processes.values()) {
+    const g = p.graph;
+    const b = model.catalog.bindingOf(p.id);
+    const eb = (id: string): import('@bizmodel/model').ElementBinding | undefined => (b !== undefined && Object.prototype.hasOwnProperty.call(b.elements, id) ? b.elements[id] : undefined);
+    const bindingFile = b === undefined ? `add a process-binding for ${p.id}` : `open catalog/process-binding/${b.id}.json`;
+    const hasCompensation = Object.values(g.nodes).some((n) => n.type === 'compensationBoundary');
+    for (const [id, node] of Object.entries(g.nodes)) {
+      const loc = { ...(b === undefined ? {} : { object: b.id }), process: p.id, element: id, file: p.file };
+      const label = `${id}${node.name ? ` (${node.name})` : ''}`;
+      // Timers.
+      if (node.isTimer === true && node.type !== 'start' && eb(id)?.timer === undefined) {
+        const d = node.timerDefinition;
+        if (d === undefined) {
+          c.add('W-TIMER-NO-TIME', 'warning', loc, `timer ${label} has no duration or date`, 'it fires at once (as soon as the clock may move)', `bizmodel exec on a scenario of ${p.id}`, `bind elements.${id}.timer.duration (e.g. "P3D") or give the BPMN timer a timeDuration`);
+        } else if (d.duration !== undefined && parseDuration(d.duration) === undefined) {
+          c.add('E-TIMER-DEFINITION', 'error', loc, `timer ${label}: BPMN timeDuration ${JSON.stringify(d.duration)} is not an ISO 8601 duration of weeks, days, hours, minutes or seconds`, 'a case reaching it fails', `open ${p.file}`, 'use a duration like P3D or PT48H, or bind elements.' + id + '.timer');
+        } else if (d.duration === undefined && d.date !== undefined && parseDateTime(d.date) === undefined) {
+          c.add('E-TIMER-DEFINITION', 'error', loc, `timer ${label}: BPMN timeDate ${JSON.stringify(d.date)} is not a UTC date-time`, 'a case reaching it fails', `open ${p.file}`, 'use a date-time like 2026-01-05T09:00:00Z');
+        } else if (d.duration === undefined && d.date === undefined && d.cycle !== undefined) {
+          c.add('E-TIMER-DEFINITION', 'error', loc, `timer ${label} is a cycle (${d.cycle}), which the case engine does not run`, 'a case reaching it fails', `open ${p.file}`, 'give it a duration or a date');
+        }
+      }
+      // Messages.
+      const name = eb(id)?.message?.name ?? node.messageName;
+      const receives = node.type === 'messageCatch' || node.messageRole === 'receive' || node.messageRole === 'start' || node.messageRole === 'catch';
+      const sends = node.messageRole === 'throw' || node.messageRole === 'end' || node.messageRole === 'send';
+      if (receives && name === undefined) {
+        c.add('E-MESSAGE-NAME', 'error', loc, `${label} waits for a message but names none`, node.messageRole === 'start' ? 'no message can start the process' : 'a case reaching it fails', bindingFile, `bind elements.${id}.message.name, or give the BPMN event a message`);
+      }
+      if (sends && name === undefined) {
+        c.add('W-MESSAGE-NAME', 'warning', loc, `${label} is a message sender with no message name`, 'it passes without sending anything', bindingFile, `bind elements.${id}.message.name`);
+      }
+      if (receives && name !== undefined && !received.has(name)) received.set(name, { process: p.id, element: id });
+      if (sends && name !== undefined && !sent.has(name)) sent.set(name, p.id);
+      // Event-based gateways.
+      if (node.type === 'eventGateway') {
+        if (node.outgoing.length === 0) {
+          c.add('E-EVENTGW-NO-EVENTS', 'error', loc, `event-based gateway ${label} has no events to wait for`, 'a case reaching it fails', `open ${p.file}`, 'add outgoing flows to timer or message catch events (or receive tasks)');
+        }
+        for (const f of node.outgoing) {
+          const to = g.flows[f]!.to;
+          const t = g.nodes[to]!;
+          const ok = t.type === 'timer' || t.type === 'messageCatch' || (t.type === 'task' && t.messageRole === 'receive');
+          if (!ok) {
+            c.add('E-EVENTGW-BRANCH', 'error', { ...loc, flow: f }, `event-based gateway ${label} leads to ${to}, a ${t.type}`, 'a case reaching the gateway fails', `open ${p.file}`, 'after an event-based gateway put only timer or message catch events or receive tasks');
+          } else if (t.incoming.length > 1) {
+            c.add('W-EVENTGW-BRANCH', 'warning', { ...loc, flow: f }, `branch ${to} of event-based gateway ${label} has other ways in`, 'a token reaching it another way waits on its own, outside the race', `open ${p.file}`, 'give each branch event only the gateway as its way in');
+          }
+        }
+      }
+      // Markers.
+      if (node.type === 'task' && node.loop !== undefined) {
+        const lb = eb(id)?.loop;
+        if (lb === undefined) {
+          c.add('E-LOOP-CONDITION', 'error', loc, `${label} has a standard loop marker but no loop condition`, 'a case reaching it fails (the case engine does not guess when a loop ends)', bindingFile, `bind elements.${id}.loop.condition to a condition rule`);
+        }
+        if ((lb?.maximum ?? node.loop.maximum) === undefined) {
+          c.add('E-LOOP-NO-MAX', 'error', loc, `${label} has a loop with no maximum`, 'a case reaching it fails; an unbounded loop could run forever', bindingFile, `set elements.${id}.loop.maximum or the BPMN loopMaximum`);
+        }
+        if (eb(id)?.multiInstance !== undefined) {
+          c.add('E-MI-MARKER', 'error', loc, `${label} has both loop and multiInstance bound`, 'only one marker can apply', bindingFile, 'keep the one that matches the BPMN marker');
+        }
+      }
+      if (node.type === 'task' && node.multiInstance !== undefined && eb(id)?.multiInstance?.collection === undefined && node.multiInstance.cardinality === undefined) {
+        c.add('E-MI-COLLECTION', 'error', loc, `${label} has a multi-instance marker but no collection and no loopCardinality`, 'a case reaching it fails: the number of instances is unknown', bindingFile, `bind elements.${id}.multiInstance.collection to a list (e.g. case.requests)`);
+      }
+      // Compensation.
+      if (node.type === 'compensationBoundary') {
+        if (node.attachedTo === undefined) {
+          c.add('E-COMP-HOST', 'error', loc, `compensation boundary ${label} is not attached to an activity`, 'it never compensates anything', `open ${p.file}`, 'attach it to the activity it undoes');
+        }
+        const h = node.handler === undefined ? undefined : g.nodes[node.handler];
+        if (h === undefined) {
+          c.add('E-COMP-NO-HANDLER', 'error', loc, `compensation boundary ${label} has no handler`, 'compensation of its activity does nothing', `open ${p.file}`, 'connect it by an association to an activity marked isForCompensation');
+        } else {
+          if (h.forCompensation !== true) {
+            c.add('W-COMP-HANDLER', 'warning', { ...loc, element: node.handler! }, `${node.handler} handles compensation but is not marked isForCompensation`, 'BPMN tools may show it as a normal activity', `open ${p.file}`, 'set isForCompensation="true" on the handler');
+          }
+          if (h.incoming.length > 0 || h.outgoing.length > 0) {
+            c.add('E-COMP-HANDLER', 'error', { ...loc, element: node.handler! }, `compensation handler ${node.handler} has sequence flows`, 'it would run as a normal step as well as a handler', `open ${p.file}`, 'remove its sequence flows: a handler is reached only by its association');
+          }
+        }
+      }
+      if (node.type === 'compensationThrow') {
+        if (!hasCompensation) {
+          c.add('W-COMP-NOTHING', 'warning', loc, `${label} throws compensation, but no activity of ${p.name} has a compensation handler`, 'it never undoes anything', `open ${p.file}`, 'attach a compensation boundary with a handler to the activities to undo');
+        } else if (node.activityRef !== undefined && !Object.values(g.nodes).some((n) => n.type === 'compensationBoundary' && n.attachedTo === node.activityRef)) {
+          c.add('E-COMP-REF', 'error', loc, `${label} compensates ${node.activityRef}, which has no compensation boundary`, 'it never undoes anything', `open ${p.file}`, 'point activityRef at an activity with a compensation handler');
+        }
+      }
+      if (node.forCompensation === true && !Object.values(g.nodes).some((n) => n.type === 'compensationBoundary' && n.handler === id)) {
+        c.add('W-COMP-HANDLER', 'warning', loc, `${label} is marked isForCompensation but no compensation boundary uses it`, 'it never runs', `open ${p.file}`, 'connect a compensation boundary to it by an association');
+      }
+    }
+  }
+  for (const [name, where] of received) {
+    if (!sent.has(name) && !scenarioMessages.has(name)) {
+      c.add('W-MESSAGE-NO-SENDER', 'warning', { process: where.process, element: where.element }, `nothing in the model sends message “${name}”, and no scenario brings it`, 'a case waiting for it fails (E-MESSAGE-NEVER-ARRIVES) unless a scenario supplies it', `bizmodel exec on a scenario of ${where.process}`, `model the sender, or add {"name": ${JSON.stringify(name)}} to a scenario's messages`);
+    }
+  }
+  for (const [name, process] of sent) {
+    if (!received.has(name)) {
+      c.add('W-MESSAGE-NO-RECEIVER', 'warning', { process }, `message “${name}” is sent but nothing receives it`, 'it stays in the mailbox (listed as undelivered in the run result)', `bizmodel exec on a scenario of ${process}`, 'add a receiver (message catch event, receive task or message start event) or remove the message');
     }
   }
 }
@@ -696,7 +867,11 @@ export function validateProject(model: BusinessModel, options: ValidateOptions =
     c.add(p.code, 'error', { file: p.path }, p.message, 'this file is left out of the model', `open ${p.path}`, 'correct the file; it is kept as it is until then');
   }
   for (const p of model.processes.values()) {
+    const reachable = caseReachable(p);
     for (const e of p.structural.errors) {
+      // Elements the simulator's profile refuses but the case engine runs (graph.ts), and
+      // compensation handlers, which no sequence flow reaches on purpose.
+      if (e.id !== undefined && (p.graph.caseOnly.has(e.id) || (e.code === 'E-INALCANZABLE' && (reachable.has(e.id) || p.graph.nodes[e.id]?.forCompensation === true)))) continue;
       c.add(e.code, 'error', { process: p.id, element: e.id, file: p.file }, e.message, 'the process is structurally broken; runs through it may fail', `lila validate ${p.file}`, 'correct the BPMN');
     }
     for (const w of p.structural.warnings) {
@@ -710,6 +885,7 @@ export function validateProject(model: BusinessModel, options: ValidateOptions =
   checkMachines(c, model);
   checkRules(c, model);
   checkBindings(c, model);
+  checkCaseGraphs(c, model);
   checkScenarioRefs(c, model);
   const covered = options.explore === false ? { runs: 0, variants: 0, scenarios: 0 } : explore(c, model, options.maxVariants ?? 300);
   const order: Record<Severity, number> = { error: 0, warning: 1, info: 2 };

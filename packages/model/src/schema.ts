@@ -212,8 +212,65 @@ export const CallSchema = z.strictObject({
   outputs: ExprMap.default({}),
 });
 
+/** ISO 8601 duration of fixed length: `P3D`, `PT48H`, `P1W`, `PT1H30M`, `PT20S` (no years or months). */
+export const DURATION_PATTERN = /^P(?!$)(\d+W)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+S)?)?$/;
+export const DurationText = z.string().regex(DURATION_PATTERN, 'must be an ISO 8601 duration of weeks, days, hours, minutes or seconds (e.g. P3D, PT48H, PT1H30M)');
+/** ISO 8601 UTC date-time: `2026-01-05T09:00:00Z` (seconds optional). */
+export const DATE_TIME_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?Z$/;
+export const DateTimeText = z.string().regex(DATE_TIME_PATTERN, 'must be a UTC date-time like 2026-01-05T09:00:00Z');
+
+/** A timer event (intermediate, boundary or event-gateway branch): how long, or until when. */
+export const TimerBindingSchema = z
+  .strictObject({
+    /** Fixed duration from the moment the timer is armed. */
+    duration: DurationText.optional(),
+    /** Absolute moment: an expression giving a UTC date-time text (`"2026-02-01T00:00:00Z"` or `case.deadline`). */
+    date: Expression.optional(),
+  })
+  .refine((t) => (t.duration === undefined) !== (t.date === undefined), 'give exactly one of `duration` or `date`');
+
+/** A message thrown or caught by this element (correlated across processes by name + key). */
+export const MessageBindingSchema = z.strictObject({
+  /** The message's name; senders and receivers with the same name meet. */
+  name: z.string().min(1).max(200),
+  /** Correlation key (expression over `case`): a receiver only takes a message whose key equals its own. */
+  correlation: Expression.optional(),
+  /** Sender: the message's content, name → expression over `case`. */
+  payload: ExprMap.optional(),
+  /** Receiver (and message start): case variable → expression over the received `message` (its payload). */
+  outputs: ExprMap.optional(),
+});
+
+/** Standard loop marker: repeat while the condition rule is true, at most `maximum` times. */
+export const LoopBindingSchema = z.strictObject({
+  /** A `condition` rule over `case` (with `case.loopCounter`): true → run again. */
+  condition: Id,
+  /** Cap on iterations (the BPMN `loopMaximum` when absent). */
+  maximum: z.int().min(1).max(10000).optional(),
+  /** true: the condition is checked before every iteration (while); false (default): after (do-while). */
+  testBefore: z.boolean().optional(),
+});
+
+/** Multi-instance marker: one instance per item of a case list (sequential or parallel per the BPMN marker). */
+export const MultiInstanceBindingSchema = z.strictObject({
+  /** Expression giving a list (`case.requests`); without it the BPMN `loopCardinality` gives the count. */
+  collection: Expression.optional(),
+  /** Case variable holding the current item (default `item`). */
+  as: Key.optional(),
+  /** Collects one value per instance, in collection order, into the case list `as`. */
+  output: z.strictObject({ as: Key, value: Expression }).optional(),
+});
+
 export const ElementBindingSchema = z.strictObject({
   actions: z.array(ActionSchema).default([]),
+  /** Timer events: their duration or date on the simulated clock. */
+  timer: TimerBindingSchema.optional(),
+  /** Message events, send and receive tasks, message start events: the message they throw or catch. */
+  message: MessageBindingSchema.optional(),
+  /** Activities with a standard loop marker. */
+  loop: LoopBindingSchema.optional(),
+  /** Activities with a multi-instance marker. */
+  multiInstance: MultiInstanceBindingSchema.optional(),
   /** Call activities: what they call. */
   call: CallSchema.optional(),
   /** On a call activity: the called process runs inside a savepoint, rolled back on failure. */
@@ -264,6 +321,23 @@ export const ScenarioSchema = z.looseObject({
   /** externalCall key → responses, consumed in order (one per call). */
   externalResponses: z.record(Key, z.array(JsonValue)).default({}),
   maxSteps: z.int().min(1).max(100000).optional(),
+  /** Simulated clock: when the case starts (default 2000-01-01T00:00:00Z). Nothing waits for real. */
+  startAt: DateTimeText.optional(),
+  /** Task element id → simulated time each visit takes (ISO duration), in order; missing visits take no time. */
+  durations: z.record(z.string().min(1), z.array(DurationText)).optional(),
+  /** Messages that arrive from outside the model, at a moment on the simulated clock. */
+  messages: z
+    .array(
+      z.strictObject({
+        name: z.string().min(1).max(200),
+        /** Duration after the start (`PT2H`) or a UTC date-time; default: at the start. */
+        at: z.union([DurationText, DateTimeText]).optional(),
+        /** Correlation key value. */
+        correlation: JsonValue.optional(),
+        payload: z.record(Key, JsonValue).optional(),
+      }),
+    )
+    .optional(),
   expected: z
     .strictObject({
       outcome: z.enum(OUTCOMES),
@@ -293,6 +367,10 @@ export type Action = z.output<typeof ActionSchema>;
 export type Contract = z.output<typeof ContractSchema>;
 export type ContractField = Contract['inputs'][number];
 export type CallBinding = z.output<typeof CallSchema>;
+export type TimerBinding = z.output<typeof TimerBindingSchema>;
+export type MessageBinding = z.output<typeof MessageBindingSchema>;
+export type LoopBinding = z.output<typeof LoopBindingSchema>;
+export type MultiInstanceBinding = z.output<typeof MultiInstanceBindingSchema>;
 export type ScenarioObject = z.output<typeof ScenarioSchema>;
 
 export type ModelObject =

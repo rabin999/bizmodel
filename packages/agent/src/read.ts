@@ -233,7 +233,7 @@ export async function findGaps(ws: AgentWorkspace): Promise<Gap[]> {
     }
     const p = model.processes.get(b.process)!;
     const visited = new Set(scenarios.flatMap((s) => results.get(s)?.visited ?? []));
-    for (const [fid, f] of Object.entries(p.ir.flows)) {
+    for (const [fid, f] of Object.entries(p.graph.flows)) {
       if (!/Gateway$/.test(p.types[f.from] ?? '') || scenarios.length === 0) continue;
       if (!visited.has(f.to)) gaps.push({ kind: 'branch-untested', where: `${b.process} / ${fid}`, message: `no scenario takes the branch ${f.name || fid} (to ${f.to})`, suggestion: 'add a scenario that takes this branch' });
     }

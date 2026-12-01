@@ -150,7 +150,7 @@ function setIf(raw: Record<string, unknown>, key: string, value: unknown): void 
   if (value !== undefined) raw[key] = value;
 }
 
-const EXPRESSION_NAMES: ReadonlySet<string> = new Set(['case', 'record', 'it', 'result']);
+const EXPRESSION_NAMES: ReadonlySet<string> = new Set(['case', 'record', 'it', 'result', 'message']);
 
 /** Checks an expression parses and that every `@id` it names is a rule or an entity of the model. */
 function checkExpression(ctx: CommandContext, expr: string, where: string, extra: ReadonlySet<string> = new Set()): void {
@@ -163,7 +163,7 @@ function checkExpression(ctx: CommandContext, expr: string, where: string, extra
   }
   const refs = expressionRefs(ast);
   for (const fn of refs.functions) if (!FUNCTIONS.includes(fn)) throw new AgentError('E-INPUT', `${where}: unknown function ${fn} (functions: ${FUNCTIONS.join(', ')})`);
-  for (const name of refs.names) if (!EXPRESSION_NAMES.has(name)) throw new AgentError('E-INPUT', `${where}: unknown name ${name} (names: case, record, it, result)`);
+  for (const name of refs.names) if (!EXPRESSION_NAMES.has(name)) throw new AgentError('E-INPUT', `${where}: unknown name ${name} (names: case, record, it, result, message)`);
   for (const id of refs.ids) {
     const o = ctx.model.catalog.get(id);
     if (extra.has(id)) continue;
@@ -533,7 +533,11 @@ const bindProcess = command({
     const current = ctx.model.catalog.bindingOf(input.process);
     const existing = current === undefined ? undefined : find(ctx, current.id);
     for (const [el, b] of Object.entries(input.elements ?? {})) {
-      if (proc.ir.nodes[el] === undefined) throw new AgentError('E-INPUT', `${el} is not an element of ${input.process} (elements: ${Object.keys(proc.ir.nodes).join(', ')})`);
+      if (proc.graph.nodes[el] === undefined) throw new AgentError('E-INPUT', `${el} is not an element of ${input.process} (elements: ${Object.keys(proc.graph.nodes).join(', ')})`);
+      if (b.loop !== undefined) requireKind(ctx, b.loop.condition, 'rule', `${el}: loop condition`);
+      for (const x of [b.timer?.date, b.message?.correlation, ...Object.values(b.message?.payload ?? {}), ...Object.values(b.message?.outputs ?? {}), b.multiInstance?.collection, b.multiInstance?.output?.value]) {
+        if (x !== undefined) checkExpression(ctx, x, `${el}: timer, message or multi-instance expression`);
+      }
       for (const a of b.actions) {
         for (const [k, type] of Object.entries(ACTION_REFS)) {
           const v = (a as Record<string, unknown>)[k];
@@ -558,7 +562,7 @@ const bindProcess = command({
       }
     }
     for (const [flow, f] of Object.entries(input.flows ?? {})) {
-      const fl = proc.ir.flows[flow];
+      const fl = proc.graph.flows[flow];
       if (fl === undefined) throw new AgentError('E-INPUT', `${flow} is not a flow of ${input.process}`);
       if (!/Gateway$/.test(proc.types[fl.from] ?? '')) throw new AgentError('E-INPUT', `${flow} does not leave a gateway; only gateway flows have conditions`);
       requireKind(ctx, f.condition, 'rule', `${flow} condition`);

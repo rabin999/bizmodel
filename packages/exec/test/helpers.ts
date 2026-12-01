@@ -7,11 +7,14 @@ export interface ProcessSpec {
   bpmn: string;
   /** Flow elements inside `<bpmn:process>`. */
   body: string;
+  /** Root elements before the process (`<bpmn:message>`…). */
+  roots?: string;
 }
 
 export function bpmnXml(p: ProcessSpec): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
-<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" id="Defs_${p.bpmn}" targetNamespace="urn:test">
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Defs_${p.bpmn}" targetNamespace="urn:test">
+${p.roots ?? ''}
   <bpmn:process id="${p.bpmn}" isExecutable="true">
 ${p.body}
   </bpmn:process>

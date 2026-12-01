@@ -57,10 +57,10 @@ function same(a: unknown, b: unknown): boolean {
 /** Element changes between two parsed processes, by element id. */
 export function diffElements(before: ProcessInfo, after: ProcessInfo): ElementChange[] {
   const out: ElementChange[] = [];
-  const nodeIds = new Set([...Object.keys(before.ir.nodes), ...Object.keys(after.ir.nodes)]);
+  const nodeIds = new Set([...Object.keys(before.graph.nodes), ...Object.keys(after.graph.nodes)]);
   for (const id of [...nodeIds].sort(comparePaths)) {
-    const a = before.ir.nodes[id];
-    const b = after.ir.nodes[id];
+    const a = before.graph.nodes[id];
+    const b = after.graph.nodes[id];
     if (a === undefined && b !== undefined) out.push({ id, kind: 'node', change: 'added', name: b.name, renamed: false, fields: [] });
     else if (a !== undefined && b === undefined) out.push({ id, kind: 'node', change: 'removed', name: a.name, renamed: false, fields: [] });
     else if (a !== undefined && b !== undefined) {
@@ -70,17 +70,17 @@ export function diffElements(before: ProcessInfo, after: ProcessInfo): ElementCh
       if (!same(a.incoming, b.incoming)) fields.push('incoming');
       if (!same(a.outgoing, b.outgoing)) fields.push('outgoing');
       if (before.calledElements.get(id) !== after.calledElements.get(id)) fields.push('calledElement');
-      const rest = (n: typeof a): unknown => ({ lane: n.lane, sub: n.subprocessId, att: n.attachedTo, int: n.interrupting, loop: n.loop, mi: n.multiInstance });
+      const rest = (n: typeof a): unknown => ({ lane: n.lane, sub: n.subprocessId, att: n.attachedTo, int: n.interrupting, loop: n.loop, mi: n.multiInstance, timer: n.timerDefinition, msg: n.messageName, handler: n.handler, comp: n.forCompensation, ref: n.activityRef });
       if (!same(rest(a), rest(b))) fields.push('properties');
       if (fields.length > 0) {
         out.push({ id, kind: 'node', change: 'modified', name: b.name, ...(a.name !== b.name ? { previousName: a.name } : {}), renamed: a.name !== b.name, fields });
       }
     }
   }
-  const flowIds = new Set([...Object.keys(before.ir.flows), ...Object.keys(after.ir.flows)]);
+  const flowIds = new Set([...Object.keys(before.graph.flows), ...Object.keys(after.graph.flows)]);
   for (const id of [...flowIds].sort(comparePaths)) {
-    const a = before.ir.flows[id];
-    const b = after.ir.flows[id];
+    const a = before.graph.flows[id];
+    const b = after.graph.flows[id];
     if (a === undefined && b !== undefined) out.push({ id, kind: 'flow', change: 'added', name: b.name, renamed: false, fields: [] });
     else if (a !== undefined && b === undefined) out.push({ id, kind: 'flow', change: 'removed', name: a.name, renamed: false, fields: [] });
     else if (a !== undefined && b !== undefined) {

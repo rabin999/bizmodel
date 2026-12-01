@@ -6,6 +6,7 @@
  */
 import { parseBpmn, rawAttributeLiterals, validate, type ValidationResult } from '@lila-modeler/engine/bpmn';
 import type { ProcessIR } from '@lila-modeler/engine';
+import { buildCaseGraph, type CaseGraph } from './graph.js';
 import { ModelCatalog, parseCatalogFile, type LoadProblem, type ModelObject } from '@bizmodel/model';
 
 /** Project-relative POSIX path → file text. */
@@ -21,6 +22,8 @@ export interface ProcessInfo {
   /** The BPMN `process@id` actually parsed. */
   readonly bpmnProcessId: string;
   readonly ir: ProcessIR;
+  /** What the case engine walks: the IR plus timers, messages, compensation (`graph.ts`). */
+  readonly graph: CaseGraph;
   /** IR id → BPMN `$type` (`bpmn:CallActivity`, …). */
   readonly types: Readonly<Record<string, string>>;
   /** Call activity id → its `calledElement` attribute, when the BPMN has one. */
@@ -134,6 +137,7 @@ export async function loadBusinessProject(files: ProjectFiles): Promise<Business
         file: p.file,
         bpmnProcessId: parsed.ir.id,
         ir: parsed.ir,
+        graph: await buildCaseGraph(xml, parsed.ir),
         types: parsed.types ?? {},
         calledElements: rawAttributeLiterals(xml, 'callActivity', 'calledElement'),
         structural,

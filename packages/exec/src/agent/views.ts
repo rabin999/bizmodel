@@ -120,7 +120,7 @@ export interface ExecutableStep {
   readonly name: string;
   /** BPMN element type (`bpmn:ExclusiveGateway`, …). */
   readonly bpmnType: string;
-  /** Engine node type (`start`, `task`, `xor`, `and`, `end`, …). */
+  /** Case engine node type (`start`, `task`, `xor`, `and`, `end`, `timer`, `messageCatch`, `compensationBoundary`, …). */
   readonly kind: string;
   readonly lane: string | null;
   readonly attachedTo: string | null;
@@ -153,15 +153,15 @@ export function executableProcess(model: BusinessModel, id: string): ExecutableP
   if (p === undefined) throw new UnknownIdError('process', id, [...model.processes.keys()]);
   const b: ProcessBindingObject | undefined = model.catalog.bindingOf(id);
   const flowsFrom = new Map<string, ExecutableFlow[]>();
-  for (const [fid, f] of Object.entries(p.ir.flows)) {
+  for (const [fid, f] of Object.entries(p.graph.flows)) {
     const list = flowsFrom.get(f.from) ?? [];
     list.push({ flow: fid, name: f.name, to: f.to, default: f.isDefault, condition: b?.flows[fid] ?? null });
     flowsFrom.set(f.from, list);
   }
-  const steps: ExecutableStep[] = Object.entries(p.ir.nodes).map(([nid, n]) => ({
+  const steps: ExecutableStep[] = Object.entries(p.graph.nodes).map(([nid, n]) => ({
     id: nid,
     name: n.name,
-    bpmnType: p.types[nid] ?? n.type,
+    bpmnType: p.types[nid] ?? (n.bpmnType || n.type),
     kind: n.type,
     lane: n.lane ?? null,
     attachedTo: n.attachedTo ?? null,

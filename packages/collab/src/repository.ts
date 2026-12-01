@@ -459,7 +459,7 @@ export class ModelRepository {
     if (clean.process !== undefined) {
       const p = model.processes.get(clean.process);
       if (p === undefined) throw new CollabError('E-INPUT', `${clean.process} is not a process of ${t.ref}`);
-      if (clean.element !== undefined && p.ir.nodes[clean.element] === undefined && p.ir.flows[clean.element] === undefined) {
+      if (clean.element !== undefined && p.graph.nodes[clean.element] === undefined && p.graph.flows[clean.element] === undefined) {
         throw new CollabError('E-INPUT', `${clean.element} is not a step of ${clean.process}`);
       }
     } else if (clean.element !== undefined) throw new CollabError('E-INPUT', 'a step is named with its process: anchor.process + anchor.element');

@@ -60,7 +60,12 @@ references (`E-REF-MISSING`, `E-REF-KIND`, `E-DEP-UNDECLARED`, `E-BINDING-ELEMEN
 `E-GATEWAY-OVERLAP`, `W-GATEWAY-NO-DEFAULT`), contracts (`E-CONTRACT-INPUT`, `E-CONTRACT-OUTPUT`,
 `W-CALLED-ELEMENT`, `W-CALL-UNBOUND`), exploration (`E-SCENARIO-MISMATCH`, `E-SCENARIO-SETUP`,
 `E-INVARIANT-VIOLATION`, `W-NO-OUTCOME`, `W-STEP-LIMIT`, `W-GATEWAY-OVERLAP`), and
-`W-ID-PREFIX`, `W-EXEC-UNSUPPORTED`, `W-EXEC-MARKER`, `I-UNBOUND-PROCESS`.
+timers (`W-TIMER-NO-TIME`, `E-TIMER-DEFINITION`), event-based gateways (`E-EVENTGW-NO-EVENTS`,
+`E-EVENTGW-BRANCH`, `W-EVENTGW-BRANCH`), messages (`E-MESSAGE-NAME`, `W-MESSAGE-NAME`,
+`W-MESSAGE-NO-SENDER`, `W-MESSAGE-NO-RECEIVER`, `W-MESSAGE-FIELD`), markers (`E-LOOP-CONDITION`,
+`E-LOOP-NO-MAX`, `E-LOOP-MARKER`, `E-MI-COLLECTION`, `E-MI-MARKER`), compensation (`E-COMP-HOST`,
+`E-COMP-NO-HANDLER`, `E-COMP-HANDLER`, `W-COMP-HANDLER`, `E-COMP-REF`, `W-COMP-NOTHING`), and
+`W-ID-PREFIX`, `I-UNBOUND-PROCESS`.
 
 ### `createRun(model, scenarioId | RunInput, options?): Run`
 
@@ -68,7 +73,8 @@ Nothing runs until you call `step()` or `runToEnd()`. Throws `RunSetupError` (`c
 when the run cannot start (unknown scenario or process, an initial store that breaks a
 constraint, an input number out of range).
 
-`RunInput`: `{ process, inputs?, initialStore?, humanResponses?, externalResponses?, maxSteps? }`
+`RunInput`: `{ process, inputs?, initialStore?, humanResponses?, externalResponses?, maxSteps?,
+startAt?, durations?, messages? }`
 (the same shape as a stored scenario). `options.maxSteps` overrides the limit (default 1000).
 
 `Run`:
@@ -84,6 +90,10 @@ name, type }, kind: 'start' | 'task' | 'call' | 'return' | 'gateway' | 'join' | 
 explanation, caseChanges: [{ name, before, after }], dataChanges: ChangeEntry[], stateChanges:
 ChangeEntry[], external: SimulatedExternalCall[], human: SimulatedHumanInput[], failure?: Failure,
 invariantViolations?: InvariantViolation[] }`.
+
+Since ADR-0010 a step may also carry `at` (simulated clock), `messages` (sent / received) and
+`iteration`; `kind` adds `wait` and `compensation`; `frame.instance` marks instances started by a
+message.
 
 `ChangeEntry`: `{ step, op: 'create' | 'update' | 'delete' | 'transition' | 'undo', entity, id,
 before, after, transition?: { machine, id, from, to } }`.
@@ -124,22 +134,50 @@ How a coding agent uses them: `docs/platform/CODING_AGENTS.md`.
 
 ## Execution semantics
 
-- One element per step. The innermost frame runs first (a called process runs to its end before
-  other caller branches move); tokens in a frame run first-in first-out; a parallel split queues
-  its branches in BPMN outgoing order. An AND join fires when every incoming flow has a token; an
-  OR join when no other token of the frame can still reach it.
+- One element per step. Process instances run in the order they started; inside one, the
+  innermost frame with work runs first (a called process runs to its end, or until it waits,
+  before other caller branches move); tokens in a frame run first-in first-out; a parallel split
+  queues its branches in BPMN outgoing order. An AND join fires when every incoming flow has a
+  token; an OR join when no other token of the frame (queued or waiting) can still reach it.
 - Tasks run their bound actions (`create`, `read`, `update`, `delete`, `transition`, `calculate`,
   `validate`, `humanInput`, `externalCall`, `fail`) atomically: on failure their changes are
   undone. Exclusive/inclusive gateways evaluate the condition rules bound to their outgoing flows
-  (default flow when none is true; `E-NO-OUTCOME` otherwise). Timers pass at once.
+  (default flow when none is true; `E-NO-OUTCOME` otherwise).
 - Call activities with a bound `call` execute the called process in a nested frame with the
   input/output mapping (`result` is the callee's case) and the shared store; its contract is
   checked at start and return.
+- **Simulated clock** (ADR-0010): nothing waits for real. The clock starts at the scenario's
+  `startAt` (default 2000-01-01T00:00:00Z) and only moves when no frame can run, to the earliest
+  pending moment: a timer (binding `timer.duration` / `timer.date`, else the BPMN
+  `timeDuration` / `timeDate`), a boundary deadline, the end of a task's simulated time (scenario
+  `durations`), or a scenario message (`messages[].at`). Ties fire in the order armed; a task that
+  ends exactly at its deadline is in time. Steps carry `at` and the result `clock` when the run
+  uses time. Waiting steps (`kind: wait`) are not counted in `visited`.
+- **Boundary timers**: interrupting cancels the activity (its actions never run; a called process
+  is dropped and its transaction rolled back); non-interrupting starts the deadline's path too.
+- **Event-based gateways**: the first of the armed timer / message catch events / receive tasks
+  to happen wins (`decision` on its step); none able to happen → `E-EVENT-NEVER-ARRIVES`.
+- **Standard loop** (binding `loop: { condition, maximum?, testBefore? }`, maximum from the
+  binding or `loopMaximum`) and **multi-instance** (binding `multiInstance: { collection, as?,
+  output? }` or `loopCardinality`; sequential or parallel per the BPMN marker; instances in
+  collection order; parallel instances start together on the clock): one step per iteration or
+  instance (`iteration`), with `case.loopCounter` and the item in `case.<as>` (default `item`).
+- **Messages** between processes, by name and correlation key: senders are message throw / end
+  events and send tasks (`message: { name, correlation, payload }`); receivers are message catch
+  events, receive tasks and message start events (`message: { name, correlation, outputs }`, read
+  `message.<field>`; without `outputs` the payload is copied into the case). A message goes to the
+  earliest matching waiting receiver, else starts a process at its message start event (a new
+  instance, `frame.instance`), else waits in the mailbox (left over: `undelivered`). A wait that
+  can never be met → `E-MESSAGE-NEVER-ARRIVES` (bounded: decided when nothing else could happen).
+- **Compensation**: an activity with a compensation boundary (handler by BPMN association,
+  `isForCompensation`) records it when it completes; a compensation throw or end event runs the
+  recorded handlers in reverse order (`kind: compensation`); a failing transaction compensates its
+  completed activities in reverse order, then rolls back.
 - Failures: caught by an interrupting error boundary event on the element or an enclosing
   embedded sub-process; otherwise the frame fails, a transaction boundary (`transaction` on the
-  call activity binding or on the process binding) is rolled back, and the failure goes up to
-  the caller. A `fail` binding on an end event acts as an error end event (the upstream parser
-  keeps real error end events out of its profile).
+  call activity binding or on the process binding) is compensated and rolled back, and the
+  failure goes up to the caller. A `fail` binding on an end event acts as an error end event (the
+  upstream parser keeps real error end events out of its profile).
 - Invariant rules are checked after every step; a violation ends the run as
   `invariant-violated`.
 - `maxSteps` bounds every run (`step-limit`).
@@ -161,6 +199,5 @@ In this repository: `node packages/exec/bin/bizmodel.js check examples/poc-busin
 
 ## Not yet
 
-Event-based gateways, loop and multi-instance markers (run once), message flows, timers with
-time, compensation, and writing v1/v2 projects (catalog objects are written only into v3
-projects).
+Timer cycles, signal / escalation / conditional events, message boundary events, event
+sub-processes, and writing v1/v2 projects (catalog objects are written only into v3 projects).

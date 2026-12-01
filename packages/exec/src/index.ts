@@ -3,7 +3,9 @@
  * imports `node:*`. The folder reader and the CLI live in `@bizmodel/exec/node`.
  */
 export { loadBusinessProject, type BusinessModel, type ProcessInfo, type ProjectFiles } from './project.js';
-export { createRun, scenarioInput, RunSetupError, DEFAULT_MAX_STEPS, type Run, type RunInput, type RunOptions } from './run.js';
+export { createRun, scenarioInput, RunSetupError, DEFAULT_MAX_STEPS, MAX_INSTANCES, type Run, type RunInput, type RunOptions, type ScenarioMessage } from './run.js';
+export type { CaseGraph, CaseNode, CaseNodeType } from './graph.js';
+export { DEFAULT_START, formatTime, parseDateTime, parseDuration } from './clock.js';
 export { checkScenario, type ScenarioCheck } from './scenario.js';
 export { validateProject, type Issue, type IssueLocation, type Severity, type ValidateOptions, type ValidationReport } from './validate.js';
 export type {
@@ -17,6 +19,7 @@ export type {
   StepKind,
   TraceElement,
   TraceFrame,
+  TraceMessage,
   TraceStep,
 } from './trace.js';
 export type { ChangeEntry, StoreSnapshot, Outcome, Json } from '@bizmodel/model';

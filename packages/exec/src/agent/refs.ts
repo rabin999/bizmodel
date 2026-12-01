@@ -103,6 +103,15 @@ export function objectReferences(model: BusinessModel, o: ModelObject): Referenc
           exprMap(b.call.inputs, `${at}.call.inputs`);
           exprMap(b.call.outputs, `${at}.call.outputs`);
         }
+        expr(b.timer?.date, `${at}.timer.date`);
+        if (b.message !== undefined) {
+          expr(b.message.correlation, `${at}.message.correlation`);
+          exprMap(b.message.payload, `${at}.message.payload`);
+          exprMap(b.message.outputs, `${at}.message.outputs`);
+        }
+        add(b.loop?.condition, `${at}.loop.condition`);
+        expr(b.multiInstance?.collection, `${at}.multiInstance.collection`);
+        expr(b.multiInstance?.output?.value, `${at}.multiInstance.output.value`);
       }
       for (const [flow, f] of Object.entries(o.flows)) add(f.condition, `flows.${flow}.condition`);
       break;
