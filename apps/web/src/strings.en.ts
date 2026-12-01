@@ -2266,6 +2266,8 @@ export const en = {
     kinds: { business: 'Business', technical: 'Technical' },
     viewsLabel: 'Views',
     views: {
+      scenarios: 'Scenarios',
+      module: 'Module',
       overview: 'Overview',
       flow: 'Business flow',
       entities: 'Entity relationships',
@@ -2273,7 +2275,7 @@ export const en = {
       rules: 'Rules',
       simulation: 'Simulation',
       validation: 'Validation',
-      changes: 'Proposed changes',
+      changes: 'Changes and approval',
     },
     welcome: {
       title: 'Model how your business works',
@@ -2305,8 +2307,8 @@ export const en = {
       issueSummary: (errors: number, warnings: number) =>
         errors === 0 && warnings === 0 ? 'No problems found' : `${errors} ${errors === 1 ? 'error' : 'errors'}, ${warnings} ${warnings === 1 ? 'warning' : 'warnings'}`,
       proposedChanges: 'Proposed changes',
-      reviewStatus: 'Reviews and approvals are not available yet.',
-      noVersions: 'No saved versions yet. Approved versions arrive with review and approval.',
+      reviewStatus: 'Reviews and approvals work on business projects (with a model catalog).',
+      noVersions: 'Process-only projects have no approved versions.',
     },
     empty: {
       engineText: 'No business model is loaded for this project.',
@@ -2463,8 +2465,8 @@ export const en = {
       show: 'Show in the flow',
     },
     changes: {
-      title: 'No proposed changes',
-      text: 'Changes proposed by the assistant or by a reviewer will appear here, to accept or reject one by one.',
+      title: 'No versions for this project',
+      text: 'Versions, drafts, reviews and approvals work on business projects (with a model catalog). Open a business example or start a new project.',
     },
     overview: {
       none: 'None yet',

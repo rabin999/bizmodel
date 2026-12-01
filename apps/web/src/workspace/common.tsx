@@ -5,22 +5,24 @@ import { Icon, type IconName } from './Icon';
 export const MODES = ['build', 'simulate', 'review'] as const;
 export type Mode = (typeof MODES)[number];
 
-export const VIEWS = ['overview', 'flow', 'entities', 'states', 'rules', 'simulation', 'validation', 'changes'] as const;
+export const VIEWS = ['overview', 'module', 'flow', 'entities', 'states', 'rules', 'scenarios', 'simulation', 'validation', 'changes'] as const;
 export type ViewId = (typeof VIEWS)[number];
 
 /** The tabs each mode offers, in order. The first one opens when the mode is picked. */
 export const MODE_VIEWS: Readonly<Record<Mode, readonly ViewId[]>> = {
-  build: ['flow', 'entities', 'states', 'rules'],
+  build: ['flow', 'entities', 'states', 'rules', 'scenarios'],
   simulate: ['simulation'],
-  review: ['validation', 'changes', 'flow'],
+  review: ['changes', 'validation', 'flow'],
 };
 
 export const VIEW_ICONS: Readonly<Record<ViewId, IconName>> = {
   overview: 'overview',
+  module: 'module',
   flow: 'flow',
   entities: 'entity',
   states: 'state',
   rules: 'rule',
+  scenarios: 'scenario',
   simulation: 'play',
   validation: 'check',
   changes: 'review',

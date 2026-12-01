@@ -94,5 +94,11 @@ export const R = {
     target: 'Revision under review',
     tabs: { compare: 'Compare', impact: 'Impact', regress: 'Scenarios', comments: 'Comments', history: 'History' } as Record<string, string>,
     error: (m: string) => `Could not load: ${m}`,
+    submit: 'Submit for review',
+    withdraw: 'Back to draft',
+    firstVersion: 'No approved version yet. Submit the main model for review, then approve it: it becomes v1, the base every later change is compared with.',
+    merge: (v: string) => `Make ${v} the main model`,
+    mergeHint: (v: string) => `${v} was approved from a draft; the main model is not based on it yet.`,
+    identical: 'This revision is identical to its approved version.',
   },
 } as const;

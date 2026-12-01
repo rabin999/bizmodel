@@ -10,8 +10,18 @@ import type { ProjectDocument, ProjectSessionStore } from '../store/ProjectStore
 import { button, click, installReactFlowShims, mount, settle, submit, type, type Mounted } from './testing/dom';
 import { fakeEngine, SEMANTIC_ISSUE } from './testing/fixtures';
 import { advancedUrl, KIND_KEY, THEME_KEY, Workspace } from './Workspace';
+import { W } from './words';
+
+async function until(check: () => boolean, ms = 20_000): Promise<void> {
+  const end = Date.now() + ms;
+  while (!check()) {
+    if (Date.now() > end) throw new Error('timed out waiting for the UI');
+    await settle(50);
+  }
+}
 
 beforeAll(installReactFlowShims);
+vi.setConfig({ testTimeout: 60_000 });
 
 interface FakeStore extends ProjectSessionStore {
   saved: ProjectDocument[];
@@ -103,7 +113,7 @@ describe('workspace shell', () => {
 
   it('each mode offers its own views; picking a process shows its business flow', async () => {
     m = await mount(<Workspace store={fakeStore({ session: proyectoDeEjemplo('pedido') })} />);
-    expect(tabs(m.host)).toEqual([T.ws.views.flow, T.ws.views.entities, T.ws.views.states, T.ws.views.rules]);
+    expect(tabs(m.host)).toEqual([T.ws.views.flow, T.ws.views.entities, T.ws.views.states, T.ws.views.rules, T.ws.views.scenarios]);
     await openTreeItem(m.host, 'Restaurant order');
     await settle(20);
     expect(m.host.querySelector('.ws-title')?.textContent).toBe('Restaurant order');
@@ -117,7 +127,10 @@ describe('workspace shell', () => {
     expect(m.host.textContent).toContain(T.ws.sim.noScenariosTitle);
 
     await click(button(m.host, T.ws.modes.review));
-    expect(tabs(m.host)).toEqual([T.ws.views.validation, T.ws.views.changes, T.ws.views.flow]);
+    expect(tabs(m.host)).toEqual([T.ws.views.changes, T.ws.views.validation, T.ws.views.flow]);
+    // A process-only project has no versions: Review says so, and its validation works.
+    expect(m.host.textContent).toContain(T.ws.changes.title);
+    await click(button(m.host, T.ws.views.validation));
     await settle(300);
     const issue = m.host.querySelector('.ws-issue');
     expect(issue?.textContent).toContain('message flows');
@@ -178,16 +191,31 @@ describe('workspace shell', () => {
     expect(m.host.querySelector('.ws-dirty')).toBeNull();
   });
 
-  it('a new project starts empty, says so, and takes its first step', async () => {
-    m = await mount(<Workspace store={fakeStore()} />);
+  it('a new project is an empty business project: it says so, takes a module and a process, and will not save empty', async () => {
+    const store = fakeStore();
+    m = await mount(<Workspace store={store} />);
     await click(button(m.host, T.ws.newProject));
-    await settle(20);
+    await until(() => m!.host.querySelector('.ws-target-bar') !== null);
     expect(m.host.querySelector('.ws-project')?.textContent).toContain(T.ws.untitled);
-    expect(m.host.textContent).toContain(T.ws.flow.emptyTitle);
-    await type(m.host.querySelector('.ws-editor input'), 'Receive request');
-    await submit(m.host.querySelector('.ws-editor form'));
-    await settle(30);
-    expect([...m.host.querySelectorAll('.react-flow__node')].map((n) => n.textContent)).toEqual(['Receive request']);
+    expect(m.host.textContent).toContain(T.ws.tree.noProcesses);
+    expect(m.host.textContent).toContain(W.target.working);
+    await click(button(m.host, T.ws.save));
+    expect(store.saved).toHaveLength(0);
+    expect(m.host.querySelector('.ws-toast')?.textContent).toContain(W.saveEmpty);
+    // New module, then a new process in it, through the command layer.
+    await click(button(m.host, W.build.newModule));
+    await type(m.host.querySelector('.ws-new-objects input'), 'Orders');
+    await submit(m.host.querySelector('.ws-new-objects form'));
+    await until(() => (m!.host.querySelector('.ws-sidebar')?.textContent ?? '').includes('Orders'));
+    await click(button(m.host, W.build.newProcess));
+    await type(m.host.querySelector('.ws-new-objects input'), 'Receive request');
+    await submit(m.host.querySelector('.ws-new-objects form'));
+    await until(() => tree(m!.host).some((t) => t.startsWith('Receive request')));
+    await openTreeItem(m.host, 'Receive request');
+    await until(() => m!.host.querySelectorAll('.react-flow__node').length > 0);
+    expect([...m.host.querySelectorAll('.react-flow__node')].map((n) => n.textContent)).toContain('Receive request');
+    await click(button(m.host, T.ws.save));
+    expect(store.saved).toHaveLength(1);
   });
 
   it('lists many processes, and cuts a very long name on screen while keeping it whole', async () => {
@@ -249,6 +277,7 @@ describe('workspace shell', () => {
     expect(m.host.querySelectorAll('.ws-step').length).toBe(4);
 
     await click(button(m.host, T.ws.modes.review));
+    await click(button(m.host, T.ws.views.validation));
     await settle(300);
     expect(m.host.querySelector('.ws-note')?.textContent).toBe(T.ws.validation.scopeFull);
     expect(m.host.textContent).toContain(SEMANTIC_ISSUE.message);
@@ -266,7 +295,8 @@ describe('workspace shell', () => {
     async function openShop(): Promise<Mounted> {
       const mounted = await mount(<Workspace store={fakeStore()} />);
       await click(button(mounted.host, new RegExp(T.ws.welcome.business.shop.title)));
-      await settle(400);
+      await until(() => (mounted.host.querySelector('.ws-sidebar')?.textContent ?? '').includes('Authentication & Users'));
+      await settle(300);
       return mounted;
     }
 
@@ -278,8 +308,8 @@ describe('workspace shell', () => {
       // The module dependency diagram on the overview.
       expect([...m.host.querySelectorAll('.react-flow__node')].map((n) => n.textContent)).toEqual(expect.arrayContaining(['Inventory', 'Product management', 'Authentication & Users']));
       await click(button(m.host, T.ws.modes.review));
-      await settle(50);
-      expect(m.host.textContent).toContain(T.ws.validation.cleanTitle);
+      await click(button(m.host, T.ws.views.validation));
+      await until(() => (m!.host.textContent ?? '').includes(T.ws.validation.cleanTitle));
       expect(m.host.querySelector('.ws-bounded')?.textContent).toMatch(/^Bounded check, not exhaustive/);
     });
 
@@ -313,10 +343,11 @@ describe('workspace shell', () => {
     it('broken-inventory: Review shows the invariant violation with how to reproduce it', async () => {
       m = await mount(<Workspace store={fakeStore()} />);
       await click(button(m.host, new RegExp(T.ws.welcome.business['broken-inventory'].title)));
-      await settle(400);
+      await until(() => m!.host.querySelector('.ws-target-bar') !== null);
       await click(button(m.host, T.ws.kinds.technical));
       await click(button(m.host, T.ws.modes.review));
-      await settle(50);
+      await click(button(m.host, T.ws.views.validation));
+      await until(() => [...m!.host.querySelectorAll('.ws-issue')].some((i) => i.textContent?.includes('E-INVARIANT-VIOLATION')));
       const issue = [...m.host.querySelectorAll('.ws-issue')].find((i) => i.textContent?.includes('E-INVARIANT-VIOLATION'));
       expect(issue?.textContent).toContain('Stock never negative');
       expect(issue?.querySelector('details')?.textContent).toContain('scenario-reserve-two');
@@ -326,7 +357,7 @@ describe('workspace shell', () => {
       const store = fakeStore();
       m = await mount(<Workspace store={store} />);
       await click(button(m.host, new RegExp(T.ws.welcome.business.shop.title)));
-      await settle(400);
+      await until(() => m!.host.querySelector('.ws-target-bar') !== null);
       await click(button(m.host, T.ws.save));
       expect(store.saved[0]?.id).toBe('shop-poc');
       expect(store.saved[0]?.processes).toHaveLength(9);

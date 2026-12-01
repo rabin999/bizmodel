@@ -6,11 +6,12 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "dev": "npm run build -w @lila-modeler/engine -w @bizmodel/model -w @bizmodel/exec && vite",
-    "build": "npm run build -w @lila-modeler/engine -w @bizmodel/model -w @bizmodel/exec && vite build",
+    "dev": "npm run build -w @lila-modeler/engine -w @bizmodel/model -w @bizmodel/exec -w @bizmodel/collab -w @bizmodel/agent && vite",
+    "build": "npm run build -w @lila-modeler/engine -w @bizmodel/model -w @bizmodel/exec -w @bizmodel/collab -w @bizmodel/agent && vite build",
     "typecheck": "tsc --noEmit --project tsconfig.json"
   },
   "devDependencies": {
+    "@bizmodel/server": "0.1.0",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.1",
@@ -19,6 +20,8 @@
     "vite": "^8.2.2"
   },
   "dependencies": {
+    "@bizmodel/agent": "0.1.0",
+    "@bizmodel/collab": "0.1.0",
     "@bizmodel/exec": "0.1.0",
     "@bizmodel/model": "0.1.0",
     "@dagrejs/dagre": "^1.1.8",

@@ -1,5 +1,8 @@
 /** Overview, validation and proposed changes. */
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { W } from '../words';
+import { CommandFeedback, useCommand } from './editing';
+import type { BusinessModule } from '../data';
 import { useStrings } from '../../i18n';
 import { EmptyState, TechId, useViewKind } from '../common';
 import { elementNames, type BusinessModel, type Issue, type ProcessItem } from '../data';
@@ -77,12 +80,13 @@ export function ChangesView(): React.JSX.Element {
   return <EmptyState icon="review" title={S.ws.changes.title} text={S.ws.changes.text} />;
 }
 
-export function OverviewView({ name, processes, model, issues, onOpenProcess }: {
+export function OverviewView({ name, processes, model, issues, onOpenProcess, onOpenModule }: {
   name: string;
   processes: readonly ProcessItem[];
   model: BusinessModel | null;
   issues: readonly Issue[] | null;
   onOpenProcess: (id: string) => void;
+  onOpenModule?: (id: string) => void;
 }): React.JSX.Element {
   const S = useStrings();
   const errors = issues?.filter((i) => i.severity === 'error').length ?? 0;
@@ -106,11 +110,13 @@ export function OverviewView({ name, processes, model, issues, onOpenProcess }: 
       {model !== null && model.modules.length > 0 && (
         <section className="ws-card" aria-label={S.ws.overview.dependencies}>
           <h3 className="ws-card-title">{S.ws.overview.dependencies}</h3>
-          <div className="ws-graph-box ws-graph-small"><Graph spec={moduleGraph(model)} label={S.ws.overview.dependencies} /></div>
+          <div className="ws-graph-box ws-graph-small"><Graph spec={moduleGraph(model)} label={S.ws.overview.dependencies}
+            onSelect={(sel) => { if (sel?.kind === 'node') onOpenModule?.(sel.id); }} /></div>
         </section>
       )}
       <section className="ws-card" aria-label={S.ws.tree.processes}>
         <h3 className="ws-card-title">{S.ws.tree.processes}</h3>
+        {processes.length === 0 && <p className="ws-muted">{S.ws.tree.noProcesses}</p>}
         <ul className="ws-link-list">
           {processes.map((p) => (
             <li key={p.id}>
@@ -121,6 +127,89 @@ export function OverviewView({ name, processes, model, issues, onOpenProcess }: 
           ))}
         </ul>
       </section>
+    </div>
+  );
+}
+
+/** One module: what it owns (processes, entities, rules), what it depends on and who depends on it. Every item opens. */
+export function ModuleView({ module, model, processes, onNavigate, onOpenProcess }: {
+  module: BusinessModule | null;
+  model: BusinessModel | null;
+  processes: readonly ProcessItem[];
+  onNavigate: (id: string) => void;
+  onOpenProcess: (id: string) => void;
+}): React.JSX.Element {
+  const S = useStrings();
+  if (module === null || model === null) return <EmptyState icon="module" title={S.ws.tree.noModules} />;
+  const name = (id: string): string => model.modules.find((m) => m.id === id)?.name ?? id;
+  const users = model.modules.filter((m) => (m.dependsOn ?? []).includes(module.id));
+  const procName = new Map(processes.map((p) => [p.id, p.name]));
+  const chips = (items: readonly { id: string; label: string }[], open: (id: string) => void): React.JSX.Element =>
+    items.length === 0 ? <span className="ws-muted">{S.ws.overview.none}</span> : (
+      <span className="ws-chips">{items.map((i) => <button key={i.id} type="button" className="ws-chip" onClick={() => open(i.id)}>{i.label}</button>)}</span>
+    );
+  return (
+    <div className="ws-model-view">
+      <section className="ws-card" data-id={module.id}>
+        <header className="ws-card-head"><h2 className="ws-card-title">{module.name}</h2><TechId id={module.id} /></header>
+        {module.description !== undefined && <p className="ws-muted">{module.description}</p>}
+        <dl className="ws-facts ws-facts-wide">
+          <dt>{S.ws.tree.processes}</dt><dd>{chips(module.processIds.map((id) => ({ id, label: procName.get(id) ?? id })), onOpenProcess)}</dd>
+          <dt>{S.ws.tree.entities}</dt><dd>{chips(module.entityIds.map((id) => ({ id, label: model.entities.find((e) => e.id === id)?.name ?? id })), onNavigate)}</dd>
+          <dt>{S.ws.tree.rules}</dt><dd>{chips(module.ruleIds.map((id) => ({ id, label: model.rules.find((r) => r.id === id)?.name ?? id })), onNavigate)}</dd>
+          <dt>{W.explore.dependsOn}</dt><dd>{chips((module.dependsOn ?? []).map((id) => ({ id, label: name(id) })), onNavigate)}</dd>
+          <dt>{W.explore.usedByModules}</dt><dd>{chips(users.map((m) => ({ id: m.id, label: m.name })), onNavigate)}</dd>
+        </dl>
+      </section>
+      {model.modules.length > 1 && (
+        <section className="ws-card" aria-label={S.ws.overview.dependencies}>
+          <h3 className="ws-card-title">{S.ws.overview.dependencies}</h3>
+          <div className="ws-graph-box ws-graph-small"><Graph spec={moduleGraph(model)} label={S.ws.overview.dependencies} selectedId={module.id}
+            onSelect={(sel) => { if (sel?.kind === 'node') onNavigate(sel.id); }} /></div>
+        </section>
+      )}
+    </div>
+  );
+}
+
+/** Build, on the overview: a new module or a new process, through the command layer. */
+export function NewObjects({ model }: { model: BusinessModel | null }): React.JSX.Element {
+  const [open, setOpen] = useState<'module' | 'process' | null>(null);
+  const [name, setName] = useState('');
+  const [module, setModule] = useState('');
+  const cmd = useCommand();
+  const modules = model?.modules ?? [];
+  const submit = (e: React.FormEvent): void => {
+    e.preventDefault();
+    const n = name.trim();
+    if (n === '') return;
+    const run = open === 'module'
+      ? cmd.run('upsert_module', { name: n })
+      : cmd.run('create_process', { module: module || modules[0]?.id, name: n, outline: { name: n, steps: [{ id: 'first_step', name: n, end: true }] } });
+    void run.then((c) => { if (c !== null) { setName(''); setOpen(null); } });
+  };
+  return (
+    <div className="ws-new-objects">
+      <div className="ws-row">
+        <button type="button" className="ws-button" aria-expanded={open === 'module'} onClick={() => { setOpen(open === 'module' ? null : 'module'); cmd.clear(); }}><Icon name="plus" />{W.build.newModule}</button>
+        <button type="button" className="ws-button" aria-expanded={open === 'process'} disabled={modules.length === 0} onClick={() => { setOpen(open === 'process' ? null : 'process'); cmd.clear(); }}><Icon name="plus" />{W.build.newProcess}</button>
+      </div>
+      {open !== null && (
+        <form className="ws-form ws-card" onSubmit={submit}>
+          <label className="ws-label">{open === 'module' ? W.build.moduleName : W.build.processName}
+            <input className="ws-input" value={name} autoFocus onChange={(e) => setName(e.currentTarget.value)} maxLength={200} />
+          </label>
+          {open === 'process' && (
+            <label className="ws-label">{W.build.module}
+              <select className="ws-input" value={module || modules[0]?.id} onChange={(e) => setModule(e.currentTarget.value)}>
+                {modules.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+              </select>
+            </label>
+          )}
+          <div className="ws-row"><button type="submit" className="ws-button ws-primary" disabled={cmd.busy || name.trim() === ''}>{W.build.create}</button></div>
+        </form>
+      )}
+      <CommandFeedback problem={cmd.problem} done={cmd.done} />
     </div>
   );
 }

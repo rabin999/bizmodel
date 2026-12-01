@@ -52,3 +52,4 @@ Desktop.ini
 
 # Local export bundles and review runs; approved sources live in docs/design/branding.
 /output/
+.bizmodel-dev/

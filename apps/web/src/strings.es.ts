@@ -2211,6 +2211,8 @@ export const es: Strings = {
     kinds: { business: 'Negocio', technical: 'Técnico' },
     viewsLabel: 'Vistas',
     views: {
+      scenarios: 'Escenarios',
+      module: 'Módulo',
       overview: 'Resumen',
       flow: 'Flujo del negocio',
       entities: 'Relaciones entre entidades',
@@ -2218,7 +2220,7 @@ export const es: Strings = {
       rules: 'Reglas',
       simulation: 'Simulación',
       validation: 'Validación',
-      changes: 'Cambios propuestos',
+      changes: 'Cambios y aprobación',
     },
     welcome: {
       title: 'Modela cómo funciona tu negocio',
@@ -2250,8 +2252,8 @@ export const es: Strings = {
       issueSummary: (errors: number, warnings: number) =>
         errors === 0 && warnings === 0 ? 'Sin problemas' : `${errors} ${errors === 1 ? 'error' : 'errores'}, ${warnings} ${warnings === 1 ? 'aviso' : 'avisos'}`,
       proposedChanges: 'Cambios propuestos',
-      reviewStatus: 'Las revisiones y aprobaciones aún no están disponibles.',
-      noVersions: 'Aún no hay versiones guardadas. Las versiones aprobadas llegan con la revisión y aprobación.',
+      reviewStatus: 'Las revisiones y aprobaciones funcionan en proyectos de negocio (con catálogo del modelo).',
+      noVersions: 'Los proyectos solo de procesos no tienen versiones aprobadas.',
     },
     empty: {
       engineText: 'No hay un modelo de negocio cargado para este proyecto.',
@@ -2408,8 +2410,8 @@ export const es: Strings = {
       show: 'Mostrar en el flujo',
     },
     changes: {
-      title: 'No hay cambios propuestos',
-      text: 'Los cambios que propongan el asistente o un revisor aparecerán aquí, para aceptarlos o rechazarlos uno a uno.',
+      title: 'Este proyecto no tiene versiones',
+      text: 'Las versiones, borradores, revisiones y aprobaciones funcionan en proyectos de negocio (con catálogo del modelo). Abre un ejemplo de negocio o empieza un proyecto nuevo.',
     },
     overview: {
       none: 'Aún ninguno',
