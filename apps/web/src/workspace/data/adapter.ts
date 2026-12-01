@@ -1,37 +1,31 @@
 /**
  * The workspace's single data door (ADR-0005). Every component of the new shell reads the
- * project through this module and the types in `types.ts`; nothing else in `workspace/`
- * imports the engine packages.
+ * project through this module, `engine.ts` (the mapping of `@bizmodel/exec`) and the types in
+ * `types.ts`.
  *
- * What is real today:
- * - the project document (open / save through the existing `ProjectSessionStore`);
- * - its processes and their BPMN;
- * - structural validation from `@lila-modeler/engine/bpmn` (`validateBpmnModel`).
- *
- * What waits for `packages/model` + `packages/exec`: modules, entities, state machines, rules,
- * scenarios and the single-case run. `INSTALLED_ENGINE` is `null` until then, and the UI shows an
- * honest empty state instead of any made-up data.
+ * - the project document: open / save through the existing `ProjectSessionStore`; a version 3
+ *   project keeps its manifest and `catalog/` beside the document (`projectV3.ts`);
+ * - its processes, their BPMN, structural validation and structured edits (`@lila-modeler/engine`);
+ * - the business model, validation, single-case runs and scenario checks (`@bizmodel/exec`).
  */
 import { parseBpmn, validateBpmnModel } from '@lila-modeler/engine/bpmn';
 import { editBpmn, EditError, type EditOperation } from '@lila-modeler/engine/edit';
 import { flowGraph, type GraphNodeKind, type GraphSpec } from '../graph/build';
-import { processesOf, withProcesses } from '@lila-modeler/engine/project';
+import { processesOf, repositoryManifestOf, withProcesses } from '@lila-modeler/engine/project';
+import { MANIFEST, v3Manifest, v3Of } from '../../projectV3';
 import type { ProjectDocument } from '../../store/ProjectStore';
+import { EXEC_ENGINE } from './engine';
 import type { BusinessEngine, BusinessProject, Issue } from './types';
 
-/**
- * The business engine compiled into this build. `null`: `packages/model` / `packages/exec` are not
- * merged. When they are, this becomes `{ loadBusinessProject, validateProject, createRun }` from
- * those packages (or a small mapping over them).
- */
-export const INSTALLED_ENGINE: BusinessEngine | null = null;
+/** The business engine compiled into this build: `@bizmodel/exec`. */
+export const INSTALLED_ENGINE: BusinessEngine | null = EXEC_ENGINE;
 
 export interface ProcessItem {
   /** The process's slug: stable inside the project. */
   readonly id: string;
   readonly name: string;
   readonly xml: string;
-  /** The BPMN `<process id>`, which is what a trace frame may name. */
+  /** The BPMN `<process id>`, which is what a call activity's `calledElement` names. */
   readonly bpmnId: string;
   readonly revision: number;
 }
@@ -40,21 +34,26 @@ export interface WorkspaceProject {
   readonly id: string;
   readonly name: string;
   readonly processes: readonly ProcessItem[];
-  /** The business model, or `null` when there is none (always, until the engine is merged). */
-  readonly business: BusinessProject | null;
 }
 
 /**
- * The business files of a project (the v3 `catalog/`). Projects in format 1 and 2 never carry a
- * catalog (`docs/REPOSITORY_CONTRACT.md`), so today this is always `null`.
+ * The project as the files the business engine reads: the manifest (version 3 with its stable
+ * process ids and catalog when the project is one, else the version 2 repository manifest), every
+ * process's BPMN as it is now (edits included) and the `catalog/` files.
  */
-export function businessFilesOf(_doc: ProjectDocument): Readonly<Record<string, string>> | null {
-  return null;
+export function businessFilesOf(doc: ProjectDocument): Readonly<Record<string, string>> | null {
+  const extra = v3Of(doc.id);
+  const files: Record<string, string> = {};
+  const repository = withProcesses(doc, processesOf(doc), { repository: true });
+  files[MANIFEST] = JSON.stringify(extra === undefined ? repositoryManifestOf(repository) : v3Manifest(doc, extra), null, 2);
+  for (const p of processesOf(doc)) files[`processes/${p.slug}/${p.model.name}`] = p.model.xml;
+  if (extra !== undefined) Object.assign(files, extra.catalog);
+  return files;
 }
 
 /**
  * Where the shell gets its business engine and the business files of a document. The app uses
- * `DEFAULT_DATA`; tests pass a fixture engine. Wiring the real engine = changing `DEFAULT_DATA`.
+ * `DEFAULT_DATA`; tests may pass a scripted engine.
  */
 export interface WorkspaceData {
   readonly engine: BusinessEngine | null;
@@ -63,8 +62,7 @@ export interface WorkspaceData {
 
 export const DEFAULT_DATA: WorkspaceData = { engine: INSTALLED_ENGINE, filesOf: businessFilesOf };
 
-export function toWorkspaceProject(doc: ProjectDocument, data: WorkspaceData = DEFAULT_DATA): WorkspaceProject {
-  const { engine } = data;
+export function toWorkspaceProject(doc: ProjectDocument): WorkspaceProject {
   const processes = processesOf(doc).map((p) => ({
     id: p.slug,
     name: p.name,
@@ -72,13 +70,14 @@ export function toWorkspaceProject(doc: ProjectDocument, data: WorkspaceData = D
     bpmnId: p.model.id,
     revision: p.model.revision,
   }));
+  return { id: doc.id, name: doc.name, processes };
+}
+
+/** Loads the business model of `doc`; `null` without an engine or files. Rejects with a plain message. */
+export async function loadBusiness(doc: ProjectDocument, data: WorkspaceData = DEFAULT_DATA): Promise<BusinessProject | null> {
   const files = data.filesOf(doc);
-  return {
-    id: doc.id,
-    name: doc.name,
-    processes,
-    business: engine !== null && files !== null ? engine.loadBusinessProject(files) : null,
-  };
+  if (data.engine === null || files === null) return null;
+  return data.engine.loadBusinessProject(files);
 }
 
 /** The document with process `processId`'s BPMN replaced by `xml` (an edit in Build mode). */
@@ -119,9 +118,12 @@ export async function structuralIssues(doc: ProjectDocument, locale: 'en' | 'es'
   return all;
 }
 
-/** The business engine's semantic issues, when there is an engine and a model. */
-export function semanticIssues(engine: BusinessEngine | null, business: BusinessProject | null): readonly Issue[] {
-  if (engine === null || business === null) return [];
+/**
+ * The business engine's report (structural checks included, plus the bounded exploration), when
+ * there is an engine and a model; `null` otherwise, and the shell shows `structuralIssues`.
+ */
+export function engineReport(engine: BusinessEngine | null, business: BusinessProject | null): { issues: readonly Issue[]; bounded?: string } | null {
+  if (engine === null || business === null) return null;
   return engine.validateProject(business);
 }
 

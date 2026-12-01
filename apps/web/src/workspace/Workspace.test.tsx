@@ -112,7 +112,9 @@ describe('workspace shell', () => {
 
     await click(button(m.host, T.ws.modes.simulate));
     expect(tabs(m.host)).toEqual([T.ws.views.simulation]);
-    expect(m.host.textContent).toContain(T.ws.sim.unavailableTitle);
+    // The engine reads this process project fine, but it has no business scenarios.
+    await settle(300);
+    expect(m.host.textContent).toContain(T.ws.sim.noScenariosTitle);
 
     await click(button(m.host, T.ws.modes.review));
     expect(tabs(m.host)).toEqual([T.ws.views.validation, T.ws.views.changes, T.ws.views.flow]);
@@ -120,7 +122,8 @@ describe('workspace shell', () => {
     const issue = m.host.querySelector('.ws-issue');
     expect(issue?.textContent).toContain('message flows');
     expect(issue?.textContent).not.toContain('W-MSGFLOW');
-    expect(m.host.querySelector('.ws-note')?.textContent).toBe(T.ws.validation.scopeStructural);
+    expect(m.host.querySelector('.ws-note')?.textContent).toBe(T.ws.validation.scopeFull);
+    expect(m.host.querySelector('.ws-bounded')?.textContent).toMatch(/^Bounded check, not exhaustive/);
     await click(button(m.host, T.ws.validation.show));
     expect(m.host.querySelector('.ws-tab[aria-selected="true"]')?.textContent).toBe(T.ws.views.flow);
     // Review shows the flow read-only.
@@ -257,5 +260,76 @@ describe('workspace shell', () => {
     m = await mount(<Workspace store={fakeStore({ session: proyectoDeEjemplo('pedido') })} data={{ engine, filesOf: () => ({}) }} />);
     expect(m.host.querySelector('.ws-main [role="alert"]')?.textContent).toBe(T.ws.modelFailed('catalog/entity/x.json is not valid'));
     expect(tree(m.host)).toContain('Restaurant order');
+  });
+
+  describe('on the proof-of-concept projects, with the real engine', () => {
+    async function openShop(): Promise<Mounted> {
+      const mounted = await mount(<Workspace store={fakeStore()} />);
+      await click(button(mounted.host, new RegExp(T.ws.welcome.business.shop.title)));
+      await settle(400);
+      return mounted;
+    }
+
+    it('the tree shows 3 modules, 10 processes, 4 entities, 3 state machines and 15 rules; no issues, bounded', async () => {
+      m = await openShop();
+      const counts = [...m.host.querySelectorAll('.ws-sidebar > .ws-section > .ws-section-head')].map((h) => h.textContent);
+      expect(counts).toEqual(expect.arrayContaining([`${T.ws.tree.modules}3`, `${T.ws.tree.processes}10`, `${T.ws.tree.entities}4`, `${T.ws.tree.stateMachines}3`, `${T.ws.tree.rules}15`, `${T.ws.tree.issues}0`]));
+      expect(m.host.textContent).toContain('Authentication & Users');
+      // The module dependency diagram on the overview.
+      expect([...m.host.querySelectorAll('.react-flow__node')].map((n) => n.textContent)).toEqual(expect.arrayContaining(['Inventory', 'Product management', 'Authentication & Users']));
+      await click(button(m.host, T.ws.modes.review));
+      await settle(50);
+      expect(m.host.textContent).toContain(T.ws.validation.cleanTitle);
+      expect(m.host.querySelector('.ws-bounded')?.textContent).toMatch(/^Bounded check, not exhaustive/);
+    });
+
+    it('simulates a suspended seller: the called process, the rollback, and expected against actual', async () => {
+      m = await openShop();
+      await click(button(m.host, T.ws.modes.simulate));
+      await type(m.host.querySelector('.ws-sim select'), 'scenario-create-product-suspended');
+      await click(button(m.host, T.ws.sim.toEnd));
+      await settle(30);
+      const steps = [...m.host.querySelectorAll('.ws-step')];
+      expect(steps).toHaveLength(6);
+      expect(steps[5]?.getAttribute('data-failed')).toBe('true');
+      expect(m.host.querySelector('.ws-check-result')?.textContent).toContain(T.ws.sim.asExpected);
+      expect(m.host.querySelector('.ws-inspector')?.textContent).toContain(T.ws.sim.rolledBack(1));
+      // The diagram follows the case into the called process; the path leads back to the caller.
+      const crumbs = [...m.host.querySelectorAll('.ws-crumbs button')].map((b) => b.textContent);
+      expect(crumbs).toEqual(['Create product', 'Authorize seller']);
+      expect([...m.host.querySelectorAll('.ws-sim-diagram .react-flow__node')].map((n) => n.textContent)).toContain('Check user may sell');
+      await click(m.host.querySelector('.ws-crumbs button'));
+      await settle(20);
+      expect([...m.host.querySelectorAll('.ws-sim-diagram .react-flow__node')].some((n) => n.textContent?.startsWith('Authorize seller'))).toBe(true);
+      expect(m.host.querySelector('.ws-step[aria-current="step"]')?.textContent).toContain('calls process');
+      // From the caller, the call card opens the called process, and Back returns.
+      await click(m.host.querySelector('.ws-sim-diagram .ws-node-open'));
+      await settle(20);
+      expect(button(m.host, T.ws.sim.back)).not.toBeNull();
+      await click(button(m.host, T.ws.sim.back));
+      expect(button(m.host, T.ws.sim.back)).toBeNull();
+    });
+
+    it('broken-inventory: Review shows the invariant violation with how to reproduce it', async () => {
+      m = await mount(<Workspace store={fakeStore()} />);
+      await click(button(m.host, new RegExp(T.ws.welcome.business['broken-inventory'].title)));
+      await settle(400);
+      await click(button(m.host, T.ws.kinds.technical));
+      await click(button(m.host, T.ws.modes.review));
+      await settle(50);
+      const issue = [...m.host.querySelectorAll('.ws-issue')].find((i) => i.textContent?.includes('E-INVARIANT-VIOLATION'));
+      expect(issue?.textContent).toContain('Stock never negative');
+      expect(issue?.querySelector('details')?.textContent).toContain('scenario-reserve-two');
+    });
+
+    it('a saved v3 project goes to the store whole, and its edits reach the engine', async () => {
+      const store = fakeStore();
+      m = await mount(<Workspace store={store} />);
+      await click(button(m.host, new RegExp(T.ws.welcome.business.shop.title)));
+      await settle(400);
+      await click(button(m.host, T.ws.save));
+      expect(store.saved[0]?.id).toBe('shop-poc');
+      expect(store.saved[0]?.processes).toHaveLength(9);
+    });
   });
 });

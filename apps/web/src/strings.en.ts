@@ -2278,7 +2278,12 @@ export const en = {
     welcome: {
       title: 'Model how your business works',
       text: 'Open a project, start a new one, or explore an example.',
-      examples: 'Examples',
+      examples: 'Process examples',
+      businessExamples: 'Business examples',
+      business: {
+        shop: { title: 'Online shop', hint: 'Users, products and inventory: three modules with entities, rules and scenarios' },
+        'broken-inventory': { title: 'Inventory with a defect', hint: 'A reservation that can make stock negative: the validation finds it' },
+      },
     },
     tree: {
       label: 'Project',
@@ -2304,7 +2309,7 @@ export const en = {
       noVersions: 'No saved versions yet. Approved versions arrive with review and approval.',
     },
     empty: {
-      engineText: 'Entities, rules, state machines and business simulation arrive with the business engine, which is not part of this build yet.',
+      engineText: 'No business model is loaded for this project.',
       entitiesTitle: 'No entities yet',
       entitiesText: 'Entities are the things your business keeps track of, such as customers, orders or products.',
       statesTitle: 'No state machines yet',
@@ -2336,6 +2341,7 @@ export const en = {
     },
     rules: {
       expression: 'Expression',
+      why: (rationale: string) => `Why: ${rationale}`,
       kinds: { condition: 'condition', calculation: 'calculation', invariant: 'always true', validation: 'check' },
     },
     flow: {
@@ -2387,8 +2393,8 @@ export const en = {
       refused: 'That change was not made:',
     },
     sim: {
-      unavailableTitle: 'Business simulation is not available yet',
-      unavailableText: 'Running one scenario step by step, with data and decisions, arrives with the business engine. Timing and capacity simulation works today in Advanced.',
+      unavailableTitle: 'No business model to simulate',
+      unavailableText: 'Running one scenario step by step, with data and decisions, needs a business model (entities, rules and scenarios). Timing and capacity simulation of this project works in Advanced.',
       noScenariosTitle: 'No scenarios yet',
       noScenariosText: 'A scenario is one case to try, such as a new customer placing an order.',
       noProcess: 'The process of this scenario is not in the project',
@@ -2405,8 +2411,19 @@ export const en = {
       expected: (what: string) => `Expected: ${what}`,
       timeline: 'What happened',
       notStarted: 'Run the scenario to see what happens, step by step.',
-      completed: (summary: string) => `Finished: ${summary}`,
-      failed: (summary: string) => `Stopped: ${summary}`,
+      outcomes: { completed: 'Completed', failed: 'Failed', 'invariant-violated': 'Broke a rule that must always hold', 'step-limit': 'Stopped at the step limit' },
+      ended: (outcome: string, summary: string) => (summary === '' ? outcome : `${outcome}: ${summary}`),
+      noWay: 'no way out',
+      notCompared: 'The inputs were changed, so this run is not compared with the expected result.',
+      asExpected: 'As expected: the result matches what the scenario expects.',
+      notAsExpected: 'Not as expected:',
+      where: 'Where the case is',
+      back: 'Back',
+      why: 'Why',
+      caseChanges: 'Case data',
+      human: 'People (simulated)',
+      invariant: 'A rule that must always hold was broken',
+      rolledBack: (n: number) => `${n} ${n === 1 ? 'change was' : 'changes were'} undone.`,
       stepDetails: (n: number) => `Details of step ${n}`,
       stepTitle: (n: number, name: string) => `Step ${n}: ${name}`,
       depth: (d: number) => `depth ${d}`,
@@ -2414,7 +2431,6 @@ export const en = {
       failure: 'What went wrong',
       decision: 'Decision',
       decided: (question: string, outcome: string) => `${question} → ${outcome}`,
-      because: (why: string) => `Because ${why}`,
       dataChanges: 'Data changes',
       fieldOf: (field: string, entity: string) => `${field} of ${entity}`,
       emptyValue: '(empty)',
@@ -2438,6 +2454,7 @@ export const en = {
         `${errors} ${errors === 1 ? 'error' : 'errors'} and ${warnings} ${warnings === 1 ? 'warning' : 'warnings'}`,
       error: 'Error',
       warning: 'Warning',
+      info: 'Note',
       where: (element: string | undefined, process: string | undefined) =>
         element !== undefined && process !== undefined ? `In ${process}, at ${element}` : process !== undefined ? `In ${process}` : element !== undefined ? `At ${element}` : 'In the project',
       affects: (what: string) => `Affects: ${what}`,
@@ -2451,6 +2468,7 @@ export const en = {
     },
     overview: {
       none: 'None yet',
+      noModel: 'No business model is loaded for this project: only its processes are shown.',
       issues: (errors: number, warnings: number) => (errors === 0 && warnings === 0 ? 'None' : `${errors} / ${warnings}`),
       dependencies: 'Module dependencies',
     },

@@ -126,8 +126,8 @@ export function fakeEngine(options: { model?: BusinessModel; trace?: readonly Tr
   const runs: { scenario: Scenario; values: ScenarioValues | undefined }[] = [];
   return {
     runs,
-    loadBusinessProject: (): BusinessProject => ({ model: options.model ?? MODEL }),
-    validateProject: () => options.issues ?? [],
+    loadBusinessProject: async (): Promise<BusinessProject> => ({ model: options.model ?? MODEL }),
+    validateProject: () => ({ issues: options.issues ?? [], bounded: 'Bounded check, not exhaustive (fixture).' }),
     createRun: (_p, scenario, values) => {
       if (options.refuse !== undefined) throw new Error(options.refuse);
       runs.push({ scenario, values });

@@ -6,6 +6,8 @@ import type { LilaPreserved, ProcessDocument } from '@lila-modeler/engine/projec
 import type { ProjectErrorCode } from '@lila-modeler/engine/project';
 import type { ProjectDocument, ProjectSessionStore, ProjectStore, ScenarioDocument } from './store/ProjectStore';
 import { strings } from './i18n';
+import { forgetV3, joinV3, rememberV3, splitV3, splitV3Files, v3Of } from './projectV3';
+import { strToU8, zipSync } from 'fflate';
 
 export function projectStore(store: ProjectStore): ProjectSessionStore | null {
   const candidate = store as Partial<ProjectSessionStore>;
@@ -64,14 +66,30 @@ const conservadas = new Map<string, LilaPreserved>();
  */
 export function readLila(bytes: Uint8Array): ProjectDocument {
   let leido: ReturnType<typeof decodeLilaArchive>;
+  // A version 3 project (ADR-0005): read as the v2 archive it contains, with its catalog kept aside.
+  const v3 = splitV3(bytes);
   try {
-    leido = decodeLilaArchive(bytes);
+    leido = decodeLilaArchive(v3?.bytes ?? bytes);
   } catch (error) {
     localizado(error);
   }
   const { document, preserved } = leido;
+  if (v3 !== null) rememberV3(document.id, v3.extra);
+  else forgetV3(document.id);
   if (Object.keys(preserved.entries).length > 0) conservadas.set(document.id, preserved);
   else conservadas.delete(document.id);
+  return document;
+}
+
+/**
+ * A project given as its files' text (`lila-project.json`, `processes/<slug>/model.bpmn`,
+ * `catalog/…`): the examples gallery's built-in projects. Read through the same door as a `.lila`.
+ */
+export function readProjectFiles(files: Readonly<Record<string, string>>): ProjectDocument {
+  const v3 = splitV3Files(files);
+  const bytes = v3?.bytes ?? zipSync(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, strToU8(v)])));
+  const document = readLila(bytes);
+  if (v3 !== null) rememberV3(document.id, v3.extra);
   return document;
 }
 
@@ -80,7 +98,10 @@ export function readLila(bytes: Uint8Array): ProjectDocument {
  * to a file writes, so an entry this version could not use survives it byte for byte (#725).
  */
 export function encodeProject(doc: ProjectDocument): Uint8Array<ArrayBuffer> {
-  return encodeLila(doc, conservadas.get(doc.id) ?? null);
+  const bytes = encodeLila(doc, conservadas.get(doc.id) ?? null);
+  // A version 3 project saves as version 3, with its catalog (ADR-0005).
+  const v3 = v3Of(doc.id);
+  return v3 === undefined ? bytes : joinV3(bytes, doc, v3);
 }
 
 /**

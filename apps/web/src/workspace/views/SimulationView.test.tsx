@@ -8,7 +8,7 @@ import { en as T } from '../../strings.en';
 import { ViewKindContext } from '../common';
 import { toWorkspaceProject, type BusinessProject } from '../data';
 import { button, click, installReactFlowShims, mount, settle, type, type Mounted } from '../testing/dom';
-import { FAILING_TRACE, fakeEngine, MODEL } from '../testing/fixtures';
+import { FAILING_TRACE, fakeEngine, MODEL, TRACE } from '../testing/fixtures';
 import { PLAY_INTERVAL, SimulationView } from './SimulationView';
 
 beforeAll(installReactFlowShims);
@@ -49,7 +49,7 @@ describe('simulation view', () => {
     expect(m.host.querySelector('.ws-inspector')?.textContent).toContain(T.ws.sim.decided('Is the sale above 10,000?', 'No'));
     await click(button(m.host, T.ws.sim.toEnd));
     expect(steps(m.host)).toHaveLength(4);
-    expect(m.host.querySelector('.ws-outcome')?.textContent).toBe(T.ws.sim.completed('Sale recorded'));
+    expect(m.host.querySelector('.ws-outcome')?.textContent).toBe(T.ws.sim.ended(T.ws.sim.outcomes.completed, 'Sale recorded'));
     expect(m.host.textContent).toContain(T.ws.sim.records);
     expect(button(m.host, T.ws.sim.step)?.disabled).toBe(true);
     // Clicking an earlier step shows what it did: a simulated external action.
@@ -112,5 +112,15 @@ describe('simulation view', () => {
     expect(steps(m.host)).toEqual([]);
     expect(m.host.querySelector('.ws-inputs')).toBeNull();
     await settle();
+  });
+
+  it('a very long trace stays a list you can scroll and pick from', async () => {
+    const long = Array.from({ length: 600 }, (_, i) => ({ ...TRACE[0]!, step: i + 1, description: `Step number ${i + 1}` }));
+    m = await mount(<SimulationView engine={fakeEngine({ trace: long })} business={business} processes={processes} onOpenAdvanced={() => {}} />);
+    await click(button(m.host, T.ws.sim.toEnd));
+    expect(m.host.querySelectorAll('.ws-step')).toHaveLength(600);
+    expect(m.host.querySelector('.ws-step[aria-current="step"]')?.textContent).toBe('600.Step number 600');
+    await click(m.host.querySelectorAll('.ws-step')[299]);
+    expect(m.host.querySelector('.ws-inspector')?.textContent).toContain(T.ws.sim.stepTitle(300, 'Sale started'));
   });
 });

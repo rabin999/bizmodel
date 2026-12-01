@@ -1,13 +1,8 @@
 /**
- * The shapes the workspace shell reads (ADR-0005). They mirror the planned public API of
- * `packages/model` and `packages/exec` (Phase 1–2): `loadBusinessProject(files)`,
- * `validateProject(project)`, `createRun(project, scenario)` with `step()` / `runToEnd()` /
- * `trace`, and the types `BusinessModel`, `TraceStep` and `Issue`.
- *
- * Those packages are not merged yet. Until they are, the shell only uses these interfaces; the
- * one place that will import the real engine is `adapter.ts`. When the engine lands, these
- * types become re-exports of its own (or a thin mapping in `adapter.ts`), and no component has
- * to change.
+ * The shapes the workspace shell reads (ADR-0005): a plain view of the public API of
+ * `@bizmodel/exec` (`loadBusinessProject(files)`, `validateProject(model)`, `createRun(model,
+ * scenario)` with `step()` / `runToEnd()` / `trace` / `snapshot()`, `checkScenario`). The mapping
+ * from the engine's own types lives in `engine.ts`; components only see these.
  */
 
 /** Stable ids (`<kind>-<random>`) are the only keys; names are labels. */
@@ -32,6 +27,7 @@ export interface Entity {
   readonly name: string;
   readonly description?: string;
   readonly fields: readonly EntityField[];
+  readonly module?: Id;
   /** The state machine that governs this entity's records, if any. */
   readonly stateMachineId?: Id;
 }
@@ -57,6 +53,7 @@ export interface StateMachine {
   readonly id: Id;
   readonly name: string;
   readonly entityId: Id;
+  readonly module?: Id;
   readonly initial: Id;
   readonly states: readonly MachineState[];
   readonly transitions: readonly Transition[];
@@ -70,6 +67,9 @@ export interface Rule {
   /** The rule's expression in the model's rule language (the technical view shows this). */
   readonly expression: string;
   readonly kind?: 'condition' | 'calculation' | 'invariant' | 'validation';
+  /** Why the rule exists (policy, source). */
+  readonly rationale?: string;
+  readonly module?: Id;
 }
 
 export interface BusinessModule {
@@ -99,6 +99,8 @@ export interface Scenario {
   readonly processId: Id;
   readonly inputs: readonly ScenarioInput[];
   readonly expectedOutcome?: string;
+  /** The scenario's expectation as stored (technical view). */
+  readonly expected?: unknown;
 }
 
 export interface BusinessModel {
@@ -109,14 +111,18 @@ export interface BusinessModel {
   readonly scenarios: readonly Scenario[];
 }
 
-/** What `loadBusinessProject` returns; the shell only reads its model. */
+/** What `loadBusinessProject` returns; the shell reads its model, the engine keeps its own handle. */
 export interface BusinessProject {
   readonly model: BusinessModel;
+  /** Problems found while loading (bad JSON, schema errors…), in words. */
+  readonly problems?: readonly string[];
+  /** The engine's own loaded model; opaque to the components. */
+  readonly raw?: unknown;
 }
 
 // ── Validation ────────────────────────────────────────────────────────────────────────────────
 
-export type Severity = 'error' | 'warning';
+export type Severity = 'error' | 'warning' | 'info';
 
 export interface Issue {
   readonly code: string;
@@ -169,17 +175,35 @@ export interface ExternalAction {
 export interface Failure {
   readonly code?: string;
   readonly message: string;
+  /** How many store changes were undone because of it. */
+  readonly rolledBack?: number;
 }
 
 export interface TraceStep {
   readonly step: number;
   /** The process being executed and how deep in call activities it is (0 = the scenario's own). */
-  readonly frame: { readonly processId: Id; readonly processName: string; readonly depth: number };
+  readonly frame: {
+    readonly processId: Id;
+    readonly processName: string;
+    readonly depth: number;
+    /** Call activity ids from the top process down to this frame. */
+    readonly path?: readonly Id[];
+    readonly module?: string | null;
+  };
+  /** `start`, `task`, `call`, `return`, `gateway`, `join`, `event`, `boundary`, `end`. */
+  readonly kind?: string;
   readonly elementId: Id;
   readonly elementName: string;
   /** What happened, in plain language ("Dealer submitted a sale"). */
   readonly description: string;
   readonly decision?: Decision;
+  /** Rule evaluations behind the step, one line each. */
+  readonly explanation?: readonly string[];
+  /** Changes to the case data (the process's own variables). */
+  readonly caseChanges?: readonly { readonly name: string; readonly before: unknown; readonly after: unknown }[];
+  /** Simulated human input, answered from the scenario. */
+  readonly human?: readonly { readonly key: string; readonly prompt: string | null; readonly response: unknown }[];
+  readonly invariantViolations?: readonly { readonly ruleName: string; readonly message: string }[];
   readonly dataChanges: readonly DataChange[];
   readonly stateChanges: readonly StateChange[];
   readonly externalActions: readonly ExternalAction[];
@@ -187,7 +211,7 @@ export interface TraceStep {
 }
 
 export interface RunOutcome {
-  readonly status: 'completed' | 'failed';
+  readonly status: 'completed' | 'failed' | 'invariant-violated' | 'step-limit';
   readonly summary: string;
 }
 
@@ -208,9 +232,23 @@ export interface BusinessRun {
 /** Input values the user typed in the scenario form, by input name. */
 export type ScenarioValues = Readonly<Record<string, string | number | boolean>>;
 
-/** The engine surface the shell needs. `null` in the running app until the engine is merged. */
+export interface ValidationSummary {
+  readonly issues: readonly Issue[];
+  /** What the bounded exploration covered, in words ("Bounded check, not exhaustive: …"). */
+  readonly bounded?: string;
+}
+
+/** Expected against actual for a stored scenario. */
+export interface ScenarioCheck {
+  readonly passed: boolean;
+  readonly mismatches: readonly string[];
+}
+
+/** The engine surface the shell needs. */
 export interface BusinessEngine {
-  loadBusinessProject(files: Readonly<Record<string, string>>): BusinessProject;
-  validateProject(project: BusinessProject): readonly Issue[];
+  loadBusinessProject(files: Readonly<Record<string, string>>): Promise<BusinessProject>;
+  validateProject(project: BusinessProject): ValidationSummary;
+  /** Throws (with a plain message) when the run cannot start. */
   createRun(project: BusinessProject, scenario: Scenario, values?: ScenarioValues): BusinessRun;
+  checkScenario?(project: BusinessProject, scenarioId: Id): ScenarioCheck;
 }

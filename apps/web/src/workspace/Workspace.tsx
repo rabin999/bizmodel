@@ -17,14 +17,16 @@ import { AssistantPanel } from './assistant/AssistantPanel';
 import { MODE_VIEWS, MODES, VIEW_ICONS, ViewKindContext, EmptyState, type Mode, type ViewId, type ViewKind } from './common';
 import {
   DEFAULT_DATA,
-  semanticIssues,
+  engineReport,
+  loadBusiness,
   structuralIssues,
   toWorkspaceProject,
   withProcessXml,
+  type BusinessProject,
   type Issue,
   type WorkspaceData,
-  type WorkspaceProject,
 } from './data';
+import { BUSINESS_EXAMPLES, businessExample, type BusinessExampleId } from './data/examples';
 import { BrandMark, Icon } from './Icon';
 import { Sidebar, type TreeItem } from './Sidebar';
 import { FlowView } from './views/FlowView';
@@ -84,6 +86,8 @@ export function Workspace({ store, data = DEFAULT_DATA, onOpenAdvanced, fetchImp
   const [assistantOpen, setAssistantOpen] = useState(() => typeof innerWidth !== 'number' || innerWidth >= 1100);
   const [message, setMessage] = useState<{ text: string; tone: 'info' | 'error' } | null>(null);
   const [issues, setIssues] = useState<readonly Issue[] | null>(null);
+  const [bounded, setBounded] = useState<string | null>(null);
+  const [business, setBusiness] = useState<{ readonly doc: ProjectDocument; readonly project: BusinessProject | null; readonly error: string | null } | null>(null);
 
   useEffect(() => {
     try {
@@ -95,29 +99,47 @@ export function Workspace({ store, data = DEFAULT_DATA, onOpenAdvanced, fetchImp
 
   useEffect(() => { document.documentElement.dataset['wsTheme'] = theme; }, [theme]);
 
-  const { project, loadError } = useMemo((): { project: WorkspaceProject | null; loadError: string | null } => {
-    if (doc === null) return { project: null, loadError: null };
-    try { return { project: toWorkspaceProject(doc, data), loadError: null }; } catch (e) {
-      return { project: toWorkspaceProject(doc, { ...data, engine: null }), loadError: e instanceof Error ? e.message : String(e) };
-    }
+  const project = useMemo(() => (doc === null ? null : toWorkspaceProject(doc)), [doc]);
+
+  // The business model is loaded by the engine from the project's files, again after each edit.
+  useEffect(() => {
+    if (doc === null) { setBusiness(null); return undefined; }
+    let alive = true;
+    const timer = setTimeout(() => {
+      loadBusiness(doc, data)
+        .then((loaded) => { if (alive) setBusiness({ doc, project: loaded, error: null }); })
+        .catch((e: unknown) => { if (alive) setBusiness({ doc, project: null, error: e instanceof Error ? e.message : String(e) }); });
+    }, business === null ? 0 : 250);
+    return () => { alive = false; clearTimeout(timer); };
+    // `business` only picks the delay of the first load.
   }, [doc, data]);
+  const businessProject = business?.project ?? null;
+  const loadError = business?.error ?? null;
 
   // The process on screen: the picked one, else the first.
   const process = project?.processes.find((p) => p.id === processId) ?? project?.processes[0] ?? null;
 
+  // With a business model the engine's report covers everything (structural checks included);
+  // without one (no engine, or the model could not be loaded), the upstream structural checks.
   useEffect(() => {
-    if (doc === null) { setIssues(null); return undefined; }
+    if (doc === null) { setIssues(null); setBounded(null); return undefined; }
+    const usesEngine = data.engine !== null && data.filesOf(doc) !== null;
+    if (usesEngine && business?.doc !== doc) return undefined; // the model of this revision is still loading
     let alive = true;
     const timer = setTimeout(() => {
+      let report: ReturnType<typeof engineReport> = null;
+      if (usesEngine && businessProject !== null) {
+        try { report = engineReport(data.engine, businessProject); } catch { /* the structural checks still run */ }
+      }
+      // The upstream structural checks (in the active language), plus the engine's own findings.
       void structuralIssues(doc, locale).then((found) => {
         if (!alive) return;
-        let semantic: readonly Issue[] = [];
-        try { semantic = semanticIssues(data.engine, project?.business ?? null); } catch { /* shown as loadError */ }
-        setIssues([...found, ...semantic]);
+        setIssues([...found, ...(report?.issues.filter((i) => i.source === 'semantic') ?? [])]);
+        setBounded(report?.bounded ?? null);
       });
-    }, 200);
+    }, 0);
     return () => { alive = false; clearTimeout(timer); };
-  }, [doc, locale, data.engine, project?.business]);
+  }, [doc, locale, data, business, businessProject]);
 
   const say = (text: string, tone: 'info' | 'error' = 'info'): void => setMessage({ text, tone });
 
@@ -167,6 +189,12 @@ export function Workspace({ store, data = DEFAULT_DATA, onOpenAdvanced, fetchImp
     activate(proyectoDeEjemplo(id), false);
   };
 
+  const openBusinessExample = (id: BusinessExampleId): void => {
+    if (!confirmDiscard()) return;
+    session?.forget?.();
+    try { activate(businessExample(id), false); } catch (e) { say(S.ws.openFailed(e instanceof Error ? e.message : String(e)), 'error'); }
+  };
+
   const save = async (): Promise<void> => {
     if (session === null || doc === null) return;
     try {
@@ -189,7 +217,7 @@ export function Workspace({ store, data = DEFAULT_DATA, onOpenAdvanced, fetchImp
 
   const pickMode = (m: Mode): void => {
     setMode(m);
-    if (view !== 'overview' && !MODE_VIEWS[m].includes(view)) setView(MODE_VIEWS[m][0]!);
+    if (!MODE_VIEWS[m].includes(view)) setView(MODE_VIEWS[m][0]!);
   };
 
   const openProcess = (id: string): void => {
@@ -222,13 +250,13 @@ export function Workspace({ store, data = DEFAULT_DATA, onOpenAdvanced, fetchImp
   };
 
   const focusId = selected !== null && 'id' in selected ? selected.id : null;
-  const model = project?.business?.model ?? null;
+  const model = businessProject?.model ?? null;
   const tabs = MODE_VIEWS[mode];
   const context = project === null ? S.ws.assistant.noProject
     : S.ws.assistant.projectContext(project.name, project.processes.map((p) => p.name));
 
   const title = view === 'overview' ? S.ws.tree.overview
-    : (view === 'flow' || view === 'simulation') && process !== null ? process.name : S.ws.views[view];
+    : view === 'flow' && process !== null ? process.name : S.ws.views[view];
 
   return (
     <ViewKindContext.Provider value={kind}>
@@ -296,13 +324,13 @@ export function Workspace({ store, data = DEFAULT_DATA, onOpenAdvanced, fetchImp
           {project !== null && (
             <>
               <div className="ws-scrim" aria-hidden="true" onClick={() => setSidebarOpen(false)} />
-              <Sidebar project={project} issues={issues} selected={selected} onSelect={pick} />
+              <Sidebar project={project} model={model} issues={issues} selected={selected} onSelect={pick} />
             </>
           )}
 
           <main className="ws-main">
             {project === null
-              ? <Welcome canOpen={session !== null} onOpen={() => void openProject()} onNew={newProject} onExample={openExample} />
+              ? <Welcome canOpen={session !== null} onOpen={() => void openProject()} onNew={newProject} onExample={openExample} onBusinessExample={openBusinessExample} />
               : (
                 <>
                   <div className="ws-main-head">
@@ -325,9 +353,9 @@ export function Workspace({ store, data = DEFAULT_DATA, onOpenAdvanced, fetchImp
                     {view === 'entities' && <EntitiesView model={model} focusId={focusId} />}
                     {view === 'states' && <StatesView model={model} focusId={focusId} />}
                     {view === 'rules' && <RulesView model={model} focusId={focusId} />}
-                    {view === 'simulation' && <SimulationView engine={data.engine} business={project.business} processes={project.processes}
+                    {view === 'simulation' && <SimulationView engine={data.engine} business={businessProject} processes={project.processes}
                       onOpenAdvanced={openAdvanced} onOpenProcess={openProcess} />}
-                    {view === 'validation' && <ValidationView issues={issues} processes={project.processes} engineAvailable={data.engine !== null && project.business !== null}
+                    {view === 'validation' && <ValidationView issues={issues} processes={project.processes} engineAvailable={bounded !== null} bounded={bounded} model={model}
                       onShow={(pid) => { setMode((m) => (m === 'simulate' ? 'review' : m)); setProcessId(pid); setSelected({ kind: 'process', id: pid }); setView('flow'); }} />}
                     {view === 'changes' && <ChangesView />}
                   </div>
@@ -354,8 +382,8 @@ export function Workspace({ store, data = DEFAULT_DATA, onOpenAdvanced, fetchImp
   );
 }
 
-function Welcome({ canOpen, onOpen, onNew, onExample }: {
-  canOpen: boolean; onOpen: () => void; onNew: () => void; onExample: (id: EjemploId) => void;
+function Welcome({ canOpen, onOpen, onNew, onExample, onBusinessExample }: {
+  canOpen: boolean; onOpen: () => void; onNew: () => void; onExample: (id: EjemploId) => void; onBusinessExample: (id: BusinessExampleId) => void;
 }): React.JSX.Element {
   const S = useStrings();
   return (
@@ -366,6 +394,20 @@ function Welcome({ canOpen, onOpen, onNew, onExample }: {
         <button type="button" className="ws-button ws-primary" onClick={onOpen} disabled={!canOpen}><Icon name="folder" />{S.ws.openProject}</button>
         <button type="button" className="ws-button" onClick={onNew}><Icon name="new" />{S.ws.newProject}</button>
       </div>
+      <h2 className="ws-subtitle">{S.ws.welcome.businessExamples}</h2>
+      <ul className="ws-example-list">
+        {BUSINESS_EXAMPLES.map((id) => (
+          <li key={id}>
+            <button type="button" className="ws-row-button" onClick={() => onBusinessExample(id)}>
+              <Icon name="module" />
+              <span className="ws-example-text">
+                <span className="ws-ellipsis">{S.ws.welcome.business[id].title}</span>
+                <span className="ws-muted ws-small">{S.ws.welcome.business[id].hint}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
       <h2 className="ws-subtitle">{S.ws.welcome.examples}</h2>
       <ul className="ws-example-list">
         {EJEMPLOS.map((e) => (

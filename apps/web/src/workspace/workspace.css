@@ -265,7 +265,7 @@ textarea.ws-input { resize: none; line-height: 1.4; }
 .ws-link-list { list-style: none; margin: 0; padding: 0; }
 .ws-field-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .ws-field-list li { display: flex; align-items: center; gap: var(--ws-space-2); padding: 6px 0; border-top: 1px solid var(--ws-border); min-width: 0; }
-.ws-field-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-field-name { flex: 1 1 40%; min-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ws-field-meta { display: inline-flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
 .ws-code { margin: 0; padding: var(--ws-space-2) var(--ws-space-3); border-radius: var(--ws-radius-sm); background: var(--ws-surface-2); overflow-x: auto; white-space: pre-wrap; }
 .ws-page-title { margin: 0; font-size: var(--ws-text-xl); font-weight: 650; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; }
@@ -448,3 +448,17 @@ textarea.ws-input { resize: none; line-height: 1.4; }
 @media (prefers-reduced-motion: reduce) {
   .ws *, .ws *::before, .ws *::after { transition: none !important; animation: none !important; }
 }
+
+.ws-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-bottom: 6px; font-size: var(--ws-text-sm); color: var(--ws-text-2); }
+.ws-crumb .ws-text-button[aria-current='location'] { color: var(--ws-text); font-weight: 600; }
+.ws-back { margin-left: 8px; }
+.ws-check-result { padding: var(--ws-space-2) var(--ws-space-3); border-radius: var(--ws-radius-sm); font-size: var(--ws-text-sm); }
+.ws-check-result[data-passed='true'] { background: var(--ws-ok-soft); color: var(--ws-ok); }
+.ws-check-result[data-passed='false'] { background: var(--ws-warn-soft); color: var(--ws-warn); }
+.ws-lines { list-style: none; margin: 0; padding: 0; color: var(--ws-text-2); font-family: var(--ws-mono); font-size: var(--ws-text-xs); }
+.ws-lines li { padding: 1px 0; overflow-wrap: anywhere; }
+.ws-bounded { font-size: var(--ws-text-xs); }
+.ws-outcome[data-status='invariant-violated'], .ws-outcome[data-status='step-limit'] { background: var(--ws-warn-soft); color: var(--ws-warn); }
+.ws-sim-diagram { display: flex; flex-direction: column; }
+.ws-sim-diagram > .ws-flow { flex: 1; height: auto; min-height: 0; }
+@media (max-width: 860px) { .ws-sim-diagram > .ws-flow { flex: none; } }

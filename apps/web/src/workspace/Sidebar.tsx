@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { useStrings } from '../i18n';
 import { TechId } from './common';
-import type { Issue, WorkspaceProject } from './data';
+import type { BusinessModel, Issue, WorkspaceProject } from './data';
 import { Icon, type IconName } from './Icon';
 
 export type TreeItem =
@@ -24,14 +24,14 @@ const same = (a: TreeItem | null, b: TreeItem): boolean =>
 
 interface Props {
   readonly project: WorkspaceProject;
+  readonly model: BusinessModel | null;
   readonly issues: readonly Issue[] | null;
   readonly selected: TreeItem | null;
   readonly onSelect: (item: TreeItem) => void;
 }
 
-export function Sidebar({ project, issues, selected, onSelect }: Props): React.JSX.Element {
+export function Sidebar({ project, model, issues, selected, onSelect }: Props): React.JSX.Element {
   const S = useStrings();
-  const model = project.business?.model ?? null;
   const processName = new Map(project.processes.map((p) => [p.id, p.name]));
   const errors = issues?.filter((i) => i.severity === 'error').length ?? 0;
   const warnings = issues?.filter((i) => i.severity === 'warning').length ?? 0;
@@ -55,7 +55,7 @@ export function Sidebar({ project, issues, selected, onSelect }: Props): React.J
         {model === null || model.modules.length === 0
           ? <p className="ws-tree-empty">{S.ws.tree.noModules}</p>
           : model.modules.map((m) => (
-            <Section key={m.id} title={m.name} nested defaultOpen={false}>
+            <Section key={m.id} title={m.name} nested defaultOpen={false} count={m.processIds.length}>
               {m.processIds.length === 0
                 ? <p className="ws-tree-empty">{S.ws.tree.noProcessesInModule}</p>
                 : <ul className="ws-tree">{m.processIds.map((pid) => leaf({ kind: 'process', id: pid }, 'flow', processName.get(pid) ?? pid, pid))}</ul>}

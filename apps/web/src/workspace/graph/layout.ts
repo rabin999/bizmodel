@@ -25,6 +25,9 @@ export function nodeSize(node: GraphNode): { width: number; height: number } {
       return { width: 150, height: node.tags !== undefined && node.tags.length > 0 ? 60 : 44 };
     case 'module':
       return { width: 180, height: 52 };
+    case 'call':
+      // The label, the technical line and the "Open process" button.
+      return { width: 180, height: 84 };
     default:
       return { width: 168, height: 60 };
   }

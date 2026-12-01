@@ -93,6 +93,9 @@ export default defineConfig({
         fileURLToPath(new URL('.', import.meta.url)),
         fileURLToPath(new URL('../../examples', import.meta.url)),
         fileURLToPath(new URL('../../packages/engine', import.meta.url)),
+        // The business engine (ADR-0005) and its model package, served from their `dist`.
+        fileURLToPath(new URL('../../packages/exec', import.meta.url)),
+        fileURLToPath(new URL('../../packages/model', import.meta.url)),
         // #225: bpmn-js referencia sus fuentes (`bpmn.woff2`, …) desde el CSS por `url()`, y esas
         // peticiones salen como `/@fs/<raíz>/node_modules/...`; sin esta entrada Vite las
         // rechaza con 403 y los iconos de la paleta se ven vacíos.

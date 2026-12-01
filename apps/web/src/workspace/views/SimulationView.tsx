@@ -10,7 +10,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStrings } from '../../i18n';
 import { EmptyState, formatValue, useViewKind } from '../common';
-import type { BusinessEngine, BusinessProject, BusinessRun, ProcessItem, RunOutcome, Scenario, ScenarioValues, StoreSnapshot, TraceStep } from '../data';
+import type { BusinessEngine, BusinessProject, BusinessRun, ProcessItem, RunOutcome, Scenario, ScenarioCheck, ScenarioValues, StoreSnapshot, TraceStep } from '../data';
 import { Icon } from '../Icon';
 import { FlowView } from './FlowView';
 
@@ -59,10 +59,23 @@ function Simulator({ engine, business, processes, onOpenProcess }: {
   const [outcome, setOutcome] = useState<RunOutcome | null>(null);
   const [snapshot, setSnapshot] = useState<StoreSnapshot | null>(null);
   const [runError, setRunError] = useState<string | null>(null);
+  const [check, setCheck] = useState<ScenarioCheck | null>(null);
+  /** A process opened from a call card during the run (`null`: follow the selected step). */
+  const [peek, setPeek] = useState<string | null>(null);
+  const edited = scenario.inputs.some((i) => String(values[i.name] ?? i.value) !== String(i.value));
 
   const reset = (): void => {
     run.current = null;
-    setTrace([]); setSelected(null); setPlaying(false); setOutcome(null); setSnapshot(null); setRunError(null);
+    setTrace([]); setSelected(null); setPlaying(false); setOutcome(null); setSnapshot(null); setRunError(null); setCheck(null); setPeek(null);
+  };
+
+  /** The run ended: its outcome, the records, and expected against actual for the stored scenario. */
+  const finish = (r: BusinessRun): void => {
+    setOutcome(r.outcome());
+    setSnapshot(r.snapshot());
+    if (!edited && engine.checkScenario !== undefined && scenario.expected !== undefined) {
+      try { setCheck(engine.checkScenario(business, scenario.id)); } catch { setCheck(null); }
+    }
   };
 
   const pickScenario = (id: string): void => {
@@ -90,10 +103,9 @@ function Simulator({ engine, business, processes, onOpenProcess }: {
     if (r === null) return false;
     const step = r.done ? null : r.step();
     setTrace([...r.trace]);
-    if (step !== null) setSelected(r.trace.length - 1);
+    if (step !== null) { setSelected(r.trace.length - 1); setPeek(null); }
     if (r.done) {
-      setOutcome(r.outcome());
-      setSnapshot(r.snapshot());
+      finish(r);
       return false;
     }
     return true;
@@ -116,18 +128,30 @@ function Simulator({ engine, business, processes, onOpenProcess }: {
     r.runToEnd();
     setTrace([...r.trace]);
     setSelected(r.trace.length - 1);
-    setOutcome(r.outcome());
-    setSnapshot(r.snapshot());
+    setPeek(null);
+    finish(r);
   };
 
   const step = selected === null ? null : trace[selected] ?? null;
   const shown = step ?? trace[trace.length - 1] ?? null;
   const process = useMemo(() => {
-    const id = shown?.frame.processId ?? scenario.processId;
+    const id = peek ?? shown?.frame.processId ?? scenario.processId;
     return processes.find((p) => p.id === id || p.bpmnId === id) ?? processes.find((p) => p.id === scenario.processId || p.bpmnId === scenario.processId) ?? null;
-  }, [shown?.frame.processId, scenario.processId, processes]);
+  }, [peek, shown?.frame.processId, scenario.processId, processes]);
+  /** The processes from the scenario's down to the shown step's frame, with the step to go back to. */
+  const crumbs = useMemo(() => {
+    if (shown === null) return [];
+    const at = selected ?? trace.length - 1;
+    const out: { depth: number; name: string; index: number }[] = [];
+    for (let d = shown.frame.depth; d >= 0; d--) {
+      let i = at;
+      while (i >= 0 && trace[i]!.frame.depth !== d) i--;
+      if (i >= 0) out.unshift({ depth: d, name: trace[i]!.frame.processName, index: i });
+    }
+    return out;
+  }, [trace, selected, shown]);
   const highlight = useMemo(() => {
-    if (shown === null) return { visited: [] };
+    if (shown === null || (peek !== null && process !== null && process.id !== shown.frame.processId)) return { visited: [] };
     const upTo = trace.slice(0, (selected ?? trace.length - 1) + 1).filter((t) => t.frame.processId === shown.frame.processId);
     return { visited: upTo.map((t) => t.elementId), current: shown.elementId, failed: shown.failure !== undefined ? shown.elementId : null };
   }, [trace, selected, shown]);
@@ -168,9 +192,25 @@ function Simulator({ engine, business, processes, onOpenProcess }: {
 
       <div className="ws-sim-main">
         <div className="ws-sim-diagram">
+          {(crumbs.length > 1 || peek !== null) && (
+            <nav className="ws-crumbs" aria-label={S.ws.sim.where}>
+              {crumbs.map((c, i) => (
+                <span key={c.depth} className="ws-crumb">
+                  {i > 0 && <span aria-hidden="true"> › </span>}
+                  <button type="button" className="ws-text-button" aria-current={i === crumbs.length - 1 && peek === null ? 'location' : undefined}
+                    onClick={() => { setPlaying(false); setPeek(null); setSelected(c.index); }}>{c.name}</button>
+                </span>
+              ))}
+              {peek !== null && process !== null && (
+                <span className="ws-crumb"><span aria-hidden="true"> › </span><span>{process.name}</span>
+                  <button type="button" className="ws-text-button ws-back" onClick={() => setPeek(null)}>{S.ws.sim.back}</button></span>
+              )}
+            </nav>
+          )}
           {process === null
             ? <EmptyState icon="flow" title={S.ws.sim.noProcess} />
-            : <FlowView process={process} processes={processes} editable={false} highlight={highlight} onOpenProcess={onOpenProcess} />}
+            : <FlowView process={process} processes={processes} editable={false} highlight={highlight}
+                onOpenProcess={(id) => { setPlaying(false); setPeek(id); }} />}
         </div>
         <section className="ws-timeline ws-card" aria-label={S.ws.sim.timeline}>
           <h3 className="ws-card-title">{S.ws.sim.timeline}</h3>
@@ -181,6 +221,7 @@ function Simulator({ engine, business, processes, onOpenProcess }: {
                 {trace.map((t, i) => (
                   <li key={t.step} style={{ paddingInlineStart: `${t.frame.depth * 14}px` }}>
                     <button type="button" className="ws-step" aria-current={i === selected ? 'step' : undefined}
+                      ref={i === selected ? (el) => { el?.scrollIntoView?.({ block: 'nearest' }); } : undefined}
                       data-failed={t.failure !== undefined ? 'true' : undefined} onClick={() => { setPlaying(false); setSelected(i); }}>
                       <span className="ws-step-number">{t.step}.</span>
                       <span className="ws-step-text">{t.description}</span>
@@ -191,8 +232,15 @@ function Simulator({ engine, business, processes, onOpenProcess }: {
             )}
           {outcome !== null && (
             <p className="ws-outcome" data-status={outcome.status} role="status">
-              {outcome.status === 'completed' ? S.ws.sim.completed(outcome.summary) : S.ws.sim.failed(outcome.summary)}
+              {S.ws.sim.ended(S.ws.sim.outcomes[outcome.status], outcome.summary)}
             </p>
+          )}
+          {outcome !== null && edited && scenario.expected !== undefined && <p className="ws-muted ws-small">{S.ws.sim.notCompared}</p>}
+          {check !== null && (
+            <div className="ws-check-result" data-passed={check.passed ? 'true' : 'false'} role="status">
+              <p>{check.passed ? S.ws.sim.asExpected : S.ws.sim.notAsExpected}</p>
+              {check.mismatches.length > 0 && <ul className="ws-plain-list">{check.mismatches.map((m) => <li key={m}>{m}</li>)}</ul>}
+            </div>
           )}
         </section>
       </div>
@@ -249,6 +297,7 @@ export function StepInspector({ step }: { step: TraceStep }): React.JSX.Element 
         <div className="ws-alert" role="alert">
           <p className="ws-subtitle">{S.ws.sim.failure}</p>
           <p>{step.failure.message}{kind === 'technical' && step.failure.code !== undefined ? ` (${step.failure.code})` : ''}</p>
+          {step.failure.rolledBack !== undefined && step.failure.rolledBack > 0 && <p>{S.ws.sim.rolledBack(step.failure.rolledBack)}</p>}
         </div>
       )}
 
@@ -256,7 +305,32 @@ export function StepInspector({ step }: { step: TraceStep }): React.JSX.Element 
         <div className="ws-block">
           <p className="ws-subtitle">{S.ws.sim.decision}</p>
           <p>{S.ws.sim.decided(step.decision.question, step.decision.outcome)}</p>
-          <p className="ws-muted">{S.ws.sim.because(step.decision.explanation)}</p>
+          <Lines text={step.decision.explanation} />
+        </div>
+      )}
+
+      {(step.explanation ?? []).length > 0 && (
+        <div className="ws-block">
+          <p className="ws-subtitle">{S.ws.sim.why}</p>
+          <Lines text={step.explanation!.join('\n')} />
+        </div>
+      )}
+
+      {(step.caseChanges ?? []).length > 0 && (
+        <div className="ws-block">
+          <p className="ws-subtitle">{S.ws.sim.caseChanges}</p>
+          <ul className="ws-changes">
+            {step.caseChanges!.map((c) => (
+              <li key={c.name}>
+                <span className="ws-change-what">{c.name}</span>
+                <span className="ws-change-values">
+                  <span className="ws-before">{formatValue(c.before, empty)}</span>
+                  <span aria-hidden="true"> → </span>
+                  <span className="ws-after">{formatValue(c.after, empty)}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
@@ -308,11 +382,37 @@ export function StepInspector({ step }: { step: TraceStep }): React.JSX.Element 
         </div>
       )}
 
-      {step.decision === undefined && step.failure === undefined && step.dataChanges.length === 0 && step.stateChanges.length === 0 && step.externalActions.length === 0 && (
+      {(step.human ?? []).length > 0 && (
+        <div className="ws-block">
+          <p className="ws-subtitle">{S.ws.sim.human}</p>
+          <ul className="ws-plain-list">
+            {step.human!.map((h) => (
+              <li key={h.key}><span className="ws-tag">{S.ws.sim.simulated}</span> {h.prompt ?? h.key}: {formatValue(h.response, empty)}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {(step.invariantViolations ?? []).length > 0 && (
+        <div className="ws-alert" role="alert">
+          <p className="ws-subtitle">{S.ws.sim.invariant}</p>
+          <ul>{step.invariantViolations!.map((v) => <li key={v.ruleName + v.message}>{v.message}</li>)}</ul>
+        </div>
+      )}
+
+      {step.decision === undefined && step.failure === undefined && step.dataChanges.length === 0 && step.stateChanges.length === 0 && step.externalActions.length === 0
+        && (step.caseChanges ?? []).length === 0 && (step.human ?? []).length === 0 && (step.explanation ?? []).length === 0 && (
         <p className="ws-muted">{S.ws.sim.nothingChanged}</p>
       )}
     </section>
   );
+}
+
+/** Explanation lines (rule evaluations), indentation kept. */
+function Lines({ text }: { text: string }): React.JSX.Element | null {
+  const lines = text.split('\n').filter((l) => l.trim() !== '');
+  if (lines.length === 0) return null;
+  return <ul className="ws-lines">{lines.map((l, i) => <li key={i} style={{ paddingInlineStart: `${(l.length - l.trimStart().length) * 4}px` }}>{l.trim()}</li>)}</ul>;
 }
 
 function SnapshotView({ snapshot }: { snapshot: StoreSnapshot }): React.JSX.Element {

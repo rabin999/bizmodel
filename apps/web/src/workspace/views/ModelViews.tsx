@@ -139,7 +139,7 @@ export function StatesView({ model, focusId }: Props): React.JSX.Element {
                         {t.guardRuleId !== undefined && (
                           <span className="ws-muted"> · {kind === 'technical'
                             ? S.ws.states.guardTechnical(t.guardRuleId)
-                            : S.ws.states.guard(guard?.description ?? guard?.name ?? t.guardRuleId)}</span>
+                            : S.ws.states.guard(guard?.name ?? t.guardRuleId)}</span>
                         )}
                       </li>
                     );
@@ -177,6 +177,7 @@ function RuleCard({ rule, focused }: { rule: Rule; focused: boolean }): React.JS
         <TechId id={rule.id} />
       </header>
       <p>{rule.description}</p>
+      {rule.rationale !== undefined && <p className="ws-muted">{S.ws.rules.why(rule.rationale)}</p>}
       {kind === 'technical' && <pre className="ws-code" aria-label={S.ws.rules.expression}>{rule.expression}</pre>}
     </article>
   );

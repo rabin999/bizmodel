@@ -53,7 +53,7 @@ describe('model views', () => {
     await settle(10);
     let text = m.host.textContent ?? '';
     expect(text).toContain(T.ws.states.transition('Pending', 'Active', 'Activate'));
-    expect(text).toContain(T.ws.states.guard('the dealer verified their email'));
+    expect(text).toContain(T.ws.states.guard('Verified email'));
     await m.unmount();
     m = await mount(technical(<StatesView model={MODEL} />));
     text = m.host.textContent ?? '';

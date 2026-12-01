@@ -8,10 +8,11 @@ import {
   DEFAULT_DATA,
   editProcessXml,
   elementNames,
+  engineReport,
   INSTALLED_ENGINE,
+  loadBusiness,
   processGraph,
   ProcessEditError,
-  semanticIssues,
   structuralIssues,
   toWorkspaceProject,
   withProcessXml,
@@ -26,11 +27,11 @@ function twoProcesses(): ProjectDocument {
 }
 
 describe('workspace data adapter', () => {
-  it('has no business engine in this build: the app shows empty states, never made-up data', () => {
-    expect(INSTALLED_ENGINE).toBeNull();
-    const project = toWorkspaceProject(proyectoDeEjemplo('pedido'));
-    expect(project.business).toBeNull();
-    expect(DEFAULT_DATA.filesOf(proyectoDeEjemplo('pedido'))).toBeNull();
+  it('the business engine is installed; a project without catalog still gets files for it', () => {
+    expect(INSTALLED_ENGINE).not.toBeNull();
+    const files = DEFAULT_DATA.filesOf(proyectoDeEjemplo('pedido'))!;
+    expect(Object.keys(files).sort()).toEqual(['lila-project.json', 'processes/restaurant-order/model.bpmn']);
+    expect(JSON.parse(files['lila-project.json']!).version).toBe(2);
   });
 
   it('lists the processes of a one-process and a multi-process project', () => {
@@ -39,13 +40,14 @@ describe('workspace data adapter', () => {
     expect(many.processes.map((p) => [p.id, p.name, p.bpmnId])).toEqual([['pedido', 'Restaurant order', 'Process_Restaurante'], ['billing', 'Billing', 'Process_B']]);
   });
 
-  it('loads the business model through the engine when there are business files', () => {
-    const engine = fakeEngine();
-    const project = toWorkspaceProject(proyectoDeEjemplo('pedido'), { engine, filesOf: () => ({}) });
-    expect(project.business?.model).toBe(MODEL);
-    expect(semanticIssues(engine, project.business)).toEqual([]);
-    expect(semanticIssues(fakeEngine({ issues: [SEMANTIC_ISSUE] }), project.business)).toEqual([SEMANTIC_ISSUE]);
-    expect(semanticIssues(null, project.business)).toEqual([]);
+  it('loads the business model through a given engine, and reports its issues', async () => {
+    const engine = fakeEngine({ issues: [SEMANTIC_ISSUE] });
+    const business = await loadBusiness(proyectoDeEjemplo('pedido'), { engine, filesOf: () => ({}) });
+    expect(business?.model).toBe(MODEL);
+    expect(engineReport(engine, business)?.issues).toEqual([SEMANTIC_ISSUE]);
+    expect(engineReport(null, business)).toBeNull();
+    expect(await loadBusiness(proyectoDeEjemplo('pedido'), { engine: null, filesOf: () => ({}) })).toBeNull();
+    expect(await loadBusiness(proyectoDeEjemplo('pedido'), { engine, filesOf: () => null })).toBeNull();
   });
 
   it('reports the engine\'s structural validation per process', async () => {

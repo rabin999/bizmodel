@@ -6,8 +6,8 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "dev": "npm run build -w @lila-modeler/engine && vite",
-    "build": "npm run build -w @lila-modeler/engine && vite build",
+    "dev": "npm run build -w @lila-modeler/engine -w @bizmodel/model -w @bizmodel/exec && vite",
+    "build": "npm run build -w @lila-modeler/engine -w @bizmodel/model -w @bizmodel/exec && vite build",
     "typecheck": "tsc --noEmit --project tsconfig.json"
   },
   "devDependencies": {
@@ -19,6 +19,8 @@
     "vite": "^8.2.2"
   },
   "dependencies": {
+    "@bizmodel/exec": "0.1.0",
+    "@bizmodel/model": "0.1.0",
     "@dagrejs/dagre": "^1.1.8",
     "@fontsource/archivo": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.3.0",
@@ -26,6 +28,7 @@
     "@xyflow/react": "^12.12.1",
     "bpmn-js": "^18.28.0",
     "bpmn-js-token-simulation": "^0.40.0",
-    "diagram-js-minimap": "^5.4.1"
+    "diagram-js-minimap": "^5.4.1",
+    "fflate": "^0.8.3"
   }
 }

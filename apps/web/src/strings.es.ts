@@ -2223,7 +2223,12 @@ export const es: Strings = {
     welcome: {
       title: 'Modela cómo funciona tu negocio',
       text: 'Abre un proyecto, empieza uno nuevo o explora un ejemplo.',
-      examples: 'Ejemplos',
+      examples: 'Ejemplos de procesos',
+      businessExamples: 'Ejemplos de negocio',
+      business: {
+        shop: { title: 'Tienda en línea', hint: 'Usuarios, productos e inventario: tres módulos con entidades, reglas y escenarios' },
+        'broken-inventory': { title: 'Inventario con un defecto', hint: 'Una reserva que puede dejar el stock en negativo: la validación lo encuentra' },
+      },
     },
     tree: {
       label: 'Proyecto',
@@ -2249,7 +2254,7 @@ export const es: Strings = {
       noVersions: 'Aún no hay versiones guardadas. Las versiones aprobadas llegan con la revisión y aprobación.',
     },
     empty: {
-      engineText: 'Las entidades, reglas, máquinas de estados y la simulación de negocio llegan con el motor de negocio, que aún no forma parte de esta versión.',
+      engineText: 'No hay un modelo de negocio cargado para este proyecto.',
       entitiesTitle: 'Aún no hay entidades',
       entitiesText: 'Las entidades son lo que tu negocio registra: clientes, pedidos o productos.',
       statesTitle: 'Aún no hay máquinas de estados',
@@ -2281,6 +2286,7 @@ export const es: Strings = {
     },
     rules: {
       expression: 'Expresión',
+      why: (rationale: string) => `Por qué: ${rationale}`,
       kinds: { condition: 'condición', calculation: 'cálculo', invariant: 'siempre cierta', validation: 'comprobación' },
     },
     flow: {
@@ -2332,8 +2338,8 @@ export const es: Strings = {
       refused: 'No se hizo ese cambio:',
     },
     sim: {
-      unavailableTitle: 'La simulación de negocio aún no está disponible',
-      unavailableText: 'Ejecutar un escenario paso a paso, con datos y decisiones, llega con el motor de negocio. La simulación de tiempos y capacidad ya funciona en Avanzado.',
+      unavailableTitle: 'No hay un modelo de negocio que simular',
+      unavailableText: 'Ejecutar un escenario paso a paso, con datos y decisiones, necesita un modelo de negocio (entidades, reglas y escenarios). La simulación de tiempos y capacidad de este proyecto funciona en Avanzado.',
       noScenariosTitle: 'Aún no hay escenarios',
       noScenariosText: 'Un escenario es un caso para probar, como un cliente nuevo que hace un pedido.',
       noProcess: 'El proceso de este escenario no está en el proyecto',
@@ -2350,8 +2356,19 @@ export const es: Strings = {
       expected: (what: string) => `Esperado: ${what}`,
       timeline: 'Qué pasó',
       notStarted: 'Ejecuta el escenario para ver qué pasa, paso a paso.',
-      completed: (summary: string) => `Terminó: ${summary}`,
-      failed: (summary: string) => `Se detuvo: ${summary}`,
+      outcomes: { completed: 'Terminó', failed: 'Falló', 'invariant-violated': 'Rompió una regla que siempre debe cumplirse', 'step-limit': 'Se detuvo en el límite de pasos' },
+      ended: (outcome: string, summary: string) => (summary === '' ? outcome : `${outcome}: ${summary}`),
+      noWay: 'sin salida',
+      notCompared: 'Los datos de entrada cambiaron, así que esta ejecución no se compara con el resultado esperado.',
+      asExpected: 'Como se esperaba: el resultado coincide con lo que espera el escenario.',
+      notAsExpected: 'No como se esperaba:',
+      where: 'Dónde está el caso',
+      back: 'Volver',
+      why: 'Por qué',
+      caseChanges: 'Datos del caso',
+      human: 'Personas (simulado)',
+      invariant: 'Se rompió una regla que siempre debe cumplirse',
+      rolledBack: (n: number) => `Se deshicieron ${n} ${n === 1 ? 'cambio' : 'cambios'}.`,
       stepDetails: (n: number) => `Detalles del paso ${n}`,
       stepTitle: (n: number, name: string) => `Paso ${n}: ${name}`,
       depth: (d: number) => `profundidad ${d}`,
@@ -2359,7 +2376,6 @@ export const es: Strings = {
       failure: 'Qué salió mal',
       decision: 'Decisión',
       decided: (question: string, outcome: string) => `${question} → ${outcome}`,
-      because: (why: string) => `Porque ${why}`,
       dataChanges: 'Cambios en los datos',
       fieldOf: (field: string, entity: string) => `${field} de ${entity}`,
       emptyValue: '(vacío)',
@@ -2383,6 +2399,7 @@ export const es: Strings = {
         `${errors} ${errors === 1 ? 'error' : 'errores'} y ${warnings} ${warnings === 1 ? 'aviso' : 'avisos'}`,
       error: 'Error',
       warning: 'Aviso',
+      info: 'Nota',
       where: (element: string | undefined, process: string | undefined) =>
         element !== undefined && process !== undefined ? `En ${process}, en ${element}` : process !== undefined ? `En ${process}` : element !== undefined ? `En ${element}` : 'En el proyecto',
       affects: (what: string) => `Afecta a: ${what}`,
@@ -2396,6 +2413,7 @@ export const es: Strings = {
     },
     overview: {
       none: 'Aún ninguno',
+      noModel: 'No hay un modelo de negocio cargado para este proyecto: solo se muestran sus procesos.',
       issues: (errors: number, warnings: number) => (errors === 0 && warnings === 0 ? 'Ninguno' : `${errors} / ${warnings}`),
       dependencies: 'Dependencias entre módulos',
     },
