@@ -1,7 +1,8 @@
 # Implementation plan
 
-Working name: **Bizmodel** (independent of the Lila brand; final name open). Status: Phase 0 done
-(1 Dec 2026); Phase 1 not started.
+Working name: **Bizmodel** (independent of the Lila brand; final name open). Status: Phases 0–2 done
+(1 Dec 2026): `packages/model`, `packages/exec`, `bizmodel exec|check`, POC in
+`examples/poc-business/`. Phase 3 not started.
 
 Each phase ends with a usable, tested increment and a commit. A requirement is marked done in
 `TRACEABILITY.md` only after its behaviour is verified by tests and by running it.
@@ -10,7 +11,7 @@ Each phase ends with a usable, tested increment and a commit. A requirement is m
 Clone, run, test, assess. Output: `ARCHITECTURE_ASSESSMENT.md`, `REQUIREMENTS_MAP.md`,
 `BASELINE.md`, ADR-0001…0003, this plan, `AGENTS.md`.
 
-## Phase 1 — Executable business foundation
+## Phase 1 — Executable business foundation ✅
 New package `packages/model` (pure TypeScript, no I/O, no UI):
 1. **Unified model schema** (zod, versioned `modelFormat: 1`): `module`, `entity`, `stateMachine`,
    `rule`, `processBinding` (BPMN element id → actions/conditions/contract), `scenario`. Stable ids
@@ -24,7 +25,7 @@ New package `packages/model` (pure TypeScript, no I/O, no UI):
 - Tests: schema, rules (incl. hostile input), store constraints, transitions.
 - Exit: the Auth/User entity + state machine can be exercised from a unit test and a CLI command.
 
-## Phase 2 — Connected execution and validation
+## Phase 2 — Connected execution and validation ✅
 New package `packages/exec`:
 1. **Case interpreter** over the parsed BPMN IR + bindings: start → tasks (actions: create, read,
    update, delete, transition, calculate, simulated human input, simulated external call) →
