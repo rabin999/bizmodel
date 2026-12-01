@@ -4,12 +4,6 @@ name: Pages
 # Release (`tools/build-pages.mjs`). A push to `main` renews the beta, a published Release renews the
 # stable app, and both are always assembled from `main`'s site and build script, whatever the event.
 on:
-  pull_request:
-    paths: ['apps/web/**', 'packages/engine/**', 'examples/**', 'site/**', 'docs/**', 'tools/build-pages.mjs', 'tools/build-docs.mjs', 'package*.json', '.github/workflows/pages.yml']
-  push:
-    branches: [main]
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       publish:
