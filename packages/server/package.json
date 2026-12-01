@@ -1,0 +1,29 @@
+{
+  "name": "@bizmodel/server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Optional small self-hosted server for Bizmodel collaboration: users with roles (owner, editor, reviewer), signed session cookies, projects as folders, and a JSON API over @bizmodel/collab. Node built-ins only.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "bizmodel-server": "bin/bizmodel-server.js"
+  },
+  "scripts": {
+    "build": "tsc --build"
+  },
+  "dependencies": {
+    "@bizmodel/collab": "0.1.0",
+    "@bizmodel/model": "0.1.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

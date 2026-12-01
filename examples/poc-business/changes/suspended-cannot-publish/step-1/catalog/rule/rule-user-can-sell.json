@@ -1,0 +1,12 @@
+{
+  "type": "rule",
+  "id": "rule-user-can-sell",
+  "name": "User may sell",
+  "revision": 2,
+  "modelFormat": 1,
+  "module": "module-auth",
+  "kind": "validation",
+  "expression": "(@rule-user-active or @rule-user-suspended) and @rule-user-authorized",
+  "explanation": "Active or suspended users with the seller or admin role may manage their products; publishing has its own check.",
+  "rationale": "Shop policy (change request, Dec 2026): suspended sellers keep preparing products but cannot publish them."
+}

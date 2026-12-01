@@ -1,0 +1,11 @@
+{
+  "type": "rule",
+  "id": "rule-user-suspended",
+  "name": "User is suspended",
+  "revision": 1,
+  "modelFormat": 1,
+  "module": "module-auth",
+  "kind": "condition",
+  "expression": "exists(lookup(@entity-user, case.userId)) and lookup(@entity-user, case.userId).state == \"suspended\"",
+  "explanation": "The user exists and is suspended."
+}

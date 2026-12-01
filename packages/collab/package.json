@@ -1,0 +1,34 @@
+{
+  "name": "@bizmodel/collab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Incremental collaboration for business models: immutable approved versions (content hash), drafts, diff by stable id, impact analysis, regression of approved scenarios, three-way merge, reviews and approvals. The `bizmodel` command line.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node/index.d.ts",
+      "default": "./dist/node/index.js"
+    }
+  },
+  "bin": {
+    "bizmodel": "bin/bizmodel.js"
+  },
+  "scripts": {
+    "build": "tsc --build"
+  },
+  "dependencies": {
+    "@bizmodel/exec": "0.1.0",
+    "@bizmodel/model": "0.1.0",
+    "@lila-modeler/engine": "1.0.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
