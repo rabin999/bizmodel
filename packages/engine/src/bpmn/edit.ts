@@ -860,7 +860,8 @@ class Editor {
     const el = this.create(BPMN_TYPE[type], attrs);
     el['$parent'] = container;
     this.used.add(step.id);
-    const elements = container['flowElements'] as El[];
+    // An empty process has no `flowElements` array yet (a new process): the first step creates it.
+    const elements = (container['flowElements'] ??= []) as El[];
     const at = anchor === undefined ? -1 : elements.indexOf(anchor);
     elements.splice(at === -1 ? elements.length : at + 1, 0, el);
     if (lane !== undefined) for (const l of this.laneChain(lane)) ((l['flowNodeRef'] ??= []) as El[]).push(el);

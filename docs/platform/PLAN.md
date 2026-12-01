@@ -1,8 +1,8 @@
 # Implementation plan
 
-Working name: **Bizmodel** (independent of the Lila brand; final name open). Status: Phases 0–2 done
-(1 Dec 2026): `packages/model`, `packages/exec`, `bizmodel exec|check`, POC in
-`examples/poc-business/`. Phase 3 not started.
+Working name: **Bizmodel** (independent of the Lila brand; final name open). Status (1 Dec 2026): Phases 0–2 done
+(`packages/model`, `packages/exec`, `bizmodel exec|check`, POC in `examples/poc-business/`); Phase 3 item 3
+(workspace shell, ADR-0005) merged; engine-to-UI integration in progress.
 
 Each phase ends with a usable, tested increment and a commit. A requirement is marked done in
 `TRACEABILITY.md` only after its behaviour is verified by tests and by running it.

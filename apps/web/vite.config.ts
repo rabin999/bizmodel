@@ -40,7 +40,7 @@ export default defineConfig({
     name: 'lila-branding',
     transformIndexHtml: (html) => {
       const page = html.replaceAll('%LILA_APP_VERSION%', webVersion);
-      return beta ? page.replace('<title>Lila Modeler</title>', '<title>Lila Modeler Beta</title>') : page;
+      return beta ? page.replace('<title>Bizmodel</title>', '<title>Bizmodel Beta</title>') : page;
     },
     configureServer(server) {
       // Preserve live theme editing: refreshing must read the edited source JSON.

@@ -37,7 +37,8 @@ try {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  const url = `http://127.0.0.1:${server.address().port}/lila-modeler/app/`;
+  // ADR-0005: these captures are of the Advanced editor; the workspace shell is the default page.
+  const url = `http://127.0.0.1:${server.address().port}/lila-modeler/app/?advanced`;
   const button = name => page.getByRole('button', { name, exact: true });
   const task = () => page.locator('g.djs-element[data-element-id="Task_TomarPedido"]').first();
   async function ready() { await button('Run simulation').waitFor(); await task().waitFor(); await page.evaluate(() => document.fonts.ready); }
