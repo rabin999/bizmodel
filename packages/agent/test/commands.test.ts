@@ -217,3 +217,37 @@ describe('approved versions and drafts', () => {
     expect(ws.view()['catalog/rule/rule-quantity-positive.json']).toBeDefined();
   });
 });
+
+describe('markers and event triggers (ADR-0010)', () => {
+  async function withProcess(): Promise<AgentWorkspace> {
+    const ws = workingWorkspace();
+    await runCommand(ws, 'upsert_module', { id: 'module-a', name: 'A' });
+    await runCommand(ws, 'create_process', { id: 'process-p', module: 'module-a', name: 'P', outline: { name: 'P', steps: [{ id: 'each', name: 'Each' }, { id: 'tell', type: 'sendTask', name: 'Tell', end: true }] } });
+    return ws;
+  }
+
+  it('sets a multi-instance or loop marker the engine reads, and removes it', async () => {
+    const ws = await withProcess();
+    await runCommand(ws, 'set_activity_marker', { process: 'process-p', element: 'each', marker: 'sequential' });
+    let p = (await loadBusinessProject(ws.view())).processes.get('process-p')!;
+    expect(p.graph.nodes['each']!.multiInstance).toEqual({ sequential: true });
+    await runCommand(ws, 'set_activity_marker', { process: 'process-p', element: 'each', marker: 'loop', loopMaximum: 4 });
+    p = (await loadBusinessProject(ws.view())).processes.get('process-p')!;
+    expect(p.graph.nodes['each']!.loop).toEqual({ maximum: 4 });
+    await runCommand(ws, 'set_activity_marker', { process: 'process-p', element: 'each', marker: 'none' });
+    p = (await loadBusinessProject(ws.view())).processes.get('process-p')!;
+    expect(p.graph.nodes['each']!.loop).toBeUndefined();
+    await refused(runCommand(ws, 'set_activity_marker', { process: 'process-p', element: 'nope', marker: 'loop' }), 'E-INPUT', /not an element/);
+    await refused(runCommand(ws, 'set_activity_marker', { process: 'process-p', element: 'StartEvent', marker: 'loop' }), 'E-INPUT', /only tasks/);
+    await refused(runCommand(ws, 'set_activity_marker', { process: 'process-p', element: 'each', marker: 'parallel', loopMaximum: 2 }), 'E-INPUT', /only for a loop/);
+  });
+
+  it('makes a start event a message start event, read as such by the engine', async () => {
+    const ws = await withProcess();
+    await runCommand(ws, 'set_event_trigger', { process: 'process-p', element: 'StartEvent', trigger: 'message', message: 'go' });
+    const p = (await loadBusinessProject(ws.view())).processes.get('process-p')!;
+    expect(p.graph.nodes['StartEvent']).toMatchObject({ type: 'start', messageRole: 'start', messageName: 'go' });
+    await refused(runCommand(ws, 'set_event_trigger', { process: 'process-p', element: 'each', trigger: 'message', message: 'go' }), 'E-INPUT', /only start, end/);
+    await refused(runCommand(ws, 'set_event_trigger', { process: 'process-p', element: 'StartEvent', trigger: 'message' }), 'E-INPUT', /needs the message name/);
+  });
+});

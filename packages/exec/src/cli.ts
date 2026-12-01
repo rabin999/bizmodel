@@ -123,7 +123,7 @@ function out(text: string): void {
 
 function describeStep(s: TraceStep): string[] {
   const indent = '  '.repeat(s.frame.depth);
-  const lines = [`${indent}${String(s.step).padStart(3)}. [${s.frame.process}] ${s.description}`];
+  const lines = [`${indent}${String(s.step).padStart(3)}. [${s.frame.process}${s.frame.instance === undefined ? "" : ` #${s.frame.instance}`}]${s.at === undefined ? "" : ` ${s.at}`} ${s.description}`];
   const more = (t: string): void => {
     lines.push(`${indent}       ${t}`);
   };

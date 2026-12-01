@@ -29,6 +29,8 @@ declare module 'bpmn-moddle' {
   }
   export interface Moddle {
     fromXML(xml: string): Promise<FromXmlResult>;
+    toXML(element: ModdleElement, options?: { format?: boolean }): Promise<{ xml: string }>;
+    create(type: string, attrs?: Record<string, unknown>): ModdleElement;
   }
   export function BpmnModdle(packages?: Record<string, unknown>): Moddle;
 }

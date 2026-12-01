@@ -9,9 +9,11 @@
  * Commands never run business logic: scenario results in a change set come from `checkScenario`.
  */
 import { z } from 'zod';
-import { checkScenario, RunSetupError, type BusinessModel } from '@bizmodel/exec';
+import { checkScenario, RunSetupError, setActivityMarker, setEventTrigger, type BusinessModel } from '@bizmodel/exec';
 import {
   ContractSchema,
+  DateTimeText,
+  DurationText,
   ElementBindingSchema,
   expressionRefs,
   ExpressionError,
@@ -509,12 +511,67 @@ const editProcess = command({
   },
 });
 
+const setMarker = command({
+  name: 'set_activity_marker',
+  description:
+    'Put a loop or multi-instance marker on a task or call activity of a process (or remove it): loop (repeat while a condition rule holds; bind loop.condition and give loopMaximum), sequential or parallel (one instance per item of a case list; bind multiInstance.collection), none.',
+  schema: z.strictObject({
+    process: Id,
+    element: z.string().min(1).max(100),
+    marker: z.enum(['none', 'loop', 'sequential', 'parallel']),
+    loopMaximum: z.int().min(1).max(10000).optional().describe('loop only: the most iterations.'),
+  }),
+  async run(ctx, input) {
+    requireProcess(ctx, input.process);
+    const entry = readManifest(ctx.files).processes.find((p) => p.id === input.process)!;
+    const path = bpmnPath(entry);
+    const xml = ctx.files[path];
+    if (xml === undefined) throw new AgentError('E-STATE', `the BPMN of ${input.process} is missing`);
+    if (input.loopMaximum !== undefined && input.marker !== 'loop') throw new AgentError('E-INPUT', 'loopMaximum is only for a loop marker');
+    let out: string;
+    try {
+      out = await setActivityMarker(xml, input.element, input.marker, input.loopMaximum === undefined ? {} : { loopMaximum: input.loopMaximum });
+    } catch (e) {
+      throw new AgentError('E-INPUT', (e as Error).message);
+    }
+    const what = input.marker === 'none' ? 'removed the marker of' : `set a ${input.marker}${input.marker === 'loop' ? '' : ' multi-instance'} marker on`;
+    return { edits: [{ path, text: out }], summary: `${what} ${input.element} in ${input.process}`, objects: [input.process] };
+  },
+});
+
+const setTrigger = command({
+  name: 'set_event_trigger',
+  description:
+    'Make a start, end or intermediate event of a process a message event (trigger: message, with the message name: a message start event starts the process when that message is sent; a message end or throw event sends it) or a plain event again (trigger: none). Bind message correlation, payload or outputs with bind_process.',
+  schema: z.strictObject({
+    process: Id,
+    element: z.string().min(1).max(100),
+    trigger: z.enum(['none', 'message']),
+    message: z.string().min(1).max(200).optional(),
+  }),
+  async run(ctx, input) {
+    requireProcess(ctx, input.process);
+    const entry = readManifest(ctx.files).processes.find((p) => p.id === input.process)!;
+    const path = bpmnPath(entry);
+    const xml = ctx.files[path];
+    if (xml === undefined) throw new AgentError('E-STATE', `the BPMN of ${input.process} is missing`);
+    let out: string;
+    try {
+      out = await setEventTrigger(xml, input.element, input.trigger, input.message);
+    } catch (e) {
+      throw new AgentError('E-INPUT', (e as Error).message);
+    }
+    const what = input.trigger === 'none' ? `made ${input.element} a plain event` : `made ${input.element} a message event (“${input.message}”)`;
+    return { edits: [{ path, text: out }], summary: `${what} in ${input.process}`, objects: [input.process] };
+  },
+});
+
 const ACTION_REFS = { entity: 'entity', machine: 'state-machine', rule: 'rule' } as const;
 
 const bindProcess = command({
   name: 'bind_process',
   description:
-    'Say what a process does when it runs (its binding): per element id, actions (create/read/update/delete a record, transition a state machine, calculate, validate a rule, humanInput, externalCall — simulated, never real — or fail with a code), a call {process, inputs, outputs} on a call activity, transaction: true to roll back on failure; per gateway flow id, a condition rule ({condition, negate}); the contract (inputs/outputs). Elements and flows given replace those entries; others stay.',
+    'Say what a process does when it runs (its binding): per element id, actions (create/read/update/delete a record, transition a state machine, calculate, validate a rule, humanInput, externalCall — simulated, never real — or fail with a code), a call {process, inputs, outputs} on a call activity, transaction: true to roll back on failure; on timer events timer {duration: "P3D"} or {date: <expression>}; on message events, send and receive tasks message {name, correlation, payload | outputs}; on marked activities loop {condition, maximum} or multiInstance {collection, as, output}; per gateway flow id, a condition rule ({condition, negate}); the contract (inputs/outputs). Elements and flows given replace those entries; others stay.',
   schema: z.strictObject({
     process: Id,
     module: Id.optional(),
@@ -598,6 +655,12 @@ const upsertScenario = command({
     humanResponses: z.record(Key, z.array(z.record(z.string(), JsonValue))).optional(),
     externalResponses: z.record(Key, z.array(JsonValue)).optional(),
     maxSteps: z.int().min(1).max(100000).optional(),
+    startAt: DateTimeText.optional().describe('Simulated clock start (UTC), default 2000-01-01T00:00:00Z.'),
+    durations: z.record(z.string().min(1), z.array(DurationText)).optional().describe('Task element id → simulated time per visit (ISO durations like P3D).'),
+    messages: z
+      .array(z.strictObject({ name: z.string().min(1).max(200), at: z.string().optional(), correlation: JsonValue.optional(), payload: z.record(Key, JsonValue).optional() }))
+      .optional()
+      .describe('Messages that arrive from outside at a moment of the simulated clock (at: a duration after the start or a UTC date-time).'),
     expected: z
       .strictObject({
         outcome: z.enum(OUTCOMES),
@@ -618,7 +681,7 @@ const upsertScenario = command({
     for (const e of Object.keys(input.initialStore ?? {})) requireKind(ctx, e, 'entity', 'initialStore entity');
     for (const e of Object.keys(input.expected?.store ?? {})) requireKind(ctx, e, 'entity', 'expected store entity');
     const raw = existing?.raw ?? fresh('scenario', id, input.name!, { module, process });
-    for (const k of ['name', 'description', 'process', 'initialStore', 'inputs', 'humanResponses', 'externalResponses', 'maxSteps', 'expected'] as const) setIf(raw, k, input[k]);
+    for (const k of ['name', 'description', 'process', 'initialStore', 'inputs', 'humanResponses', 'externalResponses', 'maxSteps', 'startAt', 'durations', 'messages', 'expected'] as const) setIf(raw, k, input[k]);
     return {
       edits: [finish(ctx, 'scenario', raw, existing)],
       summary: `${existing ? 'updated' : 'created'} scenario ${id} of ${process}`,
@@ -709,6 +772,8 @@ export const COMMANDS: readonly Command[] = [
   upsertRule,
   createProcess,
   editProcess,
+  setMarker,
+  setTrigger,
   bindProcess,
   upsertScenario,
   recordAssumption,

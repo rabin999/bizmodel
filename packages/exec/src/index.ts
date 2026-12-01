@@ -5,6 +5,7 @@
 export { loadBusinessProject, type BusinessModel, type ProcessInfo, type ProjectFiles } from './project.js';
 export { createRun, scenarioInput, RunSetupError, DEFAULT_MAX_STEPS, MAX_INSTANCES, type Run, type RunInput, type RunOptions, type ScenarioMessage } from './run.js';
 export type { CaseGraph, CaseNode, CaseNodeType } from './graph.js';
+export { setActivityMarker, setEventTrigger, type ActivityMarker } from './markers.js';
 export { DEFAULT_START, formatTime, parseDateTime, parseDuration } from './clock.js';
 export { checkScenario, type ScenarioCheck } from './scenario.js';
 export { validateProject, type Issue, type IssueLocation, type Severity, type ValidateOptions, type ValidationReport } from './validate.js';
