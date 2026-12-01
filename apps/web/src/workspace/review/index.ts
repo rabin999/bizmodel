@@ -9,6 +9,6 @@ export { anchorKey, CommentsPanel, type AnchorOption } from './Comments';
 export { CompareView } from './CompareView';
 export { ImpactList } from './ImpactList';
 export { RegressionResults } from './RegressionResults';
-export { anchorsFrom, canDecide, ReviewWorkspace } from './ReviewWorkspace';
+export { anchorsFrom, canDecide, ReviewWorkspace, type ReviewTab } from './ReviewWorkspace';
 export { shortHash, StatusTag, VersionHistory } from './VersionHistory';
 export { R as reviewStrings } from './strings';

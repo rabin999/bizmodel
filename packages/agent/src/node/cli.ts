@@ -8,9 +8,9 @@
 import { createInterface } from 'node:readline';
 import { resolve } from 'node:path';
 import { AgentError } from '../errors.js';
-import { explanationText, turnText } from '../format.js';
+import { explanationText, toolLine, turnText } from '../format.js';
 import { OpenAICompatibleProvider, settingsFromEnv, type ChatProvider } from '../provider.js';
-import { AgentSession } from '../session.js';
+import { AgentSession, type AgentEvent } from '../session.js';
 import type { Explanation } from '../workspace.js';
 import { openProjectWorkspace } from './store.js';
 
@@ -105,13 +105,20 @@ export async function main(argv: readonly string[], deps: CliDeps = {}): Promise
       const answer = (await next())?.trim().toLowerCase();
       return answer === 'y' || answer === 'yes';
     };
-    const session = new AgentSession(ws, provider, { mode: 'build', confirm, ...(maxRounds === undefined ? {} : { maxRounds }) });
+    // Change and refusal lines are printed as each tool finishes, so they come before the
+    // confirmation prompt of a later apply_changes, in the order they happened.
+    const onEvent = (e: AgentEvent): void => {
+      if (e.type !== 'tool') return;
+      const line = toolLine(e.name, e.change, e.ok ? undefined : { code: e.code, message: e.message });
+      if (line !== undefined) out(line);
+    };
+    const session = new AgentSession(ws, provider, { mode: 'build', confirm, onEvent, ...(maxRounds === undefined ? {} : { maxRounds }) });
     out(`Working on ${ws.ref} (${ws.kind}${ws.baseline === undefined ? '' : `, approved baseline ${ws.baseline.ref}`}) with ${provider.label}. One message per line; an empty line or end of input stops.`);
     for (;;) {
       const line = await next();
       if (line === undefined || line.trim() === '') break;
       const turn = await session.send(line);
-      for (const l of turnText(turn)) out(l);
+      for (const l of turnText(turn, { streamed: true })) out(l);
       if (turn.kind === 'error') return 1;
     }
     if (ws.kind === 'draft') out(`Draft: ${ws.ref}${ws.status().staged > 0 ? ` (${ws.status().staged} staged file(s) not applied)` : ''}`);

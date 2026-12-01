@@ -42,7 +42,7 @@ import { BrandMark, Icon } from './Icon';
 import { LocalBackend, ServerBackend, serverLogout, type ProjectBackend, type ProjectUser } from './model/backend';
 import { docFromFiles, isBusinessDoc, processRefs, projectFilesOf, workspaceProjectOf } from './model/files';
 import { messageOf, useTarget } from './model/useTarget';
-import { ReviewWorkspace } from './review';
+import { ReviewWorkspace, type ReviewTab } from './review';
 import { Sidebar, type TreeItem } from './Sidebar';
 import { ServerPanel } from './ServerPanel';
 import { ModelEditingContext, type ModelEditing } from './views/editing';
@@ -122,6 +122,8 @@ export function Workspace({ store, data = DEFAULT_DATA, onOpenAdvanced, fetchImp
   const [business, setBusiness] = useState<{ readonly key: unknown; readonly project: BusinessProject | null; readonly error: string | null } | null>(null);
   const [explaining, setExplaining] = useState<{ readonly e: Explanation; readonly resolve: (c: ExplainChoice) => void } | null>(null);
   const [simOn, setSimOn] = useState<'current' | 'approved'>('current');
+  // The Review tab survives the reload that follows an action (validation finding: adding a comment jumped tabs).
+  const [reviewTab, setReviewTab] = useState<ReviewTab>('compare');
   const [baselineBusiness, setBaselineBusiness] = useState<BusinessProject | null>(null);
 
   const tc = useTarget(biz?.backend ?? null);
@@ -568,6 +570,7 @@ export function Workspace({ store, data = DEFAULT_DATA, onOpenAdvanced, fetchImp
                       {view === 'changes' && (biz === null
                         ? <ChangesView />
                         : <ReviewWorkspace key={`${biz.backend.project}:${tc.target}:${tc.rev}`} api={biz.backend.review} role={role} initialTarget={tc.target}
+                            tab={reviewTab} onTab={setReviewTab}
                             onTarget={(ref) => void tc.open(ref)} onChanged={(next) => void tc.refresh(next)} />)}
                     </div>
                   </>

@@ -28,10 +28,22 @@ export function explanationText(e: Explanation): string[] {
   return out;
 }
 
-export function turnText(t: TurnResult): string[] {
+/** One tool outcome as a line: `  · staged: …` for a change set, `  ! tool: CODE message` for a refusal. */
+export function toolLine(name: string, change: ChangeSet | undefined, error: { readonly code?: string | undefined; readonly message?: string | undefined } | undefined): string | undefined {
+  if (error !== undefined) return `  ! ${name}: ${error.code} ${error.message}`;
+  return change === undefined ? undefined : `  · ${changeSetLine(change)}`;
+}
+
+/**
+ * A turn as text. `streamed`: the change and refusal lines were already printed as they happened
+ * (the chat prints them before any confirmation prompt), so only the reply follows.
+ */
+export function turnText(t: TurnResult, options: { readonly streamed?: boolean } = {}): string[] {
   const out: string[] = [];
-  for (const c of t.changes) out.push(`  · ${changeSetLine(c)}`);
-  for (const e of t.toolErrors) out.push(`  ! ${e.name}: ${e.error?.code} ${e.error?.message}`);
+  if (options.streamed !== true) {
+    for (const c of t.changes) out.push(`  · ${changeSetLine(c)}`);
+    for (const e of t.toolErrors) out.push(`  ! ${e.name}: ${e.error?.code} ${e.error?.message}`);
+  }
   if (t.text.trim() !== '') out.push(t.text.trim());
   if (t.question !== undefined) {
     if (t.text.trim() !== t.question.question.trim()) out.push(`? ${t.question.question}`);

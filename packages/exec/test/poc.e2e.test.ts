@@ -164,6 +164,12 @@ describe('CLI', () => {
     expect(out).toContain('Expectation: met.');
   });
 
+  it('exec text shows the field values each data change wrote (validation gap 6)', () => {
+    const out = execFileSync(process.execPath, [bin, 'exec', shopDir, 'scenario-reserve-stock'], { encoding: 'utf8' });
+    expect(out).toContain('update entity-stock/s1: available: "3" → "1", reserved: "0" → "2"');
+    expect(out).toContain('create entity-reservation/r1: reservationId = "r1", stockId = "s1", quantity = "2"');
+  });
+
   it('exec --json gives the run result', () => {
     const out = execFileSync(process.execPath, [bin, 'exec', shopDir, 'scenario-reserve-stock', '--json'], { encoding: 'utf8' });
     const json = JSON.parse(out) as { outcome: string; expectation: { passed: boolean } };

@@ -113,6 +113,23 @@ describe('Review in local single-user mode', () => {
     expect(m.host.querySelector('.ws-review .ws-summary')?.getAttribute('data-errors')).not.toBe('0');
   });
 
+  it('adding a comment keeps the Comments tab open and shows the comment (validation gap 6)', async () => {
+    m = await mount(<Workspace store={fakeStore()} fetchImpl={noServer} provider={null} />);
+    await click(button(m.host, new RegExp(T.ws.welcome.business.shop.title)));
+    await until(() => m!.host.querySelector('.ws-target-bar') !== null && text().includes(W.target.working));
+    await click(button(m.host, T.ws.modes.review));
+    await until(() => button(m!.host, R.workspace.tabs['comments']!) !== null);
+    await click(button(m.host, R.workspace.tabs['comments']!));
+    const selected = (): string => m!.host.querySelector('.ws-review-workspace [role="tab"][aria-selected="true"]')?.textContent ?? '';
+    expect(selected()).toBe(R.workspace.tabs['comments']);
+    await type(m.host.querySelector('section[aria-label="Comments"] textarea'), 'Is the stock rule final?');
+    await click(button(m.host, R.comments.add));
+    await until(() => m!.host.querySelector('li[data-kind="comment"]') !== null);
+    expect(m.host.querySelector('li[data-kind="comment"]')?.textContent).toContain('Is the stock rule final?');
+    await settle(300);
+    expect(selected()).toBe(R.workspace.tabs['comments']);
+  });
+
   it('a citation chip opens the object it names; an approved target refuses the assistant\'s write', async () => {
     const provider = new FakeProvider([
       { toolCalls: [{ name: 'upsert_rule', arguments: { id: 'rule-stock-never-negative', rationale: 'x' } }] },

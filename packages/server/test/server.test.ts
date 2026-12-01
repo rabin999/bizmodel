@@ -157,7 +157,10 @@ describe('the approval flow over HTTP', () => {
     expect((await call('POST', `${P}/targets/main/status`, { cookie: editorC, body: { status: 'under-review' } })).status).toBe(200);
     const main = (await call('GET', `${P}/targets/main`, { cookie: reviewerC })).body as { state: { hash: string; status: string } };
     expect(main.state.status).toBe('under-review');
-    expect((await call('POST', `${P}/targets/main/approve`, { cookie: editorC, body: { hash: main.state.hash } })).status).toBe(403);
+    const editorApprove = await call('POST', `${P}/targets/main/approve`, { cookie: editorC, body: { hash: main.state.hash } });
+    expect(editorApprove.status).toBe(403);
+    // Validation gap 6: "an editor", not "a editor".
+    expect(JSON.stringify(editorApprove.body)).toContain('an editor may not approve');
     const v1 = await call('POST', `${P}/targets/main/approve`, { cookie: reviewerC, body: { hash: main.state.hash, feedback: 'MVP accepted' } });
     expect(v1.status).toBe(201);
     expect(v1.body).toMatchObject({ version: { version: 'v1', hash: main.state.hash, approvedBy: 'rita@example.com' }, approval: { role: 'reviewer', validation: { errors: 0 } } });

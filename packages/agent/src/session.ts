@@ -29,7 +29,16 @@ export interface SessionOptions {
 
 export type AgentEvent =
   | { readonly type: 'round'; readonly round: number }
-  | { readonly type: 'tool'; readonly name: string; readonly ok: boolean; readonly code?: string }
+  | {
+      readonly type: 'tool';
+      readonly name: string;
+      readonly ok: boolean;
+      readonly code?: string;
+      /** The refusal, when the tool failed (so a terminal can print it as it happens). */
+      readonly message?: string;
+      /** The change set the tool made, if any. */
+      readonly change?: ChangeSet;
+    }
   | { readonly type: 'done'; readonly kind: TurnResult['kind']; readonly rounds: number };
 
 export interface ToolCallRecord {
@@ -175,7 +184,13 @@ export class AgentSession {
           record = { round, name: call.name, input, ok: false, error };
         }
         toolCalls.push(record);
-        this.emit({ type: 'tool', name: call.name, ok: record.ok, ...(record.error === undefined ? {} : { code: record.error.code }) });
+        this.emit({
+          type: 'tool',
+          name: call.name,
+          ok: record.ok,
+          ...(record.error === undefined ? {} : { code: record.error.code, message: record.error.message }),
+          ...(record.ok && isChangeSet(record.result) ? { change: record.result } : {}),
+        });
         this.messages.push({ role: 'tool', tool_call_id: call.id, content: resultText(record.ok ? { ok: true, result: record.result } : { ok: false, error: record.error }) });
       }
       if (asked !== undefined) return finish('question', reply.content !== null && reply.content.trim() !== '' ? reply.content : asked.question, round, asked);

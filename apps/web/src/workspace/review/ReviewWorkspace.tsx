@@ -59,10 +59,15 @@ export function anchorsFrom(impact: ImpactResult | null, diff: DiffResult | null
   return [...out.values()];
 }
 
-export function ReviewWorkspace({ api, role, initialTarget, onTarget, onChanged }: {
+export type ReviewTab = Tab;
+
+export function ReviewWorkspace({ api, role, initialTarget, onTarget, onChanged, tab: shownTab, onTab }: {
   api: ReviewApi;
   role: Role;
   initialTarget?: string;
+  /** The open tab, when the shell keeps it (so it survives a reload of this view). */
+  tab?: ReviewTab;
+  onTab?: (tab: ReviewTab) => void;
   /** The person picked another revision (the shell follows). */
   onTarget?: (ref: string) => void;
   /** Something changed (status, approval, merge, restore, new draft); `next` is the revision to show. */
@@ -71,7 +76,12 @@ export function ReviewWorkspace({ api, role, initialTarget, onTarget, onChanged 
   const [list, setList] = useState<VersionList | null>(null);
   const [target, setTarget] = useState<string | null>(initialTarget ?? null);
   const [data, setData] = useState<Loaded | null>(null);
-  const [tab, setTab] = useState<Tab>('compare');
+  const [ownTab, setOwnTab] = useState<Tab>(shownTab ?? 'compare');
+  const tab = shownTab ?? ownTab;
+  const setTab = (t: Tab): void => {
+    setOwnTab(t);
+    onTab?.(t);
+  };
   const [error, setError] = useState<string | null>(null);
 
   const loadList = useCallback(async () => {
@@ -112,7 +122,8 @@ export function ReviewWorkspace({ api, role, initialTarget, onTarget, onChanged 
     // Load once on mount; later loads are explicit.
   }, []);
 
-  const act = async (fn: () => Promise<unknown>, next?: string): Promise<void> => {
+  /** `quiet`: the action does not change the model (a comment), so the shell need not reload. */
+  const act = async (fn: () => Promise<unknown>, next?: string, quiet = false): Promise<void> => {
     let ok = true;
     try {
       setError(null);
@@ -122,7 +133,7 @@ export function ReviewWorkspace({ api, role, initialTarget, onTarget, onChanged 
       setError((e as Error).message);
     }
     await refresh(next);
-    if (ok) onChanged?.(next);
+    if (ok && !quiet) onChanged?.(next);
   };
 
   const anchors = useMemo(() => anchorsFrom(data?.impact ?? null, data?.diff ?? null), [data]);
@@ -177,7 +188,7 @@ export function ReviewWorkspace({ api, role, initialTarget, onTarget, onChanged 
             <CommentsPanel
               comments={data.details.comments}
               anchors={anchors}
-              onAdd={(anchor: CommentAnchor, text, kind) => act(() => api.comment(target, anchor, text, kind))}
+              onAdd={(anchor: CommentAnchor, text, kind) => act(() => api.comment(target, anchor, text, kind), undefined, true)}
             />
           )}
           {tab === 'history' && (

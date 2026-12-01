@@ -23,6 +23,7 @@ import { writeContract } from './conform/export-node.js';
 import { AdapterError, adapterFromSpec, DEFAULT_LIMITS } from './conform/adapters.js';
 import { ConformSetupError, conformanceText, runConformance, writeConformanceReport } from './conform/runner.js';
 import type { TraceStep } from './trace.js';
+import type { Json } from '@bizmodel/model';
 
 const USAGE = `usage:
   bizmodel exec <project> <scenario> [--json]
@@ -121,6 +122,17 @@ function out(text: string): void {
   process.stdout.write(`${text}\n`);
 }
 
+/** The field values a data change wrote: changed fields as before → after, a new record's fields. */
+function fieldValues(before: { readonly [key: string]: Json } | null, after: { readonly [key: string]: Json } | null): string {
+  if (after === null) return '';
+  const parts: string[] = [];
+  for (const [k, v] of Object.entries(after)) {
+    if (before === null) parts.push(`${k} = ${JSON.stringify(v)}`);
+    else if (JSON.stringify(before[k]) !== JSON.stringify(v)) parts.push(`${k}: ${before[k] === undefined ? 'unset' : JSON.stringify(before[k])} → ${JSON.stringify(v)}`);
+  }
+  return parts.length === 0 ? '' : `: ${parts.join(', ')}`;
+}
+
 function describeStep(s: TraceStep): string[] {
   const indent = '  '.repeat(s.frame.depth);
   const lines = [`${indent}${String(s.step).padStart(3)}. [${s.frame.process}${s.frame.instance === undefined ? "" : ` #${s.frame.instance}`}]${s.at === undefined ? "" : ` ${s.at}`} ${s.description}`];
@@ -132,7 +144,7 @@ function describeStep(s: TraceStep): string[] {
   for (const c of s.caseChanges) more(`case.${c.name}: ${JSON.stringify(c.before)} → ${JSON.stringify(c.after)}`);
   for (const c of [...s.dataChanges, ...s.stateChanges]) {
     const t = c.transition === undefined ? '' : ` (${c.transition.from} → ${c.transition.to})`;
-    more(`${c.op} ${c.entity}/${c.id}${t}`);
+    more(`${c.op} ${c.entity}/${c.id}${t}${c.transition === undefined ? fieldValues(c.before, c.after) : ''}`);
   }
   for (const x of s.external) more(`simulated ${x.system}.${x.operation} ${JSON.stringify(x.request)} → ${JSON.stringify(x.response)} (not performed)`);
   for (const h of s.human) more(`simulated human input ${h.key}: ${JSON.stringify(h.response)}`);

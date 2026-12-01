@@ -346,7 +346,7 @@ export async function createBizmodelServer(options: ServerOptions): Promise<Bizm
         user = uid === undefined ? undefined : await users.byId(uid);
         if (user === undefined) throw new HttpError(401, 'E-AUTH', 'log in first');
         if (r.permission !== 'session' && !can(user.role, r.permission)) {
-          throw new HttpError(403, 'E-FORBIDDEN', `a ${user.role} may not ${r.permission.replace('-', ' ')}`);
+          throw new HttpError(403, 'E-FORBIDDEN', `${/^[aeiou]/i.test(user.role) ? 'an' : 'a'} ${user.role} may not ${r.permission.replace('-', ' ')}`);
         }
       }
       const out = await r.handler({ req, url, params, user, body: readBody(req) });

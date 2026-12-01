@@ -72,6 +72,14 @@ describe('bizmodel ask / chat', () => {
     expect(no.out.join('\n')).toMatch(/Proposed change to draft-/);
     expect(no.out.join('\n')).toMatch(/Approved scenarios re-run/);
     expect(no.out.join('\n')).toMatch(/apply_changes: E-NOT-CONFIRMED/);
+    // Validation gap 6: the staged line comes before the prompt, the refusal after the answer.
+    const staged = no.out.findIndex((l) => /^ {2}· staged: /.test(l));
+    const prompt = no.out.indexOf('Apply these changes to the draft? [y/N]');
+    const refusal = no.out.findIndex((l) => /apply_changes: E-NOT-CONFIRMED/.test(l));
+    expect(staged).toBeGreaterThan(0);
+    expect(staged).toBeLessThan(prompt);
+    expect(refusal).toBeGreaterThan(prompt);
+    expect(no.out.filter((l) => /^ {2}· staged: /.test(l))).toHaveLength(1);
     const yes = capture();
     expect(await main(['chat', dir], { ...yes.deps, provider: new FakeProvider(script()), input: lines('Record why the quantity rule exists.', 'y', '') })).toBe(0);
     // Two drafts: the first (answered "n") kept the approved rule; the second has the change.
