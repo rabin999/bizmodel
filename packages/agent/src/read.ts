@@ -8,7 +8,7 @@
  * Model text (names, descriptions, expressions) is returned as data inside JSON; nothing here
  * interprets it as an instruction.
  */
-import { createRun, RunSetupError, validateProject, type BusinessModel, type RunInput, type RunResult } from '@bizmodel/exec';
+import { createRun, executableProcess, featureSlice, moduleView, RunSetupError, UnknownIdError, validateProject, type BusinessModel, type RunInput, type RunResult } from '@bizmodel/exec';
 import { analyzeImpact, buildGraph, diffModels } from '@bizmodel/collab';
 import type { ModelObject } from '@bizmodel/model';
 import { scenarioCheck } from './commands.js';
@@ -81,35 +81,35 @@ export async function getObject(ws: AgentWorkspace, id: string): Promise<unknown
   if (path !== undefined) {
     return { id, path, ...ws.label(id), object: readRaw(files, path) ?? '(unreadable)' };
   }
-  const p = model.processes.get(id);
-  if (p !== undefined) {
-    const types = p.types;
-    return {
-      id,
-      ...ws.label(id),
-      process: { name: p.name, slug: p.slug, bpmnProcessId: p.bpmnProcessId },
-      binding: model.catalog.bindingOf(id)?.id ?? null,
-      elements: Object.entries(p.ir.nodes).map(([nid, n]) => ({ id: nid, name: n.name, type: (types[nid] ?? n.type).replace(/^bpmn:/, ''), next: n.outgoing.map((f) => p.ir.flows[f]?.to ?? f) })),
-      flows: Object.entries(p.ir.flows).map(([fid, f]) => ({ id: fid, from: f.from, to: f.to, name: f.name, default: f.isDefault })),
-    };
-  }
+  if (model.processes.has(id)) return { id, ...ws.label(id), process: executableProcess(model, id) };
   throw new AgentError('E-NOT-FOUND', `no object or process ${id}`);
 }
 
-/** Every object of one module, plus who depends on it. */
+/** One module (the exec read view: its processes, objects and dependencies) with every object in full and labelled. */
 export async function moduleSlice(ws: AgentWorkspace, moduleId: string): Promise<unknown> {
   const model = await ws.model();
-  const m = model.catalog.modules.get(moduleId);
-  if (m === undefined) throw new AgentError('E-NOT-FOUND', `no module ${moduleId}`);
+  if (!model.catalog.modules.has(moduleId)) throw new AgentError('E-NOT-FOUND', `no module ${moduleId}`);
+  const view = moduleView(model, moduleId);
   const files = ws.view();
   const index = catalogIndex(files);
-  const objects = model.catalog
-    .objects()
-    .filter((o) => o.type !== 'module' && o.module === moduleId)
-    .map((o) => ({ ...ws.label(o.id), object: readRaw(files, index.get(o.id)!) }));
-  const usedBy = [...model.catalog.modules.values()].filter((x) => x.dependencies.includes(moduleId)).map((x) => x.id);
+  const objects = Object.values(view.objects)
+    .flat()
+    .map((id) => ({ id, ...ws.label(id), object: readRaw(files, index.get(id)!) }));
   const notes = readNotes(files).filter((n) => n.module === moduleId);
-  return { module: { ...ws.label(moduleId), object: readRaw(files, index.get(moduleId)!) }, objects, usedBy, notes };
+  return { ...view, label: ws.label(moduleId).label, objects, notes };
+}
+
+/** One process, entity, machine, rule or binding plus exactly its transitive dependencies (exec's feature slice), with labels. */
+export async function featureSliceTool(ws: AgentWorkspace, id: string): Promise<unknown> {
+  const model = await ws.model();
+  try {
+    const slice = featureSlice(model, id);
+    const ids = [...slice.processes.map((p) => p.id), ...slice.processBindings, ...slice.entities, ...slice.stateMachines, ...slice.rules].map((x) => (typeof x === 'string' ? x : x.id));
+    return { ...slice, labels: Object.fromEntries(ids.map((x) => [x, ws.label(x).label])) };
+  } catch (e) {
+    if (e instanceof UnknownIdError) throw new AgentError('E-NOT-FOUND', e.message);
+    throw e;
+  }
 }
 
 const TEXT_FIELDS = ['name', 'description', 'explanation', 'rationale', 'statement', 'question', 'resolution', 'expression'];

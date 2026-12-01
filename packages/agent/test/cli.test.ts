@@ -74,9 +74,10 @@ describe('bizmodel ask / chat', () => {
     expect(no.out.join('\n')).toMatch(/apply_changes: E-NOT-CONFIRMED/);
     const yes = capture();
     expect(await main(['chat', dir], { ...yes.deps, provider: new FakeProvider(script()), input: lines('Record why the quantity rule exists.', 'y', '') })).toBe(0);
-    const draft = (await repo.listVersions()).drafts.at(-1)!;
-    const rule = JSON.parse(readFileSync(join(draft.path!, 'catalog', 'rule', 'rule-quantity-positive.json'), 'utf8')) as { rationale: string };
-    expect(rule.rationale).toBe('A reservation of 0 units makes no sense.');
+    // Two drafts: the first (answered "n") kept the approved rule; the second has the change.
+    const drafts = (await repo.listVersions()).drafts;
+    const rationales = drafts.map((d) => (JSON.parse(readFileSync(join(d.path!, 'catalog', 'rule', 'rule-quantity-positive.json'), 'utf8')) as { rationale?: string }).rationale ?? null);
+    expect(rationales.sort()).toEqual(['A reservation of 0 units makes no sense.', null]);
     expect(JSON.parse(readFileSync(join(dir, 'catalog', 'rule', 'rule-quantity-positive.json'), 'utf8')).rationale).toBeUndefined();
     expect((await repo.listVersions()).versions[0]!.intact).toBe(true);
   });

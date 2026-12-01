@@ -2,7 +2,7 @@
 // draft, assumption or unresolved; why a rule exists; an entity's lifecycle; the replay of an
 // approved scenario; and the answer without any provider.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { AgentSession, explainLifecycle, explainRule, FakeProvider, offlineAnswer, replayScenario, runCommand, searchModel, type AgentWorkspace } from '../src/index.js';
+import { AgentSession, featureSliceTool, getObject, moduleSlice, explainLifecycle, explainRule, FakeProvider, offlineAnswer, replayScenario, runCommand, searchModel, type AgentWorkspace } from '../src/index.js';
 import { approvedWorkspace, shopFiles } from './helpers.js';
 
 let ws: AgentWorkspace;
@@ -61,6 +61,19 @@ describe('explanations', () => {
     expect(r).toMatchObject({ scenario: 'scenario-reserve-stock', name: 'Reserve within available stock', ranOn: 'approved version v1', label: 'approved', outcome: 'completed', passed: true });
     expect(r['note']).toMatch(/differs in the current draft/);
     expect((r['trace'] as string[]).some((l) => /Enough stock\?/.test(l))).toBe(true);
+  });
+
+  it('slices reuse the exec read views, labelled', async () => {
+    const p = (await getObject(ws, 'process-reserve-stock')) as { label: string; process: { decisions: { id: string }[]; module: string } };
+    expect(p.label).toBe('approved');
+    expect(p.process.module).toBe('module-inventory');
+    expect(p.process.decisions.map((d) => d.id)).toEqual(['enough']);
+    const f = (await featureSliceTool(ws, 'process-create-product')) as { processes: { id: string }[]; labels: Record<string, string> };
+    expect(f.processes.map((x) => x.id)).toEqual(['process-create-product', 'process-authorize-seller']);
+    expect(f.labels['rule-user-can-sell']).toBe('approved');
+    const m = (await moduleSlice(ws, 'module-inventory')) as { objects: { id: string; label: string }[]; notes: unknown[] };
+    expect(m.objects.find((o) => o.id === 'rule-quantity-positive')!.label).toBe('draft');
+    await expect(featureSliceTool(ws, 'module-auth')).rejects.toMatchObject({ code: 'E-NOT-FOUND' });
   });
 
   it('search finds objects by words, with labels', async () => {

@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { Id, Key } from '@bizmodel/model';
 import { COMMANDS, runCommand } from './commands.js';
 import { AgentError, parseInput } from './errors.js';
-import { checkAllScenarios, explainLifecycle, explainRule, findGaps, getObject, impactTool, moduleSlice, replayScenario, searchModel, simulate, summarizeModel, validateTool } from './read.js';
+import { checkAllScenarios, explainLifecycle, explainRule, featureSliceTool, findGaps, getObject, impactTool, moduleSlice, replayScenario, searchModel, simulate, summarizeModel, validateTool } from './read.js';
 import type { ToolSpec } from './provider.js';
 import type { AgentWorkspace, Explanation } from './workspace.js';
 
@@ -45,7 +45,8 @@ export const ASK_USER = 'ask_user';
 const READ_TOOLS: Tool[] = [
   read('get_model_summary', 'Compact summary of the model: modules, entities (fields, machines), rules, processes, scenarios, open notes, each with its label.', z.strictObject({ module: Id.optional() }), (c, i) => summarizeModel(c.ws, i.module === undefined ? {} : { module: i.module })),
   read('get_object', 'One object (or process: its elements and flows) in full, with its label (approved, draft, assumption, unresolved).', z.strictObject({ id: z.string().min(1).max(100) }), (c, i) => getObject(c.ws, i.id)),
-  read('get_module_slice', 'Every object of one module in full, and the modules that depend on it.', z.strictObject({ module: Id }), (c, i) => moduleSlice(c.ws, i.module)),
+  read('get_module_slice', 'One module: its processes, every object in full, its dependencies and cross-module uses.', z.strictObject({ module: Id }), (c, i) => moduleSlice(c.ws, i.module)),
+  read('get_feature_slice', 'One process, entity, state machine, rule or binding plus exactly what it depends on, transitively (executable process views, entities, machines, rules, contracts).', z.strictObject({ id: z.string().min(1).max(100) }), (c, i) => featureSliceTool(c.ws, i.id)),
   read('search_model', 'Find objects by words (ids, names, explanations, rationales, notes).', z.strictObject({ query: z.string().min(1).max(500) }), (c, i) => searchModel(c.ws, i.query)),
   read('validate', 'Validate the model: issues with where, what and a suggested fix. explore: true also runs the scenarios and bounded input variants (slower; never exhaustive).', z.strictObject({ explore: z.boolean().optional() }), (c, i) => validateTool(c.ws, i.explore ?? false)),
   read('find_gaps', 'What the model leaves open: gateways without a default branch, processes without scenarios, validations no scenario makes fail, untested branches, unused transitions, failing scenarios, open decisions and assumptions.', Empty, (c) => findGaps(c.ws)),
