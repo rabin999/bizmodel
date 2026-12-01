@@ -85,7 +85,8 @@ export class OpenAICompatibleProvider implements ChatProvider {
     this.baseUrl = settings.baseUrl.trim();
     this.model = settings.model.trim();
     this.#key = settings.apiKey.trim();
-    this.#fetch = options.fetch ?? fetch;
+    // Bound: a browser refuses `fetch` called as a method of another object ("Illegal invocation").
+    this.#fetch = options.fetch ?? globalThis.fetch.bind(globalThis);
     this.#timeoutMs = options.timeoutMs ?? 120_000;
     this.label = `${host} · ${this.model}`;
   }
