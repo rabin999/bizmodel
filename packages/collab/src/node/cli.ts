@@ -8,6 +8,7 @@
  *   bizmodel impact <project> [--against <version>]
  *   bizmodel regress <project> [--against <version>] [--all]
  *   bizmodel review status|comment|request-changes …
+ *   bizmodel ask <project> "<question>" | bizmodel chat <project>   (from @bizmodel/agent)
  *
  * `<project>` is the project folder (the main model) or a draft folder
  * (`<project>/versions/drafts/<draft-id>`), which selects that draft.
@@ -38,6 +39,8 @@ export const USAGE = `usage:
   bizmodel review status <project> [--target <ref>] [--set draft|under-review] [--note <text>] [--json]
   bizmodel review comment <project> [--target <ref>] [--on <id> | --on <process-id>#<element-id>] [--change-request] <text> [--json]
   bizmodel review request-changes <project> --hash <sha256> --feedback <text> [--target <ref>] [--json]
+  bizmodel ask <project> "<question>" [--target <ref>] [--provider-url <url>] [--model <name>] [--json]
+  bizmodel chat <project> [--target <ref>] [--provider-url <url>] [--model <name>] [--yes]
 <ref>: main, v<N>, latest or a draft id. --user <name> names who acts (default: BIZMODEL_USER or the login name).`;
 
 const VALUE_FLAGS = new Set(['--against', '--target', '--from', '--title', '--hash', '--feedback', '--set', '--note', '--on', '--take', '--user']);
@@ -333,8 +336,26 @@ async function run(argv: readonly string[]): Promise<number> {
   throw new UsageError('unknown command');
 }
 
+/**
+ * `ask` and `chat` live in `@bizmodel/agent`, which depends on this package; it is loaded at run
+ * time (no build-time cycle) and only when one of those commands is used.
+ */
+async function agentMain(argv: readonly string[]): Promise<number> {
+  const specifier = '@bizmodel/agent/node';
+  let mod: { main(argv: readonly string[]): Promise<number> };
+  try {
+    mod = (await import(specifier)) as typeof mod;
+  } catch (e) {
+    if ((e as { code?: string }).code !== 'ERR_MODULE_NOT_FOUND') throw e;
+    process.stderr.write('bizmodel: the agent package (@bizmodel/agent) is not installed or not built; run `npm install` and `npm run build`.\n');
+    return 1;
+  }
+  return mod.main(argv);
+}
+
 export async function main(argv: readonly string[]): Promise<number> {
   if (argv[0] === 'exec' || argv[0] === 'check') return execMain(argv);
+  if (argv[0] === 'ask' || argv[0] === 'chat') return agentMain(argv);
   try {
     return await run(argv);
   } catch (e) {

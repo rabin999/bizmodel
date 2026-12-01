@@ -1,0 +1,36 @@
+{
+  "name": "@bizmodel/agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The conversational business agent: one typed command layer that changes drafts only, an OpenAI-compatible tool-calling loop (and a scripted fake provider for tests), and model Q&A that cites object ids. The deterministic engine runs and validates; the agent only proposes.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node/index.d.ts",
+      "default": "./dist/node/index.js"
+    }
+  },
+  "bin": {
+    "bizmodel-agent": "bin/bizmodel-agent.js"
+  },
+  "scripts": {
+    "build": "tsc --build"
+  },
+  "dependencies": {
+    "@bizmodel/collab": "0.1.0",
+    "@bizmodel/exec": "0.1.0",
+    "@bizmodel/model": "0.1.0",
+    "@lila-modeler/engine": "1.0.2",
+    "zod": "^4.5.4"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
