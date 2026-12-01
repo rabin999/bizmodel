@@ -596,7 +596,8 @@ function checkCaseGraphs(c: Checker, model: BusinessModel): void {
       const loc = { ...(b === undefined ? {} : { object: b.id }), process: p.id, element: id, file: p.file };
       const label = `${id}${node.name ? ` (${node.name})` : ''}`;
       // Timers.
-      if (node.isTimer === true && node.type !== 'start' && eb(id)?.timer === undefined) {
+      // Timers of a process with no binding are the simulator's (their delays live in its scenarios).
+      if (b !== undefined && node.isTimer === true && node.type !== 'start' && eb(id)?.timer === undefined) {
         const d = node.timerDefinition;
         if (d === undefined) {
           c.add('W-TIMER-NO-TIME', 'warning', loc, `timer ${label} has no duration or date`, 'it fires at once (as soon as the clock may move)', `bizmodel exec on a scenario of ${p.id}`, `bind elements.${id}.timer.duration (e.g. "P3D") or give the BPMN timer a timeDuration`);

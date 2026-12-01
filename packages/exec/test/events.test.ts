@@ -127,7 +127,7 @@ describe('timers on the simulated clock', () => {
   });
 
   it('rejects a bad clock in the input, and validation reports timers without time or with a cycle', async () => {
-    const m = await one([start(), timer('T'), timer('C', '<bpmn:timeCycle>R3/PT1H</bpmn:timeCycle>'), end(), ...chain('S', 'T', 'C', 'E')], []);
+    const m = await one([start(), timer('T'), timer('C', '<bpmn:timeCycle>R3/PT1H</bpmn:timeCycle>'), end(), ...chain('S', 'T', 'C', 'E')], [binding('process-p', {})]);
     expect(() => createRun(m, { process: 'process-p', startAt: 'tomorrow' })).toThrow(RunSetupError);
     expect(() => createRun(m, { process: 'process-p', durations: { T: ['3 days'] } })).toThrow(RunSetupError);
     expect(codes(m)).toEqual(expect.arrayContaining(['W-TIMER-NO-TIME', 'E-TIMER-DEFINITION']));
