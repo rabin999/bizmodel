@@ -101,10 +101,26 @@ export function toolsFor(mode: 'build' | 'ask'): Tool[] {
 
 const specs = new Map<string, ToolSpec>();
 
+/**
+ * Keeps the JSON Schema small enough for local models with short contexts: descriptions are kept
+ * on the arguments themselves (depth ≤ 2) and dropped deeper (the engine's outline and edit
+ * schemas describe every nested field); the input is validated in full by zod anyway.
+ */
+function compact(node: unknown, depth: number): unknown {
+  if (Array.isArray(node)) return node.map((n) => compact(n, depth));
+  if (node === null || typeof node !== 'object') return node;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(node)) {
+    if (k === 'description' && depth > 2) continue;
+    out[k] = compact(v, k === 'properties' || k === 'items' || k === 'anyOf' || k === 'oneOf' ? depth + 1 : depth);
+  }
+  return out;
+}
+
 export function toolSpec(t: Tool): ToolSpec {
   let s = specs.get(t.name);
   if (s === undefined) {
-    const schema = z.toJSONSchema(t.schema, { io: 'input', unrepresentable: 'any' }) as Record<string, unknown>;
+    const schema = compact(z.toJSONSchema(t.schema, { io: 'input', unrepresentable: 'any' }), 0) as Record<string, unknown>;
     delete schema['$schema'];
     s = { name: t.name, description: t.description, parameters: schema };
     specs.set(t.name, s);

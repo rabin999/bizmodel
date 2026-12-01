@@ -34,5 +34,10 @@ explained change set.
 `npx tsx packages/agent/scripts/poc-demo.ts [out-dir]` (after `npm run build`) plays the scripted
 POC conversation (`test/fixtures/poc-conversation.ts`) and prints the transcript and the result.
 
+Local models: the build tools' schemas are about 12k tokens (the outline and edit-operation
+schemas are large). Ollama loads models with a 4096-token context by default, which silently cuts
+the request: start it with `OLLAMA_CONTEXT_LENGTH=32768` (or use a model with a larger default)
+for `chat`. `ask` needs far less (about 2k tokens of tools).
+
 Tests: `npx vitest run packages/agent`; `LIVE=1 BIZMODEL_PROVIDER_URL=… BIZMODEL_MODEL=…` also
 runs the live smoke test.
