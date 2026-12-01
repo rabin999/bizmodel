@@ -65,11 +65,12 @@ function intOption(options: Map<string, string[]>, name: string, fallback: numbe
 }
 
 async function exportContract(argv: readonly string[]): Promise<number> {
-  const { positional, options } = parseOptions(argv, ['out'], ['json']);
+  const { positional, options } = parseOptions(argv, ['out', 'source'], ['json']);
   const outDir = options.get('out')?.at(-1);
   if (positional.length !== 1 || outDir === undefined) throw new UsageError('export-contract needs <project> and --out <dir>');
   const model = await loadBusinessProject(positional[0]!);
-  const exported = await buildContract(model);
+  const source = options.get('source')?.at(-1);
+  const exported = await buildContract(model, source === undefined ? {} : { source });
   const written = await writeContract(outDir, exported);
   const skipped = exported.bundle.scenarios.filter((s) => s.skipped !== null);
   if (options.has('json')) out(JSON.stringify({ out: outDir, modelHash: exported.bundle.modelHash, written, skipped: skipped.map((s) => ({ scenario: s.id, reason: s.skipped })) }, null, 2));
@@ -82,7 +83,7 @@ async function exportContract(argv: readonly string[]): Promise<number> {
 }
 
 async function conform(argv: readonly string[]): Promise<number> {
-  const { positional, options } = parseOptions(argv, ['adapter', 'scenario', 'module', 'checks', 'timeout', 'max-output', 'out'], ['json']);
+  const { positional, options } = parseOptions(argv, ['adapter', 'scenario', 'module', 'checks', 'timeout', 'max-output', 'out', 'source'], ['json']);
   const spec = options.get('adapter')?.at(-1);
   if (positional.length !== 1 || spec === undefined) throw new UsageError('conform needs <project> and --adapter');
   let checks: Check[] = [...CHECKS];
@@ -97,7 +98,13 @@ async function conform(argv: readonly string[]): Promise<number> {
   const model = await loadBusinessProject(positional[0]!);
   const scenarios = options.get('scenario');
   const module = options.get('module')?.at(-1);
-  const report = await runConformance(model, adapter, { ...(scenarios === undefined ? {} : { scenarios }), ...(module === undefined ? {} : { module }), checks });
+  const source = options.get('source')?.at(-1);
+  const report = await runConformance(model, adapter, {
+    ...(scenarios === undefined ? {} : { scenarios }),
+    ...(module === undefined ? {} : { module }),
+    ...(source === undefined ? {} : { source }),
+    checks,
+  });
   const dir = options.get('out')?.at(-1) ?? 'conformance-report';
   const paths = await writeConformanceReport(dir, report);
   if (options.has('json')) out(JSON.stringify(report, null, 2));

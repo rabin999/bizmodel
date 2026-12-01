@@ -1,7 +1,8 @@
 /**
- * Read views, the feature slice, and structured draft changes (EXT-12) over the real POC project.
+ * Read views, the feature slice, and proposed structured changes (EXT-12) over the real POC project.
+ * Writing a change into a draft is `applyModelChange` in `@bizmodel/collab` (tested there).
  */
-import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,7 +20,7 @@ import {
   UnknownIdError,
   type BusinessModel,
 } from '../src/index.js';
-import { applyDraftChange, loadBusinessProject, readProjectFiles, type ApprovalCheck } from '../src/node.js';
+import { loadBusinessProject, readProjectFiles } from '../src/node.js';
 
 const shopDir = fileURLToPath(new URL('../../../examples/poc-business/shop/', import.meta.url));
 let shop: BusinessModel;
@@ -33,12 +34,6 @@ beforeAll(async () => {
 afterAll(() => {
   rmSync(temp, { recursive: true, force: true });
 });
-
-function copyShop(name: string): string {
-  const dir = join(temp, name);
-  cpSync(shopDir, dir, { recursive: true });
-  return dir;
-}
 
 describe('read views', () => {
   it('structure lists modules, processes with their module, and counts', () => {
@@ -245,57 +240,11 @@ describe('draft changes', () => {
     expect(Object.keys(p.files!).filter((f) => f.includes('warehouse'))).toEqual(['catalog/entity/entity-warehouse.json', 'catalog/rule/rule-has-warehouse.json']);
   });
 
-  it('apply writes through the catalog writer; the files load again and validate', async () => {
-    const dir = copyShop('apply');
-    const r = await applyDraftChange(dir, [{ op: 'update', id: 'rule-quantity-positive', set: { explanation: 'At least one unit.' } }]);
-    expect(r.refusedBy).toEqual([]);
-    expect(r.accepted).toBe(true);
-    expect(r.written).toEqual(['catalog/rule/rule-quantity-positive.json']);
-    const again = await loadBusinessProject(dir);
-    expect(again.problems).toEqual([]);
-    expect(again.catalog.rules.get('rule-quantity-positive')).toMatchObject({ revision: 2, explanation: 'At least one unit.' });
-    const del = await applyDraftChange(dir, [{ op: 'create', object: { type: 'rule', id: 'rule-tmp', name: 'Tmp', module: 'module-inventory', kind: 'condition', expression: 'true' } }], { explore: false });
-    expect(del.written).toEqual(['catalog/rule/rule-tmp.json']);
-    const gone = await applyDraftChange(dir, [{ op: 'delete', id: 'rule-tmp', baseRevision: 1 }], { explore: false });
-    expect(gone.deleted).toEqual(['catalog/rule/rule-tmp.json']);
-  });
-
-  it('the approval guard refuses an approved snapshot folder, a read-only file, and a custom check; nothing is written', async () => {
-    const approved = join(temp, 'project', 'versions', 'approved', 'v1');
-    mkdirSync(join(approved, '..'), { recursive: true });
-    cpSync(shopDir, approved, { recursive: true });
-    const before = readFileSync(join(approved, 'catalog/rule/rule-quantity-positive.json'), 'utf8');
-    const op = [{ op: 'update', id: 'rule-quantity-positive', set: { explanation: 'x' } }];
-    const r1 = await applyDraftChange(approved, op, { explore: false });
-    expect(r1.accepted).toBe(false);
-    expect(r1.refusedBy.join('\n')).toMatch(/approved version/);
-    expect(readFileSync(join(approved, 'catalog/rule/rule-quantity-positive.json'), 'utf8')).toBe(before);
-
-    const ro = copyShop('read-only');
-    const file = join(ro, 'catalog/rule/rule-quantity-positive.json');
-    chmodSync(file, 0o444);
-    try {
-      const r2 = await applyDraftChange(ro, op, { explore: false });
-      if (process.getuid?.() !== 0) {
-        expect(r2.accepted).toBe(false);
-        expect(r2.refusedBy.join('\n')).toMatch(/read-only/);
-        expect(r2.written).toEqual([]);
-      }
-    } finally {
-      chmodSync(file, 0o644);
-    }
-
-    const custom: ApprovalCheck = (t) => (t.path.startsWith('catalog/rule/') ? 'rules are approved (test hook)' : undefined);
-    const r3 = await applyDraftChange(copyShop('custom'), op, { explore: false, checks: [custom] });
-    expect(r3.refusedBy).toEqual(['rules are approved (test hook)']);
-  });
-
-  it('refuses to write into a version 2 project', async () => {
-    const dir = copyShop('v2');
-    const manifest = JSON.parse(readFileSync(join(dir, 'lila-project.json'), 'utf8')) as Record<string, unknown>;
-    writeFileSync(join(dir, 'lila-project.json'), JSON.stringify({ ...manifest, version: 2 }));
-    const r = await applyDraftChange(dir, [{ op: 'update', id: 'rule-quantity-positive', set: { explanation: 'x' } }], { explore: false });
-    expect(r.accepted).toBe(false);
-    expect(r.problems[0]!.message).toMatch(/version 3/);
+  it('refuses a version 2 project', async () => {
+    const files = { ...(await readProjectFiles(shopDir)) };
+    files['lila-project.json'] = JSON.stringify({ ...(JSON.parse(files['lila-project.json']!) as object), version: 2 });
+    const p = await proposeChange(files, [{ op: 'update', id: 'rule-quantity-positive', set: { explanation: 'x' } }], { explore: false });
+    expect(p.accepted).toBe(false);
+    expect(p.problems[0]!.message).toMatch(/version 3/);
   });
 });

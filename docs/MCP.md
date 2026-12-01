@@ -147,45 +147,59 @@ probabilities, nonpositive capacity, unknown resources and unknown BPMN IDs retu
 
 ## Business model tools (Bizmodel)
 
-Fourteen more tools read and change the **business model** of a version 3 project folder
+Nineteen more tools read and change the **business model** of a version 3 project folder
 (`lila-project.json`, `processes/<slug>/model.bpmn`, `catalog/<type>/<id>.json`) through
 `@bizmodel/exec`. `project` is the folder path (relative to the server's working directory), not a
-`.lila` file. Unknown ids are errors that list the known ids. How a coding agent uses them, the
+`.lila` file. The read tools also take `ref`: `main` (the folder as it is, the default), an
+approved version (`v<N>` or `latest`, read only after its content hash matches its approval
+record) or a draft id, from the versions store (`@bizmodel/collab`, ADR-0006). Unknown ids are
+errors that list the known ids. How a coding agent uses them, the
 portable export and conformance: [`docs/platform/CODING_AGENTS.md`](platform/CODING_AGENTS.md).
 
-- **`get_model_structure({ project, locale? })`** name, modules with their declared dependencies, processes
+- **`get_model_structure({ project, ref?, locale? })`** name, modules with their declared dependencies, processes
   (id, slug, name, module, binding), object counts and load problems.
-- **`get_module({ project, module, locale? })`** the module, its processes, the ids of the objects it owns,
+- **`get_module({ project, ref?, module, locale? })`** the module, its processes, the ids of the objects it owns,
   and its declared and actual cross-module dependencies.
-- **`get_executable_process({ project, process, locale? })`** every step with its BPMN type, lane and binding
+- **`get_executable_process({ project, ref?, process, locale? })`** every step with its BPMN type, lane and binding
   (actions, call, fail, transaction), the outgoing flows with their condition rules, the decisions
   with their options, the contract and the called processes.
-- **`get_entities({ project, module?, entity?, locale? })`** entities and their relationships (reference
+- **`get_entities({ project, ref?, module?, entity?, locale? })`** entities and their relationships (reference
   fields, `onDelete`), each with its state machine.
-- **`get_state_machines({ project, module?, entity?, locale? })`** states, initial, terminal, transitions
+- **`get_state_machines({ project, ref?, module?, entity?, locale? })`** states, initial, terminal, transitions
   with guards and actions.
-- **`get_rules({ project, module?, kind?, locale? })`** rules with the ids of the objects that use them.
-- **`get_process_contracts({ project, process?, locale? })`** inputs and outputs of each process and the call
+- **`get_rules({ project, ref?, module?, kind?, locale? })`** rules with the ids of the objects that use them.
+- **`get_process_contracts({ project, ref?, process?, locale? })`** inputs and outputs of each process and the call
   activities that call it, with their mappings.
-- **`get_module_dependencies({ project, locale? })`** per module: declared, actually used (each reference),
+- **`get_module_dependencies({ project, ref?, locale? })`** per module: declared, actually used (each reference),
   used by; plus every undeclared use.
-- **`get_business_scenarios({ project, process?, module?, scenario?, acceptance?, locale? })`** stored
+- **`get_business_scenarios({ project, ref?, process?, module?, scenario?, acceptance?, locale? })`** stored
   scenarios with their expected outcomes; `acceptance: true` adds the derived acceptance cases.
-- **`validate_model({ project, explore?, locale? })`** the semantic validation with the bounded exploration
+- **`validate_model({ project, ref?, explore?, locale? })`** the semantic validation with the bounded exploration
   (never exhaustive).
-- **`get_feature_slice({ project, id, locale? })`** one process (or entity, state machine, rule, process
+- **`get_feature_slice({ project, ref?, id, locale? })`** one process (or entity, state machine, rule, process
   binding) plus exactly its transitive dependencies — called processes, bindings, contracts,
   entities, machines, rules — and nothing else, with the reason each object is in it.
-- **`simulate_business_case({ project, scenario?, process?, inputs?, initialStore?, humanResponses?, externalResponses?, maxSteps?, trace?, locale? })`**
+- **`simulate_business_case({ project, ref?, scenario?, process?, inputs?, initialStore?, humanResponses?, externalResponses?, maxSteps?, trace?, locale? })`**
   runs a stored scenario (compared with its expectation) or an ad-hoc case and returns the result
   with its trace. Simulated external calls are never performed.
-- **`propose_model_change({ project, operations, explore?, locale? })`** applies `create`, `replace`,
+- **`propose_model_change({ project, ref?, operations, explore?, locale? })`** applies `create`, `replace`,
   `update` and `delete` operations on catalog objects in memory, all or none, and validates them:
   each object before and after, the issues introduced and resolved, `accepted`. Writes nothing.
-- **`apply_model_change({ project, operations, explore?, locale? })`** the same, then writes an accepted
-  change to the draft folder. Approved versions never change: a folder inside
-  `versions/approved/`, a read-only file, or anything an extra approval check refuses is listed in
-  `refusedBy` and nothing is written.
+- **`apply_model_change({ project, draft, operations, explore?, locale? })`** the same on draft
+  `draft`, then writes an accepted change into it through the versions store. Writes reach drafts
+  only: the main model and approved versions never change (`E-IMMUTABLE`), a draft under review is
+  refused (`E-STATE`), and a refused or invalid change writes nothing.
+- **`create_model_draft({ project, from?, title?, locale? })`** a new draft from an approved
+  version (default `latest`). Approving it stays a person's job: there is no approve tool.
+- **`list_model_versions({ project, locale? })`** the main model, every approved version (number,
+  content hash, parent, approver, whether it is intact) and every draft.
+- **`get_model_version({ project, version?, hash?, locale? })`** one approved version, by number or
+  by content hash: its approval record and its model.
+- **`diff_model_versions({ project, from, to, locale? })`** what changed between two models, by
+  stable id.
+- **`get_change_impact({ project, target, against?, regression?, all?, locale? })`** the diff and
+  what it affects (modules, processes, rules, entities, scenarios, with the reason); with
+  `regression: true` also the approved scenarios re-run on the target.
 
 ```json
 { "name": "get_model_structure", "arguments": { "project": "examples/poc-business/shop" } }
@@ -236,12 +250,32 @@ portable export and conformance: [`docs/platform/CODING_AGENTS.md`](platform/COD
 ```
 
 ```json
-{ "name": "propose_model_change", "arguments": { "project": "drafts/shop", "operations": [
+{ "name": "list_model_versions", "arguments": { "project": "shop" } }
+```
+
+```json
+{ "name": "get_model_version", "arguments": { "project": "shop", "version": "latest" } }
+```
+
+```json
+{ "name": "create_model_draft", "arguments": { "project": "shop", "from": "v1", "title": "Quantity limit" } }
+```
+
+```json
+{ "name": "diff_model_versions", "arguments": { "project": "shop", "from": "v1", "to": "draft-3k9x0q2m7a1b" } }
+```
+
+```json
+{ "name": "get_change_impact", "arguments": { "project": "shop", "target": "draft-3k9x0q2m7a1b", "regression": true } }
+```
+
+```json
+{ "name": "propose_model_change", "arguments": { "project": "shop", "ref": "draft-3k9x0q2m7a1b", "operations": [
   { "op": "update", "id": "rule-quantity-positive", "set": { "expression": "case.quantity > 0 and case.quantity <= 100" }, "baseRevision": 1 }] } }
 ```
 
 ```json
-{ "name": "apply_model_change", "arguments": { "project": "drafts/shop", "operations": [
+{ "name": "apply_model_change", "arguments": { "project": "shop", "draft": "draft-3k9x0q2m7a1b", "operations": [
   { "op": "update", "id": "rule-quantity-positive", "set": { "explanation": "Between 1 and 100 units." }, "baseRevision": 1 }] } }
 ```
 

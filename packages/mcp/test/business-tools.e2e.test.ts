@@ -4,7 +4,7 @@
  * ids, draft writes and the refusal to write an approved version. In memory for speed, plus one
  * call over the real stdio server (`lila mcp`). Requires `dist/` for the stdio part.
  */
-import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +14,8 @@ import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import { InMemoryTransport } from '@modelcontextprotocol/server';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 
+import { Repository } from '@bizmodel/collab/node';
+
 import { createServer } from '../src/server.js';
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
@@ -22,6 +24,11 @@ const repo = fileURLToPath(new URL('../../../', import.meta.url));
 const shop = join(repo, 'examples/poc-business/shop');
 const NEW_TOOLS = [
   'apply_model_change',
+  'create_model_draft',
+  'diff_model_versions',
+  'get_change_impact',
+  'get_model_version',
+  'list_model_versions',
   'get_business_scenarios',
   'get_entities',
   'get_executable_process',
@@ -59,9 +66,7 @@ function copyShop(name: string): string {
 
 beforeAll(async () => {
   temp = mkdtempSync(join(tmpdir(), 'lila-mcp-business-'));
-  const server = createServer({
-    approvalChecks: [(t) => (t.realDir.endsWith('frozen-by-hook') ? 'approved by the test hook' : undefined)],
-  });
+  const server = createServer({ actor: { name: 'agent@example.com', role: 'editor' } });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   client = new Client({ name: 'business-tools', version: '0' });
   await Promise.all([client.connect(clientTransport), server.connect(serverTransport)]);
@@ -72,13 +77,13 @@ afterAll(async () => {
   rmSync(temp, { recursive: true, force: true });
 });
 
-test('the new tools are listed next to the 25 process tools; read-only ones say so', async () => {
+test('the 19 new tools are listed next to the 25 process tools; read-only ones say so', async () => {
   const { tools } = await client.listTools();
   const names = tools.map((t) => t.name);
   expect(names).toHaveLength(25 + NEW_TOOLS.length);
   for (const t of NEW_TOOLS) expect(names).toContain(t);
   const readOnly = tools.filter((t) => NEW_TOOLS.includes(t.name) && t.annotations?.readOnlyHint === true).map((t) => t.name);
-  expect(readOnly.sort()).toEqual(NEW_TOOLS.filter((t) => t !== 'apply_model_change'));
+  expect(readOnly.sort()).toEqual(NEW_TOOLS.filter((t) => t !== 'apply_model_change' && t !== 'create_model_draft').sort());
   expect(tools.find((t) => t.name === 'apply_model_change')!.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true });
 });
 
@@ -200,60 +205,87 @@ test('simulate_business_case: a stored scenario with its expectation, and an ad-
   expect(adHoc.expectation).toBeNull();
 });
 
-describe('draft changes', () => {
+describe('versions and drafts (through the versions store)', () => {
   const op = [{ op: 'update', id: 'rule-quantity-positive', set: { explanation: 'At least one unit, please.' }, baseRevision: 1 }];
+  let dir: string;
+  let v1: string;
 
-  test('propose writes nothing; apply writes the draft; a stale revision is then refused', async () => {
-    const dir = copyShop('draft');
-    const file = join(dir, 'catalog/rule/rule-quantity-positive.json');
-    const before = readFileSync(file, 'utf8');
-    const p = await answer<{ accepted: boolean; changes: { after: { revision: number } }[]; files?: unknown }>('propose_model_change', { project: dir, operations: op, explore: false });
-    expect(p.accepted).toBe(true);
-    expect(p.changes[0]!.after.revision).toBe(2);
-    expect(p.files).toBeUndefined();
-    expect(readFileSync(file, 'utf8')).toBe(before);
-    const a = await answer<{ accepted: boolean; written: string[] }>('apply_model_change', { project: dir, operations: op, explore: false });
-    expect(a).toMatchObject({ accepted: true, written: ['catalog/rule/rule-quantity-positive.json'] });
-    expect(JSON.parse(readFileSync(file, 'utf8'))).toMatchObject({ revision: 2, explanation: 'At least one unit, please.' });
-    const again = await answer<{ accepted: boolean; problems: { message: string }[] }>('apply_model_change', { project: dir, operations: op, explore: false });
-    expect(again.accepted).toBe(false);
-    expect(again.problems[0]!.message).toMatch(/revision 2, not 1/);
+  beforeAll(async () => {
+    dir = copyShop('versioned');
+    const repo = await Repository.open(dir);
+    await repo.setStatus({ name: 'olga', role: 'owner' }, 'main', 'under-review');
+    v1 = (await repo.target('main')).hash;
+    await repo.approve({ name: 'rita', role: 'reviewer' }, 'main', v1, 'MVP accepted');
   });
 
-  test('a change that breaks the model is refused and writes nothing', async () => {
-    const dir = copyShop('breaking');
-    const r = await answer<{ accepted: boolean; written: string[]; validation: { introduced: { code: string }[] } }>('apply_model_change', {
+  test('list_model_versions and get_model_version (by number and by hash) read the approved model', async () => {
+    const l = await answer<{ versions: { version: string; hash: string; intact: boolean; approvedBy: string }[]; main: { matches: string } }>('list_model_versions', { project: dir });
+    expect(l.versions.map((v) => [v.version, v.hash, v.intact, v.approvedBy])).toEqual([['v1', v1, true, 'rita']]);
+    expect(l.main.matches).toBe('v1');
+    const byNumber = await answer<{ version: string; hash: string; record: { approvedBy: string }; model: { modules: { id: string }[]; scenarios: unknown[] } }>('get_model_version', { project: dir, version: 'v1' });
+    expect(byNumber).toMatchObject({ version: 'v1', hash: v1, record: { approvedBy: 'rita' } });
+    expect(byNumber.model.modules.map((m) => m.id)).toEqual(['module-auth', 'module-inventory', 'module-product']);
+    expect(byNumber.model.scenarios).toHaveLength(20);
+    const byHash = await answer<{ version: string }>('get_model_version', { project: dir, hash: v1 });
+    expect(byHash.version).toBe('v1');
+    const none = await call('get_model_version', { project: dir, hash: '0'.repeat(64) });
+    expect(none).toMatchObject({ isError: true, text: expect.stringMatching(/E-NOT-FOUND: no approved version has the hash/) });
+    const both = await call('get_model_version', { project: dir, version: 'v1', hash: v1 });
+    expect(both.isError).toBe(true);
+  });
+
+  test('read tools take `ref`: the feature slice of the approved version', async () => {
+    const s = await answer<{ processes: { id: string }[] }>('get_feature_slice', { project: dir, ref: 'v1', id: 'process-reserve-stock' });
+    expect(s.processes.map((p) => p.id)).toEqual(['process-reserve-stock']);
+    const sim = await answer<{ outcome: string }>('simulate_business_case', { project: dir, ref: 'latest', scenario: 'scenario-reserve-above-stock', trace: false });
+    expect(sim.outcome).toBe('failed');
+    const missing = await call('get_model_structure', { project: dir, ref: 'v7' });
+    expect(missing).toMatchObject({ isError: true, text: expect.stringMatching(/E-NOT-FOUND: no approved version v7/) });
+  });
+
+  test('writes reach drafts only: main and approved versions are immutable; a draft takes the change', async () => {
+    const main = await call('apply_model_change', { project: dir, draft: 'main', operations: op, explore: false });
+    expect(main).toMatchObject({ isError: true, text: expect.stringMatching(/E-IMMUTABLE/) });
+    const version = await call('apply_model_change', { project: dir, draft: 'v1', operations: op, explore: false });
+    expect(version).toMatchObject({ isError: true, text: expect.stringMatching(/E-IMMUTABLE: v1 is an approved version/) });
+    const before = readFileSync(join(dir, 'versions/approved/v1/catalog/rule/rule-quantity-positive.json'), 'utf8');
+
+    const d = await answer<{ ref: string; base: string; path: string; status: string }>('create_model_draft', { project: dir, title: 'Clearer quantity rule' });
+    expect(d).toMatchObject({ base: 'v1', status: 'draft' });
+    const proposed = await answer<{ accepted: boolean; target: string; files?: unknown }>('propose_model_change', { project: dir, ref: d.ref, operations: op, explore: false });
+    expect(proposed).toMatchObject({ accepted: true, target: d.ref });
+    expect(proposed.files).toBeUndefined();
+    const applied = await answer<{ accepted: boolean; written: string[]; hashBefore: string; hashAfter: string }>('apply_model_change', { project: dir, draft: d.ref, operations: op, explore: false });
+    expect(applied).toMatchObject({ accepted: true, written: ['catalog/rule/rule-quantity-positive.json'], hashBefore: v1 });
+    expect(JSON.parse(readFileSync(join(d.path, 'catalog/rule/rule-quantity-positive.json'), 'utf8'))).toMatchObject({ revision: 2 });
+    expect(readFileSync(join(dir, 'versions/approved/v1/catalog/rule/rule-quantity-positive.json'), 'utf8')).toBe(before);
+    const stale = await answer<{ accepted: boolean; problems: { message: string }[] }>('apply_model_change', { project: dir, draft: d.ref, operations: op, explore: false });
+    expect(stale.problems[0]!.message).toMatch(/revision 2, not 1/);
+    const breaking = await answer<{ accepted: boolean; written: string[]; validation: { introduced: { code: string }[] } }>('apply_model_change', {
       project: dir,
+      draft: d.ref,
       operations: [{ op: 'delete', id: 'entity-reservation' }],
       explore: false,
     });
-    expect(r.accepted).toBe(false);
-    expect(r.written).toEqual([]);
-    expect(r.validation.introduced.map((i) => i.code)).toContain('E-REF-MISSING');
-    expect(readFileSync(join(dir, 'catalog/entity/entity-reservation.json'), 'utf8')).toContain('"entity-reservation"');
+    expect(breaking).toMatchObject({ accepted: false, written: [] });
+    expect(breaking.validation.introduced.map((i) => i.code)).toContain('E-REF-MISSING');
+
+    // Changes between versions: the diff and the impact of the draft against v1.
+    const diff = await answer<{ from: string; to: string; changes: { id: string; change: string }[] }>('diff_model_versions', { project: dir, from: 'v1', to: d.ref });
+    expect(diff).toMatchObject({ from: 'v1', to: d.ref });
+    expect(JSON.stringify(diff)).toContain('rule-quantity-positive');
+    const impact = await answer<{ impact: { against: string; target: string }; regression: { summary: { regressions: number } } }>('get_change_impact', { project: dir, target: d.ref, regression: true });
+    expect(impact.impact).toMatchObject({ against: 'v1', target: d.ref });
+    expect(JSON.stringify(impact.impact)).toContain('process-reserve-stock');
+    expect(impact.regression.summary.regressions).toBe(0);
   });
 
-  test('writes to an approved version are refused: snapshot folder, read-only file, and the server hook', async () => {
-    const approved = join(temp, 'p', 'versions', 'approved', 'v1');
-    mkdirSync(join(approved, '..'), { recursive: true });
-    cpSync(shop, approved, { recursive: true });
-    const r1 = await answer<{ accepted: boolean; refusedBy: string[]; written: string[] }>('apply_model_change', { project: approved, operations: op });
-    expect(r1).toMatchObject({ accepted: false, written: [] });
-    expect(r1.refusedBy[0]).toMatch(/approved version/);
-
-    const ro = copyShop('ro');
-    const file = join(ro, 'catalog/rule/rule-quantity-positive.json');
-    chmodSync(file, 0o444);
-    try {
-      const r2 = await answer<{ accepted: boolean; refusedBy: string[] }>('apply_model_change', { project: ro, operations: op, explore: false });
-      if (process.getuid?.() !== 0) expect(r2.refusedBy.join(' ')).toMatch(/read-only/);
-    } finally {
-      chmodSync(file, 0o644);
-    }
-
-    const hooked = copyShop('frozen-by-hook');
-    const r3 = await answer<{ accepted: boolean; refusedBy: string[] }>('apply_model_change', { project: hooked, operations: op, explore: false });
-    expect(r3.refusedBy).toEqual(['approved by the test hook']);
+  test('a project without approved versions: drafts cannot be created yet, main stays read-only for the tools', async () => {
+    const plain = copyShop('plain');
+    const r = await call('create_model_draft', { project: plain });
+    expect(r).toMatchObject({ isError: true, text: expect.stringMatching(/no approved version yet/) });
+    const w = await call('apply_model_change', { project: plain, draft: 'main', operations: op });
+    expect(w).toMatchObject({ isError: true, text: expect.stringMatching(/E-IMMUTABLE/) });
   });
 });
 
@@ -295,8 +327,10 @@ describe('bad input', () => {
     const ops = await answer<{ accepted: boolean; problems: { message: string }[] }>('propose_model_change', { project: shop, operations: [{ op: 'update', id: 'rule-quantity-positive', set: { type: 'entity' } }] });
     expect(ops.accepted).toBe(false);
     expect(ops.problems[0]!.message).toMatch(/cannot be changed/);
-    const notList = await answer<{ accepted: boolean }>('apply_model_change', { project: copyShop('not-list'), operations: 'delete everything' });
+    const notList = await answer<{ accepted: boolean }>('propose_model_change', { project: shop, operations: 'delete everything' });
     expect(notList.accepted).toBe(false);
+    const draftId = await call('apply_model_change', { project: shop, draft: '../../etc', operations: [] });
+    expect(draftId).toMatchObject({ isError: true, text: expect.stringMatching(/E-INPUT: not a draft id/) });
   });
 });
 

@@ -4,6 +4,11 @@
  *
  *   bizmodel exec <project> <scenario> [--json]            (from @bizmodel/exec)
  *   bizmodel check <project> [--json]                      (from @bizmodel/exec)
+ *   bizmodel export-contract <project> [--target <ref>] --out <dir>   (from @bizmodel/exec)
+ *   bizmodel conform <project> [--target <ref>] --adapter … [options] (from @bizmodel/exec)
+ *       `--target` picks main, an approved version (v<N>, latest) or a draft; an approved
+ *       version is read only after its content hash is checked (regression against approved
+ *       scenarios: `--target latest`).
  *   bizmodel version list|hash|draft|diff|approve|restore|merge …
  *   bizmodel impact <project> [--against <version>]
  *   bizmodel regress <project> [--against <version>] [--all]
@@ -26,6 +31,9 @@ import { CollabError, Repository, type Actor, type TargetState } from './reposit
 export const USAGE = `usage:
   bizmodel exec <project> <scenario> [--json]
   bizmodel check <project> [--json]
+  bizmodel export-contract <project> [--target <ref>] --out <dir> [--json]
+  bizmodel conform <project> [--target <ref>] --adapter cmd:"<command>"|http(s)://… [--scenario <id>]… [--module <id>]
+                   [--checks …] [--timeout <ms>] [--max-output <bytes>] [--out <dir>] [--json]
   bizmodel version list <project> [--json]
   bizmodel version hash <project> [--target <ref>]
   bizmodel version draft <project> [--from <version>] [--title <text>] [--json]
@@ -333,9 +341,33 @@ async function run(argv: readonly string[]): Promise<number> {
   throw new UsageError('unknown command');
 }
 
+/**
+ * `export-contract` and `conform` on a version: `--target <ref>` resolves the ref through the
+ * versions store (an approved version only after its content hash matches its record) and hands
+ * its folder to the exec command, with the ref and hash as the report's `--source`.
+ */
+async function onTarget(argv: readonly string[]): Promise<number> {
+  const i = argv.indexOf('--target');
+  if (i < 0) return execMain(argv);
+  const ref = argv[i + 1];
+  if (ref === undefined || ref.startsWith('--')) throw new UsageError('--target needs a value (main, v<N>, latest or a draft id)');
+  if (argv.indexOf('--target', i + 1) >= 0) throw new UsageError('--target given more than once');
+  if (argv.includes('--source')) throw new UsageError('--source is set by --target');
+  const rest = [...argv.slice(0, i), ...argv.slice(i + 2)];
+  const project = rest[1];
+  if (project === undefined || project.startsWith('--')) throw new UsageError(`${argv[0]} needs <project>`);
+  const { root } = await locate(project);
+  const repo = await Repository.open(root);
+  const t = await repo.target(ref);
+  const kind = t.kind === 'version' ? 'approved version' : t.kind === 'draft' ? 'draft' : 'main model';
+  const source = `${kind} ${t.ref} (content hash ${t.hash})`;
+  return execMain([rest[0]!, t.dir, ...rest.slice(2), '--source', source]);
+}
+
 export async function main(argv: readonly string[]): Promise<number> {
   if (argv[0] === 'exec' || argv[0] === 'check') return execMain(argv);
   try {
+    if (argv[0] === 'export-contract' || argv[0] === 'conform') return await onTarget(argv);
     return await run(argv);
   } catch (e) {
     if (e instanceof UsageError) {

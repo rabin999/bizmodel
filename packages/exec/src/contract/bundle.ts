@@ -62,6 +62,7 @@ export const ContractBundleSchema = z.strictObject({
   contractFormat: z.literal(CONTRACT_FORMAT),
   generator: z.literal('bizmodel export-contract'),
   project: z.strictObject({ name: z.string(), manifestVersion: z.int() }),
+  source: z.string().nullable().describe('What was exported, when the caller says (e.g. an approved version and its content hash).'),
   modelHash: z.string().describe('SHA-256 of the canonical JSON of { model, executable }.'),
   model: z.strictObject({
     processes: z.array(ProcessSummarySchema),
@@ -127,7 +128,7 @@ export const CONTRACT_SCHEMA_FILE = 'contract.schema.json';
 export const CASE_SCHEMA_FILE = 'acceptance-case.schema.json';
 export const RESULT_SCHEMA_FILE = 'actual-result.schema.json';
 
-export async function buildContract(model: BusinessModel): Promise<ExportedContract> {
+export async function buildContract(model: BusinessModel, options: { source?: string } = {}): Promise<ExportedContract> {
   const c = model.catalog;
   const modelPart = {
     processes: [...model.processes.values()].map((p) => processSummary(model, p)),
@@ -151,6 +152,7 @@ export async function buildContract(model: BusinessModel): Promise<ExportedContr
     contractFormat: CONTRACT_FORMAT,
     generator: 'bizmodel export-contract',
     project: { name: model.name, manifestVersion: model.version },
+    source: options.source ?? null,
     modelHash,
     model: modelPart,
     executable,

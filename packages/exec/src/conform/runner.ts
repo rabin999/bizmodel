@@ -18,6 +18,8 @@ export interface ConformOptions {
   /** Only the scenarios of this module. */
   readonly module?: string;
   readonly checks?: readonly Check[];
+  /** What is being checked against, in words (e.g. `v1 (sha256 …)`); shown in the report. */
+  readonly source?: string;
 }
 
 export interface CaseRun {
@@ -33,6 +35,8 @@ export interface CaseRun {
 export interface ConformanceReport {
   readonly conformanceFormat: 1;
   readonly project: string;
+  /** The model checked against (e.g. an approved version and its content hash), when given. */
+  readonly source: string | null;
   readonly modelHash: string;
   readonly adapter: { readonly kind: string; readonly description: string };
   readonly checks: readonly Check[];
@@ -76,7 +80,7 @@ async function runOne(adapter: Adapter, k: AcceptanceCase, checks: readonly Chec
 }
 
 export async function runConformance(model: BusinessModel, adapter: Adapter, options: ConformOptions = {}): Promise<ConformanceReport> {
-  const { bundle, cases } = await buildContract(model);
+  const { bundle, cases } = await buildContract(model, options.source === undefined ? {} : { source: options.source });
   const skipped: SkippedScenario[] = bundle.scenarios.filter((s) => s.skipped !== null).map((s) => ({ scenario: s.id, reason: s.skipped! }));
   const checks = options.checks ?? CHECKS;
   for (const s of options.scenarios ?? []) {
@@ -97,6 +101,7 @@ export async function runConformance(model: BusinessModel, adapter: Adapter, opt
   return {
     conformanceFormat: 1,
     project: model.name,
+    source: options.source ?? null,
     modelHash: bundle.modelHash,
     adapter: { kind: adapter.kind, description: adapter.description },
     checks,
@@ -105,7 +110,7 @@ export async function runConformance(model: BusinessModel, adapter: Adapter, opt
     cases: runs,
     skipped: skippedSel,
     statement:
-      `Executed ${runs.length} acceptance case(s) derived from the model's scenarios against ${adapter.description}; compared: ${checks.join(', ')}. ` +
+      `Executed ${runs.length} acceptance case(s) derived from the scenarios of ${options.source ?? 'the model'} against ${adapter.description}; compared: ${checks.join(', ')}. ` +
       `${passed} passed, ${failed} failed, ${errors} could not be checked. This shows how the implementation behaved on these cases only; ` +
       'it does not prove the implementation correct.',
   };
@@ -115,6 +120,7 @@ export function conformanceText(r: ConformanceReport): string {
   const lines: string[] = [];
   lines.push(`# Conformance report: ${r.project}`);
   lines.push('');
+  if (r.source !== null) lines.push(`Model: ${r.source}`);
   lines.push(`Model hash: ${r.modelHash}`);
   lines.push(`Executed: ${r.adapter.description}`);
   lines.push(`Checks: ${r.checks.join(', ')}`);

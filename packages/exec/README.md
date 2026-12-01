@@ -107,19 +107,19 @@ callers), `moduleDependencies` (declared vs used, undeclared uses), `scenariosVi
 transitive dependencies (closure rule in `src/agent/views.ts`). Unknown ids throw `UnknownIdError`
 with the known ids.
 
-Draft changes: `proposeChange(files, operations)` applies `create` / `replace` / `update` /
+Proposed changes: `proposeChange(files, operations)` applies `create` / `replace` / `update` /
 `delete` operations on catalog objects all or none in memory, validates, and accepts only when no
-new error appears. `applyDraftChange(dir, operations, { checks })` (`/node`) writes an accepted
-change through `writeCatalogObject`, behind the approval guard: `DEFAULT_APPROVAL_CHECKS` refuse a
-folder inside `versions/approved/` and read-only files; an `ApprovalCheck` is
-`(target) => reason | undefined`, the hook for the versions store.
+new error appears. Writing a change happens only into a draft of the versions store
+(`applyModelChange` in `@bizmodel/collab/node`).
 
 Contract and conformance: `buildContract(model)` → canonical `contract.json` (model + executable
 view + scenarios with expected outcomes), JSON Schemas, one acceptance case per scenario
 (`deriveAcceptanceCases`; expected decisions, committed transitions, net data changes and outputs
 come from running the model; a scenario the model does not meet is skipped with the reason).
 `compareCase(case, actual, checks)`. In `/node`: `adapterFromSpec('cmd:…' | 'http(s)://…')`,
-`runConformance(model, adapter, { scenarios, module, checks })`, `writeConformanceReport`.
+`runConformance(model, adapter, { scenarios, module, checks, source })`, `writeConformanceReport`.
+`bizmodel export-contract|conform … --target <ref>` (the collab CLI) runs them on an approved
+version or a draft.
 How a coding agent uses them: `docs/platform/CODING_AGENTS.md`.
 
 ## Execution semantics

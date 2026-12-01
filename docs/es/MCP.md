@@ -3,7 +3,7 @@
 > Leer en: [English](../MCP.md)
 
 `packages/mcp` (`@lila-modeler/mcp`) es un servidor [MCP](https://modelcontextprotocol.io) por stdio sobre
-`@lila-modeler/engine`, sin lógica propia: veinticinco tools de procesos (y catorce más del modelo de negocio: [Tools del modelo de negocio](#tools-del-modelo-de-negocio-bizmodel)), sobre el mismo pipeline de validación y
+`@lila-modeler/engine`, sin lógica propia: veinticinco tools de procesos (y diecinueve más del modelo de negocio: [Tools del modelo de negocio](#tools-del-modelo-de-negocio-bizmodel)), sobre el mismo pipeline de validación y
 simulación que la CLI — ver [`docs/es/CLI.md`](CLI.md) para ese mismo pipeline manejado desde una
 terminal en vez de un cliente MCP.
 
@@ -178,47 +178,62 @@ Toda tool que recibe un modelo acepta también un proyecto `.lila`: ver
 
 ## Tools del modelo de negocio (Bizmodel)
 
-Catorce tools más leen y cambian el **modelo de negocio** de una carpeta de proyecto versión 3
+Diecinueve tools más leen y cambian el **modelo de negocio** de una carpeta de proyecto versión 3
 (`lila-project.json`, `processes/<slug>/model.bpmn`, `catalog/<tipo>/<id>.json`) con
 `@bizmodel/exec`. `project` es la ruta de la carpeta (relativa al directorio de trabajo del
-servidor), no un `.lila`. Un id desconocido es un error que lista los ids conocidos. Cómo las usa un
+servidor), no un `.lila`. Las tools de lectura aceptan además `ref`: `main` (la carpeta tal cual,
+por defecto), una versión aprobada (`v<N>` o `latest`, leída solo si su hash de contenido coincide
+con su registro de aprobación) o el id de un borrador, del almacén de versiones
+(`@bizmodel/collab`, ADR-0006). Un id desconocido es un error que lista los ids conocidos. Cómo las usa un
 agente de código, la exportación portable y la conformidad:
 [`docs/platform/CODING_AGENTS.md`](../platform/CODING_AGENTS.md) (en inglés).
 
-- **`get_model_structure({ project, locale? })`** nombre, módulos con sus dependencias declaradas, procesos
+- **`get_model_structure({ project, ref?, locale? })`** nombre, módulos con sus dependencias declaradas, procesos
   (id, slug, nombre, módulo, binding), cantidades de objetos y problemas de carga.
-- **`get_module({ project, module, locale? })`** el módulo, sus procesos, los ids de sus objetos y sus
+- **`get_module({ project, ref?, module, locale? })`** el módulo, sus procesos, los ids de sus objetos y sus
   dependencias entre módulos declaradas y reales.
-- **`get_executable_process({ project, process, locale? })`** cada paso con su tipo BPMN, carril y binding
+- **`get_executable_process({ project, ref?, process, locale? })`** cada paso con su tipo BPMN, carril y binding
   (acciones, llamada, fallo, transacción), los flujos de salida con sus reglas de condición, las
   decisiones con sus opciones, el contrato y los procesos que llama.
-- **`get_entities({ project, module?, entity?, locale? })`** entidades y sus relaciones (campos de
+- **`get_entities({ project, ref?, module?, entity?, locale? })`** entidades y sus relaciones (campos de
   referencia, `onDelete`), cada una con su máquina de estados.
-- **`get_state_machines({ project, module?, entity?, locale? })`** estados, inicial, finales, transiciones
+- **`get_state_machines({ project, ref?, module?, entity?, locale? })`** estados, inicial, finales, transiciones
   con guardas y acciones.
-- **`get_rules({ project, module?, kind?, locale? })`** reglas con los ids de los objetos que las usan.
-- **`get_process_contracts({ project, process?, locale? })`** entradas y salidas de cada proceso y las
+- **`get_rules({ project, ref?, module?, kind?, locale? })`** reglas con los ids de los objetos que las usan.
+- **`get_process_contracts({ project, ref?, process?, locale? })`** entradas y salidas de cada proceso y las
   actividades de llamada que lo llaman, con sus mapeos.
-- **`get_module_dependencies({ project, locale? })`** por módulo: declaradas, usadas de verdad (cada
+- **`get_module_dependencies({ project, ref?, locale? })`** por módulo: declaradas, usadas de verdad (cada
   referencia), usado por; y cada uso no declarado.
-- **`get_business_scenarios({ project, process?, module?, scenario?, acceptance?, locale? })`** escenarios
+- **`get_business_scenarios({ project, ref?, process?, module?, scenario?, acceptance?, locale? })`** escenarios
   guardados con sus resultados esperados; `acceptance: true` agrega los casos de aceptación
   derivados.
-- **`validate_model({ project, explore?, locale? })`** la validación semántica con la exploración acotada
+- **`validate_model({ project, ref?, explore?, locale? })`** la validación semántica con la exploración acotada
   (nunca exhaustiva).
-- **`get_feature_slice({ project, id, locale? })`** un proceso (o entidad, máquina, regla, binding) y
+- **`get_feature_slice({ project, ref?, id, locale? })`** un proceso (o entidad, máquina, regla, binding) y
   exactamente sus dependencias transitivas —procesos llamados, bindings, contratos, entidades,
   máquinas, reglas— y nada más, con el motivo de cada objeto.
-- **`simulate_business_case({ project, scenario?, process?, inputs?, initialStore?, humanResponses?, externalResponses?, maxSteps?, trace?, locale? })`**
+- **`simulate_business_case({ project, ref?, scenario?, process?, inputs?, initialStore?, humanResponses?, externalResponses?, maxSteps?, trace?, locale? })`**
   corre un escenario guardado (comparado con lo esperado) o un caso suelto y devuelve el resultado
   con su traza. Las llamadas externas simuladas nunca se ejecutan.
-- **`propose_model_change({ project, operations, explore?, locale? })`** aplica operaciones `create`,
+- **`propose_model_change({ project, ref?, operations, explore?, locale? })`** aplica operaciones `create`,
   `replace`, `update` y `delete` sobre objetos del catálogo en memoria, todas o ninguna, y las
   valida: cada objeto antes y después, los problemas que agrega y quita, `accepted`. No escribe.
-- **`apply_model_change({ project, operations, explore?, locale? })`** lo mismo y, si se acepta, lo escribe
-  en la carpeta del borrador. Una versión aprobada nunca cambia: una carpeta dentro de
-  `versions/approved/`, un archivo de solo lectura o lo que rechace un control de aprobación extra
-  queda en `refusedBy` y no se escribe nada.
+- **`apply_model_change({ project, draft, operations, explore?, locale? })`** lo mismo sobre el
+  borrador `draft` y, si se acepta, lo escribe en él con el almacén de versiones. Solo se escriben
+  borradores: el modelo principal y las versiones aprobadas nunca cambian (`E-IMMUTABLE`), un
+  borrador en revisión se rechaza (`E-STATE`) y un cambio rechazado o inválido no escribe nada.
+- **`create_model_draft({ project, from?, title?, locale? })`** un borrador nuevo desde una
+  versión aprobada (por defecto `latest`). Aprobar sigue siendo trabajo de una persona: no hay
+  tool para aprobar.
+- **`list_model_versions({ project, locale? })`** el modelo principal, cada versión aprobada
+  (número, hash de contenido, padre, quién aprobó, si está intacta) y cada borrador.
+- **`get_model_version({ project, version?, hash?, locale? })`** una versión aprobada, por número o
+  por hash de contenido: su registro de aprobación y su modelo.
+- **`diff_model_versions({ project, from, to, locale? })`** qué cambió entre dos modelos, por id
+  estable.
+- **`get_change_impact({ project, target, against?, regression?, all?, locale? })`** el diff y lo
+  que afecta (módulos, procesos, reglas, entidades, escenarios, con el motivo); con
+  `regression: true` también los escenarios aprobados corridos de nuevo sobre el destino.
 
 ```json
 { "name": "get_model_structure", "arguments": { "project": "examples/poc-business/shop" } }
@@ -269,12 +284,32 @@ agente de código, la exportación portable y la conformidad:
 ```
 
 ```json
-{ "name": "propose_model_change", "arguments": { "project": "borradores/shop", "operations": [
+{ "name": "list_model_versions", "arguments": { "project": "shop" } }
+```
+
+```json
+{ "name": "get_model_version", "arguments": { "project": "shop", "version": "latest" } }
+```
+
+```json
+{ "name": "create_model_draft", "arguments": { "project": "shop", "from": "v1", "title": "Límite de cantidad" } }
+```
+
+```json
+{ "name": "diff_model_versions", "arguments": { "project": "shop", "from": "v1", "to": "draft-3k9x0q2m7a1b" } }
+```
+
+```json
+{ "name": "get_change_impact", "arguments": { "project": "shop", "target": "draft-3k9x0q2m7a1b", "regression": true } }
+```
+
+```json
+{ "name": "propose_model_change", "arguments": { "project": "shop", "ref": "draft-3k9x0q2m7a1b", "operations": [
   { "op": "update", "id": "rule-quantity-positive", "set": { "expression": "case.quantity > 0 and case.quantity <= 100" }, "baseRevision": 1 }] } }
 ```
 
 ```json
-{ "name": "apply_model_change", "arguments": { "project": "borradores/shop", "operations": [
+{ "name": "apply_model_change", "arguments": { "project": "shop", "draft": "draft-3k9x0q2m7a1b", "operations": [
   { "op": "update", "id": "rule-quantity-positive", "set": { "explanation": "Entre 1 y 100 unidades." }, "baseRevision": 1 }] } }
 ```
 
