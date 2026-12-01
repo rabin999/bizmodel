@@ -1,12 +1,15 @@
 # Implementation plan
 
 Working name: **Bizmodel** (independent of the Lila brand; final name open). Status (1 Dec 2026): Phases 0–2 done
-(`packages/model`, `packages/exec`, `bizmodel exec|check`, POC in `examples/poc-business/`); Phase 3 item 3
-(workspace shell, ADR-0005) merged; engine-to-UI integration in progress. Phase 4 built on `work/collab`
-(`packages/collab`, `packages/server`, ADR-0006; Review UI pieces in `apps/web/src/workspace/review/`, not yet
-mounted). Phase 5 core (coding-agent MCP tools, portable export, conformance) built on `work/agentapi`
-(`docs/platform/CODING_AGENTS.md`); UI deferred. Phase 3 items 1–2 core (command layer, business agent, Q&A;
-`packages/agent`, ADR-0008) built on `work/agent`; chat panel wiring deferred.
+(`packages/model`, `packages/exec`, `bizmodel exec|check`, POC in `examples/poc-business/`). Phase 3 done: command
+layer, business agent and Q&A (`packages/agent`, ADR-0008) and the workspace shell (ADR-0005) with the assistant
+wired in the browser (ADR-0009). Phase 4 done: versions, review and approval (`packages/collab`, `packages/server`,
+ADR-0006) mounted in Review mode, local single-user (history saved inside the project) and team mode on one origin
+(`npm run dev:team`). Phase 5 core (coding-agent MCP tools, portable export, conformance) done
+(`docs/platform/CODING_AGENTS.md`). Final UI pass (`work/uifinal`): Build editors through the command layer,
+exploration (navigation, lifecycle, why-this-rule, approved replay, version switcher), swimlane diagram style,
+Chromium e2e of the POC (`tools/e2e-workspace.mjs`). Open: Spanish for the new UI words, desktop app still opens
+the old editor, a live in-browser run with a local model.
 
 Each phase ends with a usable, tested increment and a commit. A requirement is marked done in
 `TRACEABILITY.md` only after its behaviour is verified by tests and by running it.

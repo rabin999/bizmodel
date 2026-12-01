@@ -21,7 +21,8 @@ being built in parallel and is not merged.
    relationships, state machines and module dependencies all use the same `Graph` component. The
    Business and Technical views draw the **same** diagram of the **same** model. The toggle only
    changes detail: Technical adds stable ids, BPMN element types and rule expressions. React Flow's
-   attribution stays visible.
+   attribution is hidden since 1 Dec 2026 (owner request, MIT allows it; credited in
+   THIRD_PARTY_LICENSES.md and on the welcome screen), see ADR-0009.
 3. **BPMN stays the stored format.** Edits in Build mode go through the engine's structured edit
    operations (`@lila-modeler/engine/edit`: rename, add a step after, connect, remove, and the flow
    label as the condition). They apply all or none and the process is laid out again. There is no
