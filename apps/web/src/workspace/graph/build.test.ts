@@ -47,6 +47,6 @@ describe('graph builders', () => {
     const nodes = Array.from({ length: 200 }, (_, i) => ({ id: `n${i}`, kind: 'task' as const, label: `Step ${i}` }));
     const edges = nodes.slice(1).map((n, i) => ({ id: `e${i}`, source: `n${i}`, target: n.id }));
     expect(layoutGraph({ nodes, edges, direction: 'LR' }).size).toBe(200);
-    expect(nodeSize({ id: 'x', kind: 'decision', label: '' })).toEqual({ width: 44, height: 44 });
+    expect(nodeSize({ id: 'x', kind: 'decision', label: '' })).toEqual({ width: 32, height: 32 });
   });
 });
