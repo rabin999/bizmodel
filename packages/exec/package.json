@@ -15,10 +15,11 @@
     "./node": {
       "types": "./dist/node.d.ts",
       "default": "./dist/node.js"
+    },
+    "./cli": {
+      "types": "./dist/cli.d.ts",
+      "default": "./dist/cli.js"
     }
-  },
-  "bin": {
-    "bizmodel": "bin/bizmodel.js"
   },
   "scripts": {
     "build": "tsc --build",

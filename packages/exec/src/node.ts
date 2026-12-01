@@ -18,7 +18,8 @@ export async function readProjectFiles(dir: string): Promise<Record<string, stri
     for (const e of entries) {
       const full = join(d, e.name);
       if (e.isDirectory()) {
-        if (!SKIP_DIRS.has(e.name)) await walk(full);
+        // `versions/` at the top holds approved snapshots and drafts (ADR-0006), not this model.
+        if (!SKIP_DIRS.has(e.name) && !(d === dir && e.name === 'versions')) await walk(full);
         continue;
       }
       const rel = relative(dir, full).split(sep).join('/');

@@ -126,7 +126,9 @@ bizmodel exec <project> <scenario> [--json]   # trace of one scenario; exit 1 if
 bizmodel check <project> [--json]             # issues + bounded exploration; exit 1 on errors
 ```
 
-In this repository: `node packages/exec/bin/bizmodel.js check examples/poc-business/shop`.
+In this repository: `node packages/exec/bin/bizmodel.js check examples/poc-business/shop`. The
+`bizmodel` binary of the workspace is `@bizmodel/collab`'s, which runs these two commands too and adds
+`version`, `impact`, `regress` and `review` (`packages/collab/README.md`).
 
 ## Not yet
 

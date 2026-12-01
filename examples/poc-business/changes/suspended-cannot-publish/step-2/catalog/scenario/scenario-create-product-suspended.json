@@ -1,0 +1,37 @@
+{
+  "type": "scenario",
+  "id": "scenario-create-product-suspended",
+  "name": "Suspended user can still create a draft product",
+  "revision": 2,
+  "modelFormat": 1,
+  "module": "module-product",
+  "process": "process-create-product",
+  "description": "Since the Dec 2026 change, a suspended seller passes Authorize seller and the draft is saved; publishing it is refused (scenario-publish-suspended-rejected).",
+  "initialStore": {
+    "entity-user": [
+      {
+        "userId": "u2",
+        "email": "ben@example.com",
+        "name": "Ben",
+        "role": "seller",
+        "state": "suspended"
+      }
+    ]
+  },
+  "inputs": {
+    "productId": "p1",
+    "sellerId": "u2",
+    "title": "Red mug",
+    "price": "12.00"
+  },
+  "expected": {
+    "outcome": "completed",
+    "store": {
+      "entity-product": {
+        "p1": {
+          "state": "draft"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "type": "process-binding",
+  "id": "process-binding-publish-product",
+  "name": "Publish product",
+  "revision": 2,
+  "modelFormat": 1,
+  "module": "module-product",
+  "process": "process-publish-product",
+  "contract": {
+    "inputs": [
+      {
+        "name": "productId",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "sellerId",
+        "type": "text",
+        "required": true
+      }
+    ],
+    "outputs": []
+  },
+  "elements": {
+    "authorize": {
+      "actions": [],
+      "call": {
+        "process": "process-authorize-seller",
+        "inputs": {
+          "userId": "case.sellerId"
+        },
+        "outputs": {
+          "sellerAuthorized": "result.authorized"
+        }
+      },
+      "transaction": true
+    },
+    "checkOwner": {
+      "actions": [
+        {
+          "kind": "validate",
+          "rule": "rule-product-owner"
+        },
+        {
+          "kind": "validate",
+          "rule": "rule-seller-not-suspended"
+        }
+      ]
+    },
+    "publish": {
+      "actions": [
+        {
+          "kind": "transition",
+          "machine": "state-machine-product",
+          "transition": "publish",
+          "id": "case.productId"
+        }
+      ]
+    }
+  }
+}
