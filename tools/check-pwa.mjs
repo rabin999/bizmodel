@@ -41,6 +41,8 @@ const CHROME = process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Conte
 const PORT = Number(process.env.LILA_E2E_PORT ?? 8788);
 const CDP_PORT = Number(process.env.LILA_E2E_CDP_PORT ?? 9334);
 const BASE = `http://127.0.0.1:${PORT}/lila-modeler/app/`;
+// ADR-0005: the workspace shell is the default page; these checks drive the Advanced editor and viewer.
+const ADVANCED = `${BASE}?advanced`;
 const VERSION = JSON.parse(readFileSync(join(ROOT, 'apps/web/package.json'), 'utf8')).version;
 
 const MIME = {
@@ -150,7 +152,7 @@ async function main() {
 
     // The buttons are found by their English labels: pin the UI language, whatever the system's is.
     await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('lila.idioma', 'en'); } catch {}` });
-    await cdp.send('Page.navigate', { url: BASE });
+    await cdp.send('Page.navigate', { url: ADVANCED });
     await waitFor(canvas, 'the canvas');
 
     // 1. The manifest, as Chrome parsed it.
@@ -227,7 +229,7 @@ async function main() {
     // 6. The phone viewer (#653). `screenWidth` is what `main.tsx` reads to pick it.
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true, screenWidth: 390, screenHeight: 844 });
     await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
-    await cdp.send('Page.navigate', { url: BASE });
+    await cdp.send('Page.navigate', { url: ADVANCED });
     await waitFor(`!!document.querySelector('.visor .djs-container svg [data-element-id]')`, 'the viewer', 30_000);
     check('a phone gets the viewer, not the editor', await evaluate(`!document.querySelector('.lienzo')`));
     check('it says it is the limited mobile version', await evaluate(`document.querySelector('.visor-aviso').open`));
@@ -273,7 +275,7 @@ async function main() {
     await waitFor(`!!document.querySelector('.visor .c5-kpis') && !!document.querySelector('.visor .djs-overlay-lila-calor')`, 'its heat map and KPIs', 15_000);
     check('a saved run shows its heat map and KPIs', true);
     if (process.env.LILA_VISOR_SHOT) writeFileSync(process.env.LILA_VISOR_SHOT.replace(/\.png$/, '-calor.png'), Buffer.from((await cdp.send('Page.captureScreenshot')).data, 'base64'));
-    await cdp.send('Page.navigate', { url: `${BASE}?editor` });
+    await cdp.send('Page.navigate', { url: `${BASE}?advanced&editor` });
     await waitFor(canvas, 'the editor through ?editor', 30_000);
     check('?editor opens the editor on a phone', true);
   } finally {

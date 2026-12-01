@@ -230,7 +230,7 @@ async function main() {
     };
 
     // 1. The app, then the project.
-    await cdp.send('Page.navigate', { url: BASE });
+    await cdp.send('Page.navigate', { url: `${BASE}?advanced` }); // ADR-0005: the old editor is the Advanced route
     await waitFor(`!!document.querySelector('.lienzo svg')`, 'the canvas');
     await open('Open', source);
     await waitFor(`document.body.innerText.includes(${JSON.stringify(PROJECT_NAME)})`, 'the opened project name');

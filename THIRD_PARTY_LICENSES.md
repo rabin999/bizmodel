@@ -86,6 +86,30 @@ Confirmed that `zod` ends up in the final artifact, not just in the Node CLI: af
 `npm run build -w @lila-modeler/web`, `grep -c zod apps/web/dist/assets/index-*.js` returns matches in the
 main bundle (the one loaded by the Electron window).
 
+## Workspace shell diagrams (Bizmodel fork, added 1 Dec 2026)
+
+The new workspace shell (`apps/web/src/workspace/`, ADR-0005) draws every diagram with React Flow
+and lays it out with dagre. Versions and licences read from `node_modules/<package>/package.json`
+on 1 Dec 2026.
+
+**Attribution notice — React Flow.** React Flow shows a small "React Flow" attribution link in the
+corner of each diagram. The workspace leaves it visible (it does not pass
+`proOptions.hideAttribution`); keep it that way unless the project holds a React Flow Pro
+subscription. The bpmn.io watermark rule above applies wherever bpmn-js is still rendered (the
+Advanced route).
+
+| Package | Installed version | License | Link |
+|---|---|---|---|
+| @xyflow/react | 12.12.1 | MIT | https://github.com/xyflow/xyflow |
+| @xyflow/system | 0.0.84 | MIT | https://github.com/xyflow/xyflow |
+| @dagrejs/dagre | 1.1.8 | MIT | https://github.com/dagrejs/dagre |
+| @dagrejs/graphlib | 2.2.4 | MIT | https://github.com/dagrejs/graphlib |
+| classcat | 5.0.5 | MIT | https://github.com/jorgebucaran/classcat |
+| zustand | 4.5.7 | MIT | https://github.com/pmndrs/zustand |
+| use-sync-external-store | 1.7.0 | MIT | https://github.com/facebook/react |
+| d3-zoom, d3-drag, d3-selection, d3-transition, d3-interpolate, d3-color, d3-dispatch, d3-timer | 3.x (see lockfile) | ISC | https://github.com/d3 |
+| d3-ease | 3.0.2 | BSD-3-Clause | https://github.com/d3/d3-ease |
+
 ## Electron and its embedded runtime
 
 | Component | Version | License | Link |

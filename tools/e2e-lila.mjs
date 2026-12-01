@@ -201,7 +201,7 @@ async function main() {
     };
 
     // 1. The app, then the project.
-    await cdp.send('Page.navigate', { url: BASE });
+    await cdp.send('Page.navigate', { url: `${BASE}?advanced` }); // ADR-0005: the old editor is the Advanced route
     await waitFor(`!!document.querySelector('.lienzo svg')`, 'the canvas');
     await open('Open', source);
     await waitFor(`document.body.innerText.includes('pedido-e2e')`, 'the opened project name');
@@ -222,7 +222,7 @@ async function main() {
 
     // 4. Reload with the session mirror cleared: whatever comes back now came from the FILE.
     await evaluate(`localStorage.clear()`);
-    await cdp.send('Page.navigate', { url: BASE });
+    await cdp.send('Page.navigate', { url: `${BASE}?advanced` }); // ADR-0005: the old editor is the Advanced route
     await waitFor(`!!document.querySelector('.lienzo svg')`, 'the canvas after reload');
     check('the mirror is empty after the reload', await evaluate(`localStorage.getItem('lila.project.v1') === null`));
 
