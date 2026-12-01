@@ -46,12 +46,29 @@ being built in parallel and is not merged.
 7. **Branding.** The shell uses its own name and mark (ADR-0003). The pre-React splash and the page
    title now say Bizmodel.
 
+**Engine wiring (integration, 1 Dec 2026).** `INSTALLED_ENGINE` is `@bizmodel/exec` through
+`workspace/data/engine.ts`. That file maps the engine's model, issues, trace and store snapshot
+to the view types:
+- process ids become slugs, and IR element ids become the original BPMN ids;
+- a store change becomes field-level before → after;
+- a transition becomes "Pending → Active".
+
+`businessFilesOf(doc)` hands the engine the manifest, every process's current BPMN (Build edits
+included) and the `catalog/` files. The upstream `.lila` reader only takes versions 1 and 2, so
+`apps/web/src/projectV3.ts` reads a v3 archive as its v2 part and keeps the v3 manifest and
+catalog beside it. These are kept in memory and in `localStorage`, so a restored session keeps
+them. A save writes the archive back as v3 with the catalog byte for byte. Validation shows the
+upstream structural checks (in the active language) plus the engine's own findings, under the
+engine's "bounded, not exhaustive" label. The business examples (`examples/poc-business/shop`,
+`broken-inventory`) are bundled into the welcome screen.
+
 **Consequences.**
-- Wiring the engine after the merge is a change to `INSTALLED_ENGINE` and `businessFilesOf` (where
-  a document's `catalog/` files come from) in `adapter.ts`. If the engine's types differ, a small
-  mapping goes in the same file.
-- Trace frames are matched to processes by slug or by BPMN process id. Trace element ids must be
-  the original BPMN ids for the diagram highlight to work.
+- Trace frames are matched to processes by slug or by BPMN process id; trace element ids are mapped
+  to the original BPMN ids so the diagram highlight lines up.
+- A v3 project opened from a folder is not supported in the browser (the browser store opens files
+  only); the desktop app still opens the old editor, so its folder projects do not reach the shell.
+- Build edits change only BPMN; catalog objects (bindings, rules…) are not edited in the shell yet,
+  and a deleted step can leave a binding pointing at it (the validation then reports it).
 - The bpmn.io watermark requirement now applies only where bpmn-js renders (the Advanced route),
   and it is still visible there.
 - The engine's `add` operation failed on a process with no elements. A one-line fix with a
