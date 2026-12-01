@@ -455,7 +455,7 @@ const createProcess = command({
 const editProcess = command({
   name: 'edit_process',
   description:
-    'Change a process with edit operations (add a step after/between, connect, remove, rename, setType, setCalledProcess {id, process: <process id>}, lanes, annotations). Returns the elements and gateway flows after the edit, and binding entries left pointing at removed elements.',
+    'Change a process with edit operations (add a step after/between, connect, remove, rename, setType, setCalledProcess {id, process: <process id>}, lanes, annotations). Removing a step or flow also removes its binding entry. Returns the elements and gateway flows after the edit.',
   schema: z.strictObject({
     process: Id,
     operations: EditOperationsSchema,
@@ -482,12 +482,29 @@ const editProcess = command({
     }
     const binding = ctx.model.catalog.bindingOf(input.process);
     const removed = new Set(edited.removed);
-    const stale = binding === undefined ? [] : [...Object.keys(binding.elements), ...Object.keys(binding.flows)].filter((k) => removed.has(k));
+    // A removed step or flow takes its binding entry with it, in the same change set.
+    const edits: FileEdit[] = [{ path, text: edited.xml }];
+    const cleaned: string[] = [];
+    const found = binding === undefined ? undefined : find(ctx, binding.id);
+    if (found !== undefined) {
+      const raw = structuredClone(found.raw);
+      for (const key of ['elements', 'flows'] as const) {
+        const entries = raw[key];
+        if (entries === null || typeof entries !== 'object') continue;
+        for (const id of Object.keys(entries)) {
+          if (removed.has(id)) {
+            delete (entries as Record<string, unknown>)[id];
+            cleaned.push(id);
+          }
+        }
+      }
+      if (cleaned.length > 0) edits.push(finish(ctx, 'process-binding', raw, found));
+    }
     return {
-      edits: [{ path, text: edited.xml }],
-      summary: `edited process ${input.process}: ${edited.changes.map((c) => c.message).join('; ')}`,
-      objects: [input.process],
-      details: { changes: edited.changes.map((c) => c.message), removed: edited.removed, staleBindingEntries: stale, notes: edited.notes, ...(await describeBpmn(edited.xml)) },
+      edits,
+      summary: `edited process ${input.process}: ${edited.changes.map((c) => c.message).join('; ')}${cleaned.length === 0 ? '' : `; removed binding entries of ${cleaned.join(', ')}`}`,
+      objects: cleaned.length === 0 ? [input.process] : [input.process, binding!.id],
+      details: { changes: edited.changes.map((c) => c.message), removed: edited.removed, cleanedBindingEntries: cleaned, notes: edited.notes, ...(await describeBpmn(edited.xml)) },
     };
   },
 });
